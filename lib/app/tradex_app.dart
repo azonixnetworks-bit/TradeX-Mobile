@@ -7,6 +7,7 @@ import '../core/activity/activity_tracking_scope.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/data/password_recovery_repository.dart';
 import '../features/auth/data/registration_repository.dart';
+import '../features/auth/domain/repositories/pending_registration_repository.dart';
 import '../features/auth/presentation/session_gate.dart';
 import '../features/auth/domain/services/quick_unlock_service.dart';
 import '../features/auth/data/services/session_security_state_impl.dart';
@@ -31,6 +32,7 @@ class TradeXApp extends StatelessWidget {
     required this.tradeIdeasRepository,
     required this.learningRepository,
     required this.homeDependencies,
+    required this.pendingRegistrationRepository,
   });
 
   final AuthRepository authRepository;
@@ -41,6 +43,7 @@ class TradeXApp extends StatelessWidget {
   final TradeIdeasRepository tradeIdeasRepository;
   final LearningRepository learningRepository;
   final HomeFeatureDependencies homeDependencies;
+  final PendingRegistrationRepository pendingRegistrationRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +99,7 @@ class TradeXApp extends StatelessWidget {
               quickUnlockService: QuickUnlockServiceRegistry.current,
               securityState: const SessionSecurityStateImpl(),
               homeDependencies: homeDependencies,
+              pendingRegistrationRepository: pendingRegistrationRepository,
             ),
           ),
         ),

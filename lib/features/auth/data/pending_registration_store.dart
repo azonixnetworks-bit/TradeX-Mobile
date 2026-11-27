@@ -3,29 +3,16 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../domain/entities/registration_session.dart';
+import '../domain/repositories/pending_registration_repository.dart';
 
-/// A pending registration session is NOT an authenticated user session.
-/// Credentials and passwords are never persisted here.
-class PendingRegistrationSnapshot {
-  const PendingRegistrationSnapshot({
-    required this.session,
-    required this.name,
-    required this.email,
-    required this.phone,
-  });
-
-  final RegistrationSession session;
-  final String name;
-  final String email;
-  final String phone;
-}
-
-class PendingRegistrationStore {
-  const PendingRegistrationStore();
+class SecurePendingRegistrationRepository
+    implements PendingRegistrationRepository {
+  const SecurePendingRegistrationRepository();
 
   static const _storage = FlutterSecureStorage();
   static const _key = 'tradex_pending_registration_v1';
 
+  @override
   Future<void> save({
     required RegistrationSession session,
     required String name,
@@ -45,6 +32,7 @@ class PendingRegistrationStore {
     );
   }
 
+  @override
   Future<PendingRegistrationSnapshot?> read() async {
     final raw = await _storage.read(key: _key);
     if (raw == null) return null;
@@ -75,5 +63,6 @@ class PendingRegistrationStore {
     }
   }
 
+  @override
   Future<void> clear() => _storage.delete(key: _key);
 }

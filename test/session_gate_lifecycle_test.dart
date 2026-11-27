@@ -15,6 +15,7 @@ import 'package:tradex_mobile/features/auth/data/registration_repository.dart';
 import 'package:tradex_mobile/features/auth/presentation/login_screen.dart';
 import 'package:tradex_mobile/features/auth/presentation/quick_unlock_screen.dart';
 import 'package:tradex_mobile/features/auth/presentation/session_gate.dart';
+import 'package:tradex_mobile/features/auth/data/pending_registration_store.dart';
 import 'package:tradex_mobile/features/home/data/learning_repository.dart';
 import 'package:tradex_mobile/features/home/data/trade_ideas_repository.dart';
 import 'package:tradex_mobile/features/home/presentation/home_dashboard_screen.dart';
@@ -65,6 +66,8 @@ void main() {
             quickUnlockService: QuickUnlockServiceImpl(store),
             securityState: const SessionSecurityStateImpl(),
             homeDependencies: HomeDependencies(api, auth),
+            pendingRegistrationRepository:
+                const SecurePendingRegistrationRepository(),
             now: () => now,
           ),
         ),
@@ -124,6 +127,8 @@ void main() {
             quickUnlockService: QuickUnlockServiceImpl(store),
             securityState: const SessionSecurityStateImpl(),
             homeDependencies: HomeDependencies(api, auth),
+            pendingRegistrationRepository:
+                const SecurePendingRegistrationRepository(),
             now: () => now,
           ),
         ),
@@ -187,6 +192,8 @@ void main() {
             quickUnlockService: QuickUnlockServiceImpl(store),
             securityState: const SessionSecurityStateImpl(),
             homeDependencies: HomeDependencies(api, auth),
+            pendingRegistrationRepository:
+                const SecurePendingRegistrationRepository(),
             now: () => clock,
           ),
         ),

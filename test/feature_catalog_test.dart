@@ -13,10 +13,15 @@ import 'package:tradex_mobile/features/market/presentation/crypto_market_screen.
 
 void main() {
   test('catalog contains every planned missing screen exactly once', () {
-    expect(tradeXFeatureSpecs, hasLength(42));
+    final expectedCount = investmentsEnabled ? 42 : 41;
+    expect(tradeXFeatureSpecs, hasLength(expectedCount));
     expect(
       tradeXFeatureSpecs.map((feature) => feature.id).toSet(),
-      hasLength(42),
+      hasLength(expectedCount),
+    );
+    expect(
+      tradeXFeatureSpecs.any((feature) => feature.id == 'investments'),
+      investmentsEnabled,
     );
   });
 

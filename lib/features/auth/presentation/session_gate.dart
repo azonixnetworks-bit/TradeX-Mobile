@@ -7,6 +7,7 @@ import '../../../core/domain/api_gateway.dart';
 import '../../../core/domain/user_facing_exception.dart';
 import '../../../core/theme/tradex_colors.dart';
 import '../domain/repositories/auth_repositories.dart';
+import '../domain/repositories/pending_registration_repository.dart';
 import '../domain/services/quick_unlock_service.dart';
 import '../domain/services/session_security_state.dart';
 import 'auth_flow_screen.dart';
@@ -31,6 +32,7 @@ class SessionGate extends StatefulWidget {
     required this.quickUnlockService,
     required this.securityState,
     required this.homeDependencies,
+    required this.pendingRegistrationRepository,
   });
 
   final AuthRepositoryContract authRepository;
@@ -43,6 +45,7 @@ class SessionGate extends StatefulWidget {
   final QuickUnlockService quickUnlockService;
   final SessionSecurityState securityState;
   final HomeFeatureDependencies homeDependencies;
+  final PendingRegistrationRepository pendingRegistrationRepository;
   final DateTime Function()? now;
 
   @override
@@ -544,6 +547,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
       quickUnlockConfig: _quickUnlock,
       onQuickUnlock: _quickUnlock == null ? null : _completeQuickLogin,
       quickUnlockService: widget.quickUnlockService,
+      pendingRegistrationRepository: widget.pendingRegistrationRepository,
     );
   }
 }

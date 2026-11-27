@@ -1,9 +1,14 @@
 part of '../home_dashboard_screen.dart';
 
 class _CategoryGrid extends StatefulWidget {
-  const _CategoryGrid({required this.repository, required this.onTap});
+  const _CategoryGrid({
+    required this.repository,
+    required this.seenStore,
+    required this.onTap,
+  });
 
   final DashboardTradeIdeasRepository repository;
+  final MarketCategorySeenStore seenStore;
   final ValueChanged<String> onTap;
 
   @override
@@ -50,20 +55,13 @@ class _CategoryGridState extends State<_CategoryGrid>
 
   Future<void> _refreshBadges() async {
     final metadata = await widget.repository.categories();
-    final preferences = await SharedPreferences.getInstance();
     final results = await Future.wait(
       _categoryLabels.map((label) async {
         try {
           final ideas = await widget.repository.latestByCategory(
             _marketApiCategory(label),
           );
-          final seen =
-              preferences
-                  .getStringList(
-                    'tradex.market_category_seen.${label.toLowerCase()}',
-                  )
-                  ?.toSet() ??
-              <String>{};
+          final seen = await widget.seenStore.readSeen(label);
           return (
             label: label,
             ideas: ideas,
@@ -97,9 +95,8 @@ class _CategoryGridState extends State<_CategoryGrid>
         // Navigation remains available when the badge refresh is offline.
       }
     }
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.setStringList(
-      'tradex.market_category_seen.${label.toLowerCase()}',
+    await widget.seenStore.writeSeen(
+      label,
       ideas.map((idea) => idea.uuid).toList(growable: false),
     );
     if (mounted) setState(() => _unread[label] = 0);

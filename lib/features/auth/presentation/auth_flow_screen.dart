@@ -2,11 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../data/pending_registration_store.dart';
-
 import '../domain/entities/password_recovery_session.dart';
 import '../domain/entities/registration_session.dart';
 import '../domain/repositories/auth_repositories.dart';
+import '../domain/repositories/pending_registration_repository.dart';
 import '../domain/services/quick_unlock_service.dart';
 import 'auth_success_screen.dart';
 import 'forgot_password_screen.dart';
@@ -54,12 +53,14 @@ class AuthFlowScreen extends StatefulWidget {
     this.quickUnlockConfig,
     this.onQuickUnlock,
     required this.quickUnlockService,
+    required this.pendingRegistrationRepository,
   });
 
   final AuthRepositoryContract authRepository;
   final RegistrationRepositoryContract registrationRepository;
   final PasswordRecoveryRepositoryContract passwordRecoveryRepository;
   final QuickUnlockService quickUnlockService;
+  final PendingRegistrationRepository pendingRegistrationRepository;
   final VoidCallback onAuthenticated;
   final QuickUnlockConfig? quickUnlockConfig;
   final Future<void> Function()? onQuickUnlock;
@@ -76,7 +77,6 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
   RegistrationTotpSetup? _registrationTotpSetup;
   RegistrationRecoveryCodes? _registrationRecoveryCodes;
   _RegistrationDraft? _registrationDraft;
-  final PendingRegistrationStore _pendingStore = const PendingRegistrationStore();
   Future<void>? _pendingLoadFuture;
 
   RegistrationReferralValidatorContract get _referralValidator {
@@ -106,7 +106,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
 
   Future<void> _restorePendingRegistration() async {
     try {
-      final pending = await _pendingStore.read();
+      final pending = await widget.pendingRegistrationRepository.read();
       if (!mounted || pending == null) return;
       _registrationSession = pending.session;
       _registrationEmail = pending.email;
@@ -194,17 +194,23 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       case _AuthStep.forgotPassword:
         _showLogin();
       case _AuthStep.recoveryEmailOtp:
-        _setStep(_recoveryWhatsAppFirst
-            ? _AuthStep.recoveryWhatsAppOtp
-            : _AuthStep.forgotPassword);
+        _setStep(
+          _recoveryWhatsAppFirst
+              ? _AuthStep.recoveryWhatsAppOtp
+              : _AuthStep.forgotPassword,
+        );
       case _AuthStep.recoveryWhatsAppOtp:
-        _setStep(_recoveryWhatsAppFirst
-            ? _AuthStep.forgotPassword
-            : _AuthStep.recoveryEmailOtp);
+        _setStep(
+          _recoveryWhatsAppFirst
+              ? _AuthStep.forgotPassword
+              : _AuthStep.recoveryEmailOtp,
+        );
       case _AuthStep.recoveryTotp:
-        _setStep(_recoveryWhatsAppFirst
-            ? _AuthStep.recoveryEmailOtp
-            : _AuthStep.recoveryWhatsAppOtp);
+        _setStep(
+          _recoveryWhatsAppFirst
+              ? _AuthStep.recoveryEmailOtp
+              : _AuthStep.recoveryWhatsAppOtp,
+        );
       case _AuthStep.newPassword:
         _setStep(_AuthStep.recoveryTotp);
       case _AuthStep.registerComplete:
@@ -216,7 +222,9 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
   }
 
   void _clearRegistration() {
-    unawaited(_pendingStore.clear().catchError((Object _) {}));
+    unawaited(
+      widget.pendingRegistrationRepository.clear().catchError((Object _) {}),
+    );
     _registrationSession = null;
     _registrationTotpSetup = null;
     _registrationRecoveryCodes = null;
@@ -306,7 +314,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     );
 
     try {
-      await _pendingStore.save(
+      await widget.pendingRegistrationRepository.save(
         session: session,
         name: draft.name,
         email: draft.email,
@@ -402,7 +410,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     final recoveryCodes = await widget.registrationRepository
         .bootstrapRecoveryCodes(session);
     try {
-      await _pendingStore.clear();
+      await widget.pendingRegistrationRepository.clear();
     } catch (_) {
       // The completed session is no longer valid as pending state.
     }
@@ -428,8 +436,10 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
 
     if (!mounted) return;
 
-    if (!const {'VERIFY_EMAIL_OTP', 'VERIFY_WHATSAPP_OTP'}
-        .contains(session.nextAction)) {
+    if (!const {
+      'VERIFY_EMAIL_OTP',
+      'VERIFY_WHATSAPP_OTP',
+    }.contains(session.nextAction)) {
       throw StateError('Invalid password recovery next step.');
     }
 
@@ -453,9 +463,11 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
 
     await widget.passwordRecoveryRepository.verifyEmail(session, code);
 
-    _setStep(_recoveryWhatsAppFirst
-        ? _AuthStep.recoveryTotp
-        : _AuthStep.recoveryWhatsAppOtp);
+    _setStep(
+      _recoveryWhatsAppFirst
+          ? _AuthStep.recoveryTotp
+          : _AuthStep.recoveryWhatsAppOtp,
+    );
   }
 
   Future<void> _resendRecoveryEmail() async {
@@ -477,9 +489,11 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
 
     await widget.passwordRecoveryRepository.verifyWhatsApp(session, code);
 
-    _setStep(_recoveryWhatsAppFirst
-        ? _AuthStep.recoveryEmailOtp
-        : _AuthStep.recoveryTotp);
+    _setStep(
+      _recoveryWhatsAppFirst
+          ? _AuthStep.recoveryEmailOtp
+          : _AuthStep.recoveryTotp,
+    );
   }
 
   Future<void> _resendRecoveryWhatsApp() async {
@@ -683,9 +697,11 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
               : 'If eligible, a code was sent to $_recoveryEmail.',
           onVerify: _verifyRecoveryEmail,
           onResend: _resendRecoveryEmail,
-          onBack: () => _setStep(_recoveryWhatsAppFirst
-              ? _AuthStep.recoveryWhatsAppOtp
-              : _AuthStep.forgotPassword),
+          onBack: () => _setStep(
+            _recoveryWhatsAppFirst
+                ? _AuthStep.recoveryWhatsAppOtp
+                : _AuthStep.forgotPassword,
+          ),
         );
 
       case _AuthStep.recoveryWhatsAppOtp:
@@ -698,9 +714,11 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
               : 'Recovery verification for $_recoveryWhatsApp.',
           onVerify: _verifyRecoveryWhatsApp,
           onResend: _resendRecoveryWhatsApp,
-          onBack: () => _setStep(_recoveryWhatsAppFirst
-              ? _AuthStep.forgotPassword
-              : _AuthStep.recoveryEmailOtp),
+          onBack: () => _setStep(
+            _recoveryWhatsAppFirst
+                ? _AuthStep.forgotPassword
+                : _AuthStep.recoveryEmailOtp,
+          ),
         );
 
       case _AuthStep.recoveryTotp:
@@ -711,9 +729,11 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
           channelLabel: 'After verification, TradeX will email a short-lived password reset link.',
           onVerify: _verifyRecoveryTotp,
           onResend: () async {},
-          onBack: () => _setStep(_recoveryWhatsAppFirst
-              ? _AuthStep.recoveryEmailOtp
-              : _AuthStep.recoveryWhatsAppOtp),
+          onBack: () => _setStep(
+            _recoveryWhatsAppFirst
+                ? _AuthStep.recoveryEmailOtp
+                : _AuthStep.recoveryWhatsAppOtp,
+          ),
           initialCooldownSeconds: 0,
           showResend: false,
         );

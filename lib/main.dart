@@ -12,6 +12,7 @@ import 'features/auth/data/password_recovery_repository.dart';
 import 'features/auth/data/services/quick_unlock_service_impl.dart';
 import 'features/auth/domain/services/quick_unlock_service.dart';
 import 'features/auth/data/registration_repository.dart';
+import 'features/auth/data/pending_registration_store.dart';
 import 'features/home/data/trade_ideas_repository.dart';
 import 'features/home/data/learning_repository.dart';
 import 'features/home/home_dependencies.dart';
@@ -72,6 +73,8 @@ Future<void> main() async {
       tradeIdeasRepository: tradeIdeasRepository,
       learningRepository: learningRepository,
       homeDependencies: homeDependencies,
+      pendingRegistrationRepository:
+          const SecurePendingRegistrationRepository(),
     ),
   );
 }

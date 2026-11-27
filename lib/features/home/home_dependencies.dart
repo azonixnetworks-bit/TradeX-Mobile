@@ -21,11 +21,13 @@ import 'data/market_news_repository.dart';
 import 'data/trade_ideas_repository.dart';
 import 'data/learning_repository.dart';
 import 'data/market_news_warning_source.dart';
+import 'data/shared_preferences_market_category_seen_store.dart';
 import 'domain/home_feature_dependencies.dart';
 import 'domain/market_news_repository.dart';
 import 'domain/no_trade_zone_warning.dart';
 import 'domain/trade_ideas_repository.dart';
 import 'domain/home_widget_publisher.dart';
+import 'domain/market_category_seen_store.dart';
 import 'data/android_home_widget_publisher.dart';
 
 final class HomeDependencies implements HomeFeatureDependencies {
@@ -90,6 +92,9 @@ final class HomeDependencies implements HomeFeatureDependencies {
         newsRepository: marketNewsRepository,
         tradeIdeasRepository: dashboardTradeIdeasRepository,
       );
+  @override
+  final MarketCategorySeenStore marketCategorySeenStore =
+      const SharedPreferencesMarketCategorySeenStore();
   @override
   late final WithdrawalDraftStore withdrawalDraftStore =
       _withdrawalDraftStore ?? WithdrawalDraftStoreImpl();

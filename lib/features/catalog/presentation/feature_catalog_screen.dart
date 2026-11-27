@@ -13,6 +13,7 @@ import '../../secure_workflows/domain/services/secure_workflow_platform.dart';
 
 part 'feature_catalog/feature_workflow_screens.dart';
 part 'feature_catalog/feature_catalog_widgets.dart';
+part 'feature_catalog/feature_catalog_state_widgets.dart';
 
 class FeatureCatalogScreen extends StatelessWidget {
   const FeatureCatalogScreen({super.key, required this.dependencies});

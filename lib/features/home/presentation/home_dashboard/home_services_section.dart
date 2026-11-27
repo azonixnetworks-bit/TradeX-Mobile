@@ -11,6 +11,7 @@ class _HomeContent extends StatelessWidget {
     required this.courseRepository,
     required this.marketNewsRepository,
     required this.warningSource,
+    required this.marketCategorySeenStore,
   });
 
   final ValueChanged<String> onActionTap;
@@ -21,6 +22,7 @@ class _HomeContent extends StatelessWidget {
   final LearnRepository courseRepository;
   final MarketNewsRepositoryContract marketNewsRepository;
   final NoTradeWarningSource warningSource;
+  final MarketCategorySeenStore marketCategorySeenStore;
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +92,7 @@ class _HomeContent extends StatelessWidget {
                   const SizedBox(height: 10),
                   _CategoryGrid(
                     repository: tradeIdeasRepository,
+                    seenStore: marketCategorySeenStore,
                     onTap: onActionTap,
                   ),
                   const SizedBox(height: 20),

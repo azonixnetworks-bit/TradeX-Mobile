@@ -6,7 +6,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/activity/activity_tracking_scope.dart';
 import '../../../core/domain/user_facing_exception.dart';
@@ -22,6 +21,7 @@ import '../domain/trade_ideas_repository.dart';
 import '../domain/learning_repository.dart';
 import '../domain/home_feature_dependencies.dart';
 import '../domain/market_news_repository.dart';
+import '../domain/market_category_seen_store.dart';
 import '../../profile/presentation/trusted_devices_screen.dart';
 import '../../profile/presentation/mobile_number_details_screen.dart';
 import '../../profile/presentation/withdrawal_method_screen.dart';

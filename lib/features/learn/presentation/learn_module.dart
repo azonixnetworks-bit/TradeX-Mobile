@@ -20,5 +20,6 @@ part 'screens/premium_access_screen.dart';
 part 'screens/learn_progress_settings_screens.dart';
 part 'screens/assignment_screens.dart';
 part 'widgets/learn_shared_widgets.dart';
+part 'widgets/learn_curriculum_widgets.dart';
 
 const _gold = TradeXColors.goldBright;

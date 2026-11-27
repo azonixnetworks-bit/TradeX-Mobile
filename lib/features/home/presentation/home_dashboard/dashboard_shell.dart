@@ -155,6 +155,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       tradeIdeasRepository: widget.dependencies.dashboardTradeIdeasRepository,
       learningRepository: widget.dependencies.dashboardLearningRepository,
       courseRepository: widget.dependencies.learnRepository,
+      marketCategorySeenStore: widget.dependencies.marketCategorySeenStore,
     ),
     1 => _LearnTab(
       key: const PageStorageKey('learn-tab'),
