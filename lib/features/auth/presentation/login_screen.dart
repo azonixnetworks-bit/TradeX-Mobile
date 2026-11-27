@@ -103,8 +103,11 @@ class _LoginScreenState extends State<LoginScreen> {
     final previous = _loginBannerVisibility;
     _loginBannerVisibility = visibility;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (previous != null && previous.hasListeners) previous.value = false;
-      if (mounted && visibility != null && visibility.hasListeners) {
+      if (!mounted || !identical(_loginBannerVisibility, visibility)) return;
+      if (previous != null && !identical(previous, visibility)) {
+        previous.value = false;
+      }
+      if (visibility != null) {
         visibility.value = true;
       }
     });
@@ -113,11 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void dispose() {
     final visibility = _loginBannerVisibility;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (visibility != null && visibility.hasListeners) {
-        visibility.value = false;
-      }
-    });
+    if (visibility != null) visibility.value = false;
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     _emailController.dispose();
     _passwordController.dispose();
