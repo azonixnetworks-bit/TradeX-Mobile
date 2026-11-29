@@ -233,10 +233,10 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
 
   String _message(Object error) {
     if (error is UserFacingException) return error.message;
-    return error.toString().replaceFirst(
-      RegExp(r'^(Exception|StateError):\s*'),
-      '',
-    );
+    return error
+        .toString()
+        .replaceFirst(RegExp(r'^(Exception|StateError):\s*'), '')
+        .replaceFirst(RegExp(r'^Bad state:\s*'), '');
   }
 
   void _back() {
@@ -692,15 +692,6 @@ class _BrandHeader extends StatelessWidget {
           Icons.candlestick_chart_rounded,
           size: 54,
           color: Color(0xFFD39A20),
-        ),
-      ),
-      const SizedBox(height: 8),
-      const Text(
-        'TRADEX',
-        style: TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 4,
         ),
       ),
     ],

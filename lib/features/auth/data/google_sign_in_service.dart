@@ -8,6 +8,8 @@ class GoogleSignInService implements GoogleIdentityService {
 
   static const serverClientId = String.fromEnvironment(
     'TRADEX_GOOGLE_SERVER_CLIENT_ID',
+    defaultValue:
+        '197722584965-6gbpu9dhnl21jgnjsi9373r550bovfcf.apps.googleusercontent.com',
   );
 
   final GoogleSignIn _signIn;
