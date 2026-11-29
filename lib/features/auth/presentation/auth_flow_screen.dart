@@ -832,6 +832,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
           subtitle:
               'Enter the current $totpDigits-digit code from the authenticator app you just configured.',
           codeLength: totpDigits,
+          singleInputBox: true,
           channelLabel:
               'This final security check activates your TradeX account.',
           onVerify: _confirmRegistrationTotp,
@@ -908,6 +909,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
           title: 'Verify Authenticator',
           subtitle: 'Enter the current 6-digit authenticator code for your TradeX account.',
           codeLength: 6,
+          singleInputBox: true,
           channelLabel: 'After verification, TradeX will email a short-lived password reset link.',
           onVerify: _verifyRecoveryTotp,
           onResend: () async {},

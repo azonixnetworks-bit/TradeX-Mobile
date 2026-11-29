@@ -21,6 +21,7 @@ class OtpVerificationScreen extends StatefulWidget {
     this.showResend = true,
     this.digitsPerBox = 2,
     this.forceSingleDigitBoxes = false,
+    this.singleInputBox = false,
     this.titleIconAsset,
   });
 
@@ -35,6 +36,9 @@ class OtpVerificationScreen extends StatefulWidget {
   final bool showResend;
   final int digitsPerBox;
   final bool forceSingleDigitBoxes;
+  /// Displays the complete OTP in one field instead of splitting it into
+  /// multiple visual groups. Intended for authenticator codes.
+  final bool singleInputBox;
   final String? titleIconAsset;
 
   @override
@@ -138,12 +142,17 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     _applyFullCode(digits);
   }
 
-  int get _boxCount => widget.forceSingleDigitBoxes
-      ? widget.codeLength
-      : widget.codeLength ~/ widget.digitsPerBox;
+  int get _boxCount {
+    if (widget.singleInputBox) return 1;
+    if (widget.forceSingleDigitBoxes) return widget.codeLength;
+    return widget.codeLength ~/ widget.digitsPerBox;
+  }
 
-  int get _digitsPerBox =>
-      widget.forceSingleDigitBoxes ? 1 : widget.digitsPerBox;
+  int get _digitsPerBox {
+    if (widget.singleInputBox) return widget.codeLength;
+    if (widget.forceSingleDigitBoxes) return 1;
+    return widget.digitsPerBox;
+  }
 
   void _startCooldown(int seconds) {
     _timer?.cancel();
