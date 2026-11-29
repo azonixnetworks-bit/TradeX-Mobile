@@ -12,6 +12,10 @@ class RegistrationDetailsScreen extends StatefulWidget {
     required this.onBack,
     required this.onContinue,
     required this.onCheckReferralCode,
+    this.initialCountryCode,
+    this.initialCountryName,
+    this.initialDialCode,
+    this.initialPhone,
   });
 
   final VoidCallback onBack;
@@ -24,6 +28,10 @@ class RegistrationDetailsScreen extends StatefulWidget {
   /// entered codes must be verified against the backend before continuing.
   /// Keep this named callback in sync with auth_flow_screen.dart.
   final Future<bool> Function(String referralCode) onCheckReferralCode;
+  final String? initialCountryCode;
+  final String? initialCountryName;
+  final String? initialDialCode;
+  final String? initialPhone;
 
   @override
   State<RegistrationDetailsScreen> createState() =>
@@ -50,6 +58,22 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
   bool _disclaimer = false;
   bool _terms = false;
   bool _loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final code = widget.initialCountryCode;
+    final dial = widget.initialDialCode;
+    if (code != null && dial != null) {
+      _selectedCountryCode = code;
+      _selectedDialCode = dial;
+      _country.text = widget.initialCountryName ?? code;
+      final full = widget.initialPhone ?? '';
+      _phone.text = full.startsWith('+$dial')
+          ? full.substring(dial.length + 1)
+          : full.replaceAll(RegExp(r'\D'), '');
+    }
+  }
 
   @override
   void dispose() {

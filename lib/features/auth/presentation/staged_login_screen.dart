@@ -154,6 +154,9 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
       _kind = _LoginKind.google;
       _totp.clear();
       _setStage(_LoginStage.totp);
+    } on GoogleSignInCancelled {
+      // Closing the account chooser is an intentional navigation action.
+      // Keep the method screen clean and ready for another choice.
     } catch (error) {
       await widget.googleIdentityService?.signOut();
       if (mounted) setState(() => _error = _message(error));

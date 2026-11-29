@@ -31,7 +31,16 @@ class GoogleSignInService implements GoogleIdentityService {
       throw UnsupportedError('Google sign-in is unavailable on this device.');
     }
 
-    final account = await _signIn.authenticate();
+    final GoogleSignInAccount account;
+    try {
+      account = await _signIn.authenticate();
+    } on GoogleSignInException catch (error) {
+      if (error.code == GoogleSignInExceptionCode.canceled ||
+          error.code == GoogleSignInExceptionCode.interrupted) {
+        throw const GoogleSignInCancelled();
+      }
+      rethrow;
+    }
     final idToken = account.authentication.idToken;
     if (idToken == null || idToken.isEmpty) {
       throw StateError('Google did not return a secure identity token.');

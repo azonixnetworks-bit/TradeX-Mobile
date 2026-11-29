@@ -7,8 +7,9 @@ import '../../../core/device/device_identity.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/tradex_api_client.dart';
 import '../domain/repositories/auth_repositories.dart';
+import '../domain/entities/registration_session.dart';
 
-class AuthRepository implements AuthRepositoryContract {
+class AuthRepository implements AuthRepositoryContract, GoogleOnboardingContract {
   AuthRepository(
     this._apiClient,
     this._sessionStore,
@@ -196,6 +197,69 @@ class AuthRepository implements AuthRepositoryContract {
     final session = _sessionFrom(Map<String, dynamic>.from(rawData));
     await _sessionStore.writeSession(session);
     return session;
+  }
+
+  @override
+  Future<RegistrationSession> startGoogleOnboarding({
+    required String credential,
+    required String email,
+    required String whatsappNumber,
+    required String countryCode,
+    required String languageCode,
+    required String referralCode,
+  }) async {
+    final response = await _apiClient.publicPost(
+      '/api/v1/auth/social/google/onboard',
+      <String, dynamic>{
+        'credential': credential,
+        'email': email.trim().toLowerCase(),
+        'whatsapp_number': whatsappNumber.trim(),
+        'country_code': countryCode.trim().toUpperCase(),
+        'language_code': languageCode.trim().toLowerCase(),
+        if (referralCode.trim().isNotEmpty)
+          'referral_code': referralCode.trim().toUpperCase(),
+      },
+    );
+    final data = response['data'];
+    if (data is! Map) {
+      throw const ApiException(
+        message: 'TradeX returned an invalid Google registration response.',
+      );
+    }
+    final json = Map<String, dynamic>.from(data);
+    return RegistrationSession(
+      id: json['registration_id'] as String,
+      token: json['registration_token'] as String,
+      expiresAt: DateTime.parse(json['expires_at'] as String),
+    );
+  }
+
+  @override
+  Future<AuthSession> confirmGoogleOnboarding({
+    required RegistrationSession session,
+    required String credential,
+    required String totpCode,
+  }) async {
+    final device = await _deviceIdentity.load();
+    final response = await _apiClient.publicPost(
+      '/api/v1/auth/social/google/onboard/confirm',
+      <String, dynamic>{
+        'registration_id': session.id,
+        'registration_token': session.token,
+        'credential': credential,
+        'totp_code': totpCode.trim(),
+        ...device.toApiJson(),
+      },
+    );
+    final rawData = response['data'];
+    if (rawData is! Map) {
+      throw const ApiException(
+        message: 'TradeX returned an invalid Google registration response.',
+      );
+    }
+    final authSession = _sessionFrom(Map<String, dynamic>.from(rawData));
+    await _sessionStore.writeSession(authSession);
+    return authSession;
   }
 
   @override

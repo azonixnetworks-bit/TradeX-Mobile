@@ -5,6 +5,11 @@ class GoogleSocialCredential {
   final String email;
 }
 
+/// A normal user decision, not an authentication failure.
+class GoogleSignInCancelled implements Exception {
+  const GoogleSignInCancelled();
+}
+
 abstract interface class GoogleIdentityService {
   Future<GoogleSocialCredential> authenticate();
 

@@ -13,6 +13,8 @@ import 'forgot_password_screen.dart';
 import 'staged_login_screen.dart';
 import 'new_password_screen.dart';
 import 'register_screen.dart';
+import 'signup_method_screen.dart';
+import 'mobile_signup_screen.dart';
 import 'registration_language_screen.dart';
 import 'registration_totp_setup_screen.dart';
 import 'registration_details_screen.dart';
@@ -27,6 +29,8 @@ enum _AuthStep {
   splash,
   welcome,
   login,
+  signupMethod,
+  registerMobile,
   register,
   registerLanguage,
   registerDetails,
@@ -83,6 +87,10 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
   RegistrationRecoveryCodes? _registrationRecoveryCodes;
   _RegistrationDraft? _registrationDraft;
   Future<void>? _pendingLoadFuture;
+  GoogleSocialCredential? _googleSignupCredential;
+  MobileSignupSelection? _mobileSignupSelection;
+  bool _googleSignupBusy = false;
+  String? _signupMethodError;
 
   RegistrationReferralValidatorContract get _referralValidator {
     final repository = widget.registrationRepository;
@@ -161,9 +169,60 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     _setStep(_AuthStep.login);
   }
 
-  void _showRegister() {
+  void _showSignupMethods() {
+    _clearRegistration();
+    _setStep(_AuthStep.signupMethod);
+  }
+
+  void _showEmailRegister() {
     _clearRegistration();
     _setStep(_AuthStep.register);
+  }
+
+  void _continueMobileSignup(MobileSignupSelection selection) {
+    setState(() {
+      _mobileSignupSelection = selection;
+      _step = _AuthStep.register;
+    });
+  }
+
+  Future<void> _startGoogleSignup() async {
+    final service = widget.googleIdentityService;
+    if (service == null) {
+      setState(() => _signupMethodError =
+          'Google sign-up is temporarily unavailable. Please use email.');
+      return;
+    }
+    setState(() {
+      _googleSignupBusy = true;
+      _signupMethodError = null;
+    });
+    try {
+      final credential = await service.authenticate();
+      if (!mounted) return;
+      setState(() {
+        _googleSignupCredential = credential;
+        _registrationDraft = _RegistrationDraft(
+          name: '',
+          email: credential.email,
+          whatsappNumber: '',
+          password: '',
+          passwordConfirmation: '',
+          countryCode: '',
+          referralCode: '',
+        );
+        _step = _AuthStep.registerLanguage;
+      });
+    } on GoogleSignInCancelled {
+      // Closing the native account picker is a normal user action.
+    } catch (_) {
+      if (mounted) {
+        setState(() => _signupMethodError =
+            'Google sign-up could not be started. Please try again.');
+      }
+    } finally {
+      if (mounted) setState(() => _googleSignupBusy = false);
+    }
   }
 
   void _showForgotPassword() {
@@ -177,10 +236,18 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
 
   void _goBack() {
     switch (_step) {
-      case _AuthStep.register:
+      case _AuthStep.signupMethod:
         _showWelcome();
+      case _AuthStep.registerMobile:
+        _setStep(_AuthStep.signupMethod);
+      case _AuthStep.register:
+        _setStep(_AuthStep.signupMethod);
       case _AuthStep.registerLanguage:
-        _setStep(_AuthStep.register);
+        _setStep(
+          _googleSignupCredential != null
+              ? _AuthStep.signupMethod
+              : _AuthStep.register,
+        );
       case _AuthStep.registerDetails:
         _setStep(_AuthStep.registerLanguage);
       case _AuthStep.registerGate:
@@ -240,6 +307,10 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     _registrationEmail = '';
     _registrationWhatsApp = '';
     _registrationLanguageCode = 'en';
+    _googleSignupCredential = null;
+    _mobileSignupSelection = null;
+    _googleSignupBusy = false;
+    _signupMethodError = null;
   }
 
   void _clearRecovery() {
@@ -328,22 +399,39 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     }
 
     // Registration is still pending; no authenticated access token is issued.
-    final session = await widget.registrationRepository.start(
-      name: draft.name,
-      email: draft.email,
-      whatsappNumber: phone,
-      password: draft.password,
-      passwordConfirmation: draft.passwordConfirmation,
-      countryCode: countryCode,
-      languageCode: _registrationLanguageCode,
-      referralCode: referralCode,
-    );
+    final googleCredential = _googleSignupCredential;
+    final RegistrationSession session;
+    if (googleCredential != null) {
+      final repository = widget.authRepository;
+      if (repository is! GoogleOnboardingContract) {
+        throw StateError('Google sign-up is unavailable in this build.');
+      }
+      session = await repository.startGoogleOnboarding(
+        credential: googleCredential.idToken,
+        email: googleCredential.email,
+        whatsappNumber: phone,
+        countryCode: countryCode,
+        languageCode: _registrationLanguageCode,
+        referralCode: referralCode,
+      );
+    } else {
+      session = await widget.registrationRepository.start(
+        name: draft.name,
+        email: draft.email,
+        whatsappNumber: phone,
+        password: draft.password,
+        passwordConfirmation: draft.passwordConfirmation,
+        countryCode: countryCode,
+        languageCode: _registrationLanguageCode,
+        referralCode: referralCode,
+      );
+    }
 
     try {
       await widget.pendingRegistrationRepository.save(
         session: session,
         name: draft.name,
-        email: draft.email,
+        email: googleCredential?.email ?? draft.email,
         phone: phone,
       );
     } catch (_) {
@@ -353,7 +441,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     if (!mounted) return;
     setState(() {
       _registrationSession = session;
-      _registrationEmail = draft.email.trim();
+      _registrationEmail = (googleCredential?.email ?? draft.email).trim();
       _registrationWhatsApp = phone.trim();
       _registrationDraft = null; // Stop retaining password data in the widget.
       _step = _AuthStep.pendingRegistrationDashboard;
@@ -377,7 +465,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     final session = _registrationSession;
     if (session == null || !session.expiresAt.isAfter(DateTime.now())) {
       _clearRegistration();
-      _setStep(_AuthStep.register);
+      _setStep(_AuthStep.signupMethod);
       return;
     }
 
@@ -442,6 +530,25 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
 
     if (session == null) {
       throw StateError('Registration session is missing.');
+    }
+
+    final googleCredential = _googleSignupCredential;
+    if (googleCredential != null) {
+      final repository = widget.authRepository;
+      if (repository is! GoogleOnboardingContract) {
+        throw StateError('Google sign-up is unavailable in this build.');
+      }
+      await repository.confirmGoogleOnboarding(
+        session: session,
+        credential: googleCredential.idToken,
+        totpCode: code,
+      );
+      await widget.authRepository.markFirstLoginCompleted();
+      try {
+        await widget.pendingRegistrationRepository.clear();
+      } catch (_) {}
+      if (mounted) widget.onAuthenticated();
+      return;
     }
 
     await widget.registrationRepository.confirmTotp(session, code);
@@ -606,7 +713,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
 
       case _AuthStep.welcome:
         return WelcomeScreen(
-          onGetStarted: _showRegister,
+          onGetStarted: _showSignupMethods,
           onSignIn: _showLogin,
           onSkip: _skipOnboarding,
         );
@@ -616,7 +723,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
           quickUnlockService: widget.quickUnlockService,
           onBack: _showWelcome,
           onForgotPassword: _showForgotPassword,
-          onCreateAccount: _showRegister,
+          onCreateAccount: _showSignupMethods,
           onLogin: _login,
           onGoogleLogin: _googleLogin,
           onAuthenticated: widget.onAuthenticated,
@@ -626,24 +733,50 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
           onQuickUnlock: widget.onQuickUnlock,
         );
 
+      case _AuthStep.signupMethod:
+        return SignupMethodScreen(
+          onBack: _showWelcome,
+          onGoogle: _startGoogleSignup,
+          onEmail: _showEmailRegister,
+          onMobile: () => _setStep(_AuthStep.registerMobile),
+          onSignIn: _showLogin,
+          googleBusy: _googleSignupBusy,
+          errorMessage: _signupMethodError,
+        );
+
+      case _AuthStep.registerMobile:
+        return MobileSignupScreen(
+          onBack: () => _setStep(_AuthStep.signupMethod),
+          onContinue: _continueMobileSignup,
+        );
+
       case _AuthStep.register:
         return RegisterScreen(
-          onBack: _showWelcome,
+          onBack: () => _setStep(_AuthStep.signupMethod),
           onSignIn: _showLogin,
           onNext: _collectRegistrationDetails,
         );
 
       case _AuthStep.registerLanguage:
         return RegistrationLanguageScreen(
-          onBack: () => _setStep(_AuthStep.register),
+          onBack: () => _setStep(
+            _googleSignupCredential != null
+                ? _AuthStep.signupMethod
+                : _AuthStep.register,
+          ),
           onContinue: _selectRegistrationLanguage,
         );
 
       case _AuthStep.registerDetails:
+        final mobile = _mobileSignupSelection;
         return RegistrationDetailsScreen(
           onBack: () => _setStep(_AuthStep.registerLanguage),
           onContinue: _completeRegistrationDetails,
           onCheckReferralCode: _referralValidator.validateReferralCode,
+          initialCountryCode: mobile?.countryCode,
+          initialCountryName: mobile?.countryName,
+          initialDialCode: mobile?.dialCode,
+          initialPhone: mobile?.phone,
         );
       case _AuthStep.pendingRegistrationDashboard:
         return RegistrationPendingDashboardScreen(

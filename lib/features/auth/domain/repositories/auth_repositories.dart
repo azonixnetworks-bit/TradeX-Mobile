@@ -40,6 +40,25 @@ abstract interface class AuthRepositoryContract {
   Future<void> markFirstLoginCompleted();
 }
 
+/// Optional social-registration capability, kept separate so existing auth
+/// repository fakes and the password login contract remain stable.
+abstract interface class GoogleOnboardingContract {
+  Future<RegistrationSession> startGoogleOnboarding({
+    required String credential,
+    required String email,
+    required String whatsappNumber,
+    required String countryCode,
+    required String languageCode,
+    required String referralCode,
+  });
+
+  Future<AuthSession> confirmGoogleOnboarding({
+    required RegistrationSession session,
+    required String credential,
+    required String totpCode,
+  });
+}
+
 class QuickUnlockConfig {
   const QuickUnlockConfig({
     required this.method,
