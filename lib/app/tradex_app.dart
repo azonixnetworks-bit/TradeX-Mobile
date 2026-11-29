@@ -11,6 +11,7 @@ import '../features/auth/domain/repositories/pending_registration_repository.dar
 import '../features/auth/presentation/session_gate.dart';
 import '../features/auth/domain/services/quick_unlock_service.dart';
 import '../features/auth/data/services/session_security_state_impl.dart';
+import '../features/auth/domain/services/google_identity_service.dart';
 import 'connectivity_observer.dart';
 import '../core/network/app_messenger.dart';
 import '../core/network/tradex_api_client.dart';
@@ -33,6 +34,7 @@ class TradeXApp extends StatelessWidget {
     required this.learningRepository,
     required this.homeDependencies,
     required this.pendingRegistrationRepository,
+    required this.googleIdentityService,
   });
 
   final AuthRepository authRepository;
@@ -44,6 +46,7 @@ class TradeXApp extends StatelessWidget {
   final LearningRepository learningRepository;
   final HomeFeatureDependencies homeDependencies;
   final PendingRegistrationRepository pendingRegistrationRepository;
+  final GoogleIdentityService googleIdentityService;
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +103,7 @@ class TradeXApp extends StatelessWidget {
               securityState: const SessionSecurityStateImpl(),
               homeDependencies: homeDependencies,
               pendingRegistrationRepository: pendingRegistrationRepository,
+              googleIdentityService: googleIdentityService,
             ),
           ),
         ),

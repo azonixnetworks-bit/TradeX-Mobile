@@ -13,6 +13,10 @@ abstract interface class AuthRepositoryContract {
     String? quickUnlockMethod,
     String? quickUnlockPin,
   });
+  Future<AuthSession> loginWithGoogle({
+    required String idToken,
+    required String totpCode,
+  });
   Future<void> logout({bool forgetDevice = false});
   Future<void> logoutAll();
   Future<QuickUnlockConfig?> quickUnlockConfiguration();

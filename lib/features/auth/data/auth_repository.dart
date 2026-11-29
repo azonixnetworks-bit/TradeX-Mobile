@@ -174,6 +174,31 @@ class AuthRepository implements AuthRepositoryContract {
   }
 
   @override
+  Future<AuthSession> loginWithGoogle({
+    required String idToken,
+    required String totpCode,
+  }) async {
+    final device = await _deviceIdentity.load();
+    final response = await _apiClient.publicPost(
+      '/api/v1/auth/social/google/login',
+      <String, dynamic>{
+        'credential': idToken,
+        'totp_code': totpCode.trim(),
+        ...device.toApiJson(),
+      },
+    );
+    final rawData = response['data'];
+    if (rawData is! Map) {
+      throw const ApiException(
+        message: 'TradeX returned an invalid Google login response.',
+      );
+    }
+    final session = _sessionFrom(Map<String, dynamic>.from(rawData));
+    await _sessionStore.writeSession(session);
+    return session;
+  }
+
+  @override
   Future<void> logout({bool forgetDevice = false}) async {
     final quickUnlock = await _sessionStore.readQuickUnlock();
     try {

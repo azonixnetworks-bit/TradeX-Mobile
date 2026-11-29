@@ -69,6 +69,8 @@ class _LoginCard extends StatelessWidget {
     required this.onQuickUnlockMethodChanged,
     required this.onForgotPassword,
     required this.onSubmit,
+    required this.onGoogleSubmit,
+    required this.googleLoginAvailable,
     required this.onRecoverMobileAccess,
     required this.validateEmail,
     required this.validatePassword,
@@ -100,6 +102,8 @@ class _LoginCard extends StatelessWidget {
   final ValueChanged<String> onQuickUnlockMethodChanged;
   final VoidCallback onForgotPassword;
   final VoidCallback onSubmit;
+  final VoidCallback onGoogleSubmit;
+  final bool googleLoginAvailable;
   final VoidCallback onRecoverMobileAccess;
 
   final String? Function(String?) validateEmail;
@@ -113,11 +117,17 @@ class _LoginCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 21, 20, 23),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFFFF),
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(23),
-        border: Border.all(color: const Color(0xFFDEE2EA), width: 1.1),
-        boxShadow: const [
-          BoxShadow(color: Color(0x160E1B32), blurRadius: 28, offset: Offset(0, 14)),
+        border: Border.all(color: context.palette.border, width: 1.1),
+        boxShadow: [
+          BoxShadow(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0x66000000)
+                : const Color(0x160E1B32),
+            blurRadius: 28,
+            offset: Offset(0, 14),
+          ),
         ],
       ),
       child: Form(
@@ -125,10 +135,10 @@ class _LoginCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Welcome Back',
               style: TextStyle(
-                color: Color(0xFF101827),
+                color: context.palette.primaryText,
                 fontSize: 29,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.7,
@@ -144,10 +154,10 @@ class _LoginCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            const Text(
+            Text(
               'Sign in securely to continue your trading journey.',
               style: TextStyle(
-                color: Color(0xFF5D6878),
+                color: context.palette.secondaryText,
                 fontSize: 13,
                 height: 1.4,
               ),
@@ -160,10 +170,10 @@ class _LoginCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Remember this device',
                         style: TextStyle(
-                          color: Color(0xFF111827),
+                          color: context.palette.primaryText,
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
                         ),
@@ -173,8 +183,8 @@ class _LoginCard extends StatelessWidget {
                         rememberDevice
                             ? 'Use fingerprint or passcode for quick unlock.'
                             : 'Stay signed in for faster and more secure access.',
-                        style: const TextStyle(
-                          color: Color(0xFF667085),
+                        style: TextStyle(
+                          color: context.palette.secondaryText,
                           fontSize: 11,
                           height: 1.3,
                         ),
@@ -188,10 +198,10 @@ class _LoginCard extends StatelessWidget {
                   onChanged: submitting ? null : onRememberDeviceChanged,
                   activeTrackColor: const Color(0xFFF6BD2C),
                   activeThumbColor: Colors.white,
-                  inactiveTrackColor: const Color(0xFFE6EAF0),
-                  inactiveThumbColor: const Color(0xFF59687A),
+                  inactiveTrackColor: context.palette.surfaceMuted,
+                  inactiveThumbColor: context.palette.secondaryText,
                   trackOutlineColor: WidgetStateProperty.all(
-                    const Color(0xFFC5CDD9),
+                    context.palette.borderStrong,
                   ),
                 ),
               ],
@@ -199,7 +209,7 @@ class _LoginCard extends StatelessWidget {
 
             const SizedBox(height: 24),
 
-            if (!rememberDevice) ...[
+            if (!rememberDevice && googleLoginAvailable) ...[
               _LoginField(
                 controller: emailController,
                 label: 'Email Address',
@@ -281,7 +291,7 @@ class _LoginCard extends StatelessWidget {
                                 border: Border.all(
                                   color: useRecoveryCode
                                       ? TradeXColors.goldBright
-                                      : const Color(0xFF596679),
+                                      : context.palette.borderStrong,
                                 ),
                                 color: useRecoveryCode
                                     ? TradeXColors.goldBright
@@ -298,11 +308,11 @@ class _LoginCard extends StatelessWidget {
 
                             const SizedBox(width: 9),
 
-                            const Flexible(
+                            Flexible(
                               child: Text(
                                 'Use recovery code instead',
                                 style: TextStyle(
-                                  color: Color(0xFF647084),
+                                  color: context.palette.secondaryText,
                                   fontSize: 12,
                                 ),
                               ),
@@ -442,6 +452,52 @@ class _LoginCard extends StatelessWidget {
             const SizedBox(height: 20),
 
             _SignInButton(submitting: submitting, onPressed: onSubmit),
+            if (!rememberDevice) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(child: Divider(color: context.palette.border)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Text(
+                      'OR',
+                      style: TextStyle(
+                        color: context.palette.tertiaryText,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  Expanded(child: Divider(color: context.palette.border)),
+                ],
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: submitting ? null : onGoogleSubmit,
+                  icon: const Text(
+                    'G',
+                    style: TextStyle(
+                      color: Color(0xFF4285F4),
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  label: const Text('Continue with Google'),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Google login requires a linked TradeX account and your authenticator code.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: context.palette.tertiaryText,
+                  fontSize: 10,
+                  height: 1.35,
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -498,28 +554,31 @@ class _LoginField extends StatelessWidget {
       maxLength: maxLength,
       onFieldSubmitted: onFieldSubmitted,
       validator: validator,
-      style: const TextStyle(color: Color(0xFF111827), fontSize: 14),
+      style: TextStyle(color: context.palette.primaryText, fontSize: 14),
       cursorColor: context.palette.gold,
       decoration: InputDecoration(
         counterText: '',
         hintText: label,
-        hintStyle: const TextStyle(color: Color(0xFF647084)),
-        prefixIcon: Icon(icon, color: const Color(0xFF596679), size: 22),
+        hintStyle: TextStyle(color: context.palette.secondaryText),
+        prefixIcon: Icon(icon, color: context.palette.secondaryText, size: 22),
         prefixIconConstraints: const BoxConstraints(minWidth: 52),
         suffixIcon: suffixIcon,
         filled: true,
-        fillColor: Colors.white,
+        fillColor: context.palette.surfaceRaised,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 19,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: Color(0xFFCBD2DD)),
+          borderSide: BorderSide(color: context.palette.borderStrong),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: Color(0xFFCBD2DD), width: 1.1),
+          borderSide: BorderSide(
+            color: context.palette.borderStrong,
+            width: 1.1,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
@@ -612,11 +671,7 @@ class _SignInButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [
-              Color(0xFFFFE26B),
-              Color(0xFFF7BE37),
-              Color(0xFFD79500),
-            ],
+            colors: [Color(0xFFFFE26B), Color(0xFFF7BE37), Color(0xFFD79500)],
           ),
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
@@ -680,16 +735,16 @@ class _CreateAccountSection extends StatelessWidget {
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        const Text(
+        Text(
           'Don\'t have an account? ',
-          style: TextStyle(color: Color(0xFF647084), fontSize: 14),
+          style: TextStyle(color: context.palette.secondaryText, fontSize: 14),
         ),
         GestureDetector(
           onTap: onCreateAccount,
-          child: const Text(
+          child: Text(
             'Create Account',
             style: TextStyle(
-              color: Color(0xFFB77D00),
+              color: context.palette.goldText,
               fontSize: 14,
               fontWeight: FontWeight.w700,
             ),
@@ -708,16 +763,16 @@ class _SecurityNote extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
       decoration: BoxDecoration(
-        color: const Color(0xFF303846),
+        color: context.palette.surfaceRaised,
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: const Color(0xFF18202C)),
+        border: Border.all(color: context.palette.borderStrong),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             Icons.verified_user_outlined,
-            color: Color(0xFFFFC84C),
+            color: context.palette.gold,
             size: 20,
           ),
           SizedBox(width: 9),
@@ -725,7 +780,10 @@ class _SecurityNote extends StatelessWidget {
             child: Text(
               'Your account is protected with TradeX security.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Color(0xFFF4F5F7), fontSize: 11),
+              style: TextStyle(
+                color: context.palette.primaryText,
+                fontSize: 11,
+              ),
             ),
           ),
         ],
@@ -783,9 +841,9 @@ class _LoginBackground extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color(0xFFFFFFFF),
-                Color(0xFFF9FAFD),
-                Color(0xFFF9FAFD),
+                context.palette.background,
+                context.palette.surfaceMuted,
+                context.palette.background,
               ],
             ),
           ),

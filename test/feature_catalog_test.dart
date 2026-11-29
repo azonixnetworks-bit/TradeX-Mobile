@@ -13,7 +13,7 @@ import 'package:tradex_mobile/features/market/presentation/crypto_market_screen.
 
 void main() {
   test('catalog contains every planned missing screen exactly once', () {
-    final expectedCount = investmentsEnabled ? 42 : 41;
+    final expectedCount = investmentsEnabled ? 43 : 42;
     expect(tradeXFeatureSpecs, hasLength(expectedCount));
     expect(
       tradeXFeatureSpecs.map((feature) => feature.id).toSet(),
@@ -23,6 +23,7 @@ void main() {
       tradeXFeatureSpecs.any((feature) => feature.id == 'investments'),
       investmentsEnabled,
     );
+    expect(featureById('google-sign-in').endpoint, '/api/v1/auth/social/google/link');
   });
 
   test('backend-backed features use versioned mobile API routes', () {

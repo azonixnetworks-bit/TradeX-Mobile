@@ -339,6 +339,15 @@ const tradeXFeatureSpecs = <FeatureSpec>[
     kind: FeatureKind.action,
   ),
   FeatureSpec(
+    id: 'google-sign-in',
+    group: 'Profile & Security',
+    title: 'Google Sign-In',
+    subtitle: 'Link Google for secure social login',
+    icon: Icons.g_mobiledata_rounded,
+    endpoint: '/api/v1/auth/social/google/link',
+    kind: FeatureKind.action,
+  ),
+  FeatureSpec(
     id: 'legal',
     group: 'Profile & Security',
     title: 'Legal Policies & Agreements',

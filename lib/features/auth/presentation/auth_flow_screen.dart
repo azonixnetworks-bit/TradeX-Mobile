@@ -7,11 +7,13 @@ import '../domain/entities/registration_session.dart';
 import '../domain/repositories/auth_repositories.dart';
 import '../domain/repositories/pending_registration_repository.dart';
 import '../domain/services/quick_unlock_service.dart';
+import '../domain/services/google_identity_service.dart';
 import 'auth_success_screen.dart';
 import 'forgot_password_screen.dart';
 import 'login_screen.dart';
 import 'new_password_screen.dart';
 import 'register_screen.dart';
+import 'registration_language_screen.dart';
 import 'registration_totp_setup_screen.dart';
 import 'registration_details_screen.dart';
 import 'registration_recovery_codes_screen.dart';
@@ -27,6 +29,7 @@ enum _AuthStep {
   login,
   register,
   registerLanguage,
+  registerDetails,
   registerGate,
   pendingRegistrationDashboard,
   registerEmailOtp,
@@ -54,6 +57,7 @@ class AuthFlowScreen extends StatefulWidget {
     this.onQuickUnlock,
     required this.quickUnlockService,
     required this.pendingRegistrationRepository,
+    this.googleIdentityService,
   });
 
   final AuthRepositoryContract authRepository;
@@ -61,6 +65,7 @@ class AuthFlowScreen extends StatefulWidget {
   final PasswordRecoveryRepositoryContract passwordRecoveryRepository;
   final QuickUnlockService quickUnlockService;
   final PendingRegistrationRepository pendingRegistrationRepository;
+  final GoogleIdentityService? googleIdentityService;
   final VoidCallback onAuthenticated;
   final QuickUnlockConfig? quickUnlockConfig;
   final Future<void> Function()? onQuickUnlock;
@@ -91,6 +96,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
 
   String _registrationEmail = '';
   String _registrationWhatsApp = '';
+  String _registrationLanguageCode = 'en';
   String _recoveryEmail = '';
   String _recoveryWhatsApp = '';
   bool _recoveryWhatsAppFirst = false;
@@ -175,6 +181,8 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
         _showWelcome();
       case _AuthStep.registerLanguage:
         _setStep(_AuthStep.register);
+      case _AuthStep.registerDetails:
+        _setStep(_AuthStep.registerLanguage);
       case _AuthStep.registerGate:
         _setStep(_AuthStep.pendingRegistrationDashboard);
       case _AuthStep.pendingRegistrationDashboard:
@@ -231,6 +239,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     _registrationDraft = null;
     _registrationEmail = '';
     _registrationWhatsApp = '';
+    _registrationLanguageCode = 'en';
   }
 
   void _clearRecovery() {
@@ -263,6 +272,18 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       return;
     }
 
+    widget.onAuthenticated();
+  }
+
+  Future<void> _googleLogin({
+    required String idToken,
+    required String totpCode,
+  }) async {
+    await widget.authRepository.loginWithGoogle(
+      idToken: idToken,
+      totpCode: totpCode,
+    );
+    await widget.authRepository.markFirstLoginCompleted();
     widget.onAuthenticated();
   }
 
@@ -309,7 +330,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       password: draft.password,
       passwordConfirmation: draft.passwordConfirmation,
       countryCode: countryCode,
-      languageCode: 'en',
+      languageCode: _registrationLanguageCode,
       referralCode: referralCode,
     );
 
@@ -331,6 +352,19 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       _registrationWhatsApp = phone.trim();
       _registrationDraft = null; // Stop retaining password data in the widget.
       _step = _AuthStep.pendingRegistrationDashboard;
+    });
+  }
+
+  Future<void> _selectRegistrationLanguage(String languageCode) async {
+    const supported = {'en', 'ta', 'si', 'hi', 'ml', 'te', 'ur'};
+    final normalized = languageCode.trim().toLowerCase();
+    if (!supported.contains(normalized)) {
+      throw StateError('Select a supported learning language.');
+    }
+    if (!mounted) return;
+    setState(() {
+      _registrationLanguageCode = normalized;
+      _step = _AuthStep.registerDetails;
     });
   }
 
@@ -579,6 +613,8 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
           onForgotPassword: _showForgotPassword,
           onCreateAccount: _showRegister,
           onLogin: _login,
+          onGoogleLogin: _googleLogin,
+          googleIdentityService: widget.googleIdentityService,
           quickUnlockConfig: widget.quickUnlockConfig,
           onQuickUnlock: widget.onQuickUnlock,
         );
@@ -591,8 +627,14 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
         );
 
       case _AuthStep.registerLanguage:
-        return RegistrationDetailsScreen(
+        return RegistrationLanguageScreen(
           onBack: () => _setStep(_AuthStep.register),
+          onContinue: _selectRegistrationLanguage,
+        );
+
+      case _AuthStep.registerDetails:
+        return RegistrationDetailsScreen(
+          onBack: () => _setStep(_AuthStep.registerLanguage),
           onContinue: _completeRegistrationDetails,
           onCheckReferralCode: _referralValidator.validateReferralCode,
         );
@@ -605,7 +647,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       case _AuthStep.registerGate:
         return RegistrationVerificationGateScreen(
           onVerify: _beginVerification,
-          onBack: () => _setStep(_AuthStep.registerLanguage),
+          onBack: () => _setStep(_AuthStep.registerDetails),
         );
 
       case _AuthStep.registerEmailOtp:
@@ -617,7 +659,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
           channelLabel: 'Verification code sent to $_registrationEmail.',
           onVerify: _verifyRegistrationEmail,
           onResend: _resendRegistrationEmail,
-          onBack: () => _setStep(_AuthStep.registerLanguage),
+          onBack: () => _setStep(_AuthStep.pendingRegistrationDashboard),
         );
 
       case _AuthStep.registerWhatsAppOtp:

@@ -8,6 +8,7 @@ import '../../../core/domain/user_facing_exception.dart';
 import '../../../core/theme/tradex_colors.dart';
 import '../../../core/theme/tradex_design_system.dart';
 import '../domain/repositories/auth_repositories.dart';
+import '../domain/services/google_identity_service.dart';
 import '../domain/services/quick_unlock_service.dart';
 
 part 'login/login_widgets.dart';
@@ -19,6 +20,8 @@ class LoginScreen extends StatefulWidget {
     required this.onForgotPassword,
     required this.onCreateAccount,
     required this.onLogin,
+    this.onGoogleLogin,
+    this.googleIdentityService,
     this.quickUnlockConfig,
     this.onQuickUnlock,
     this.authenticateBiometric,
@@ -42,6 +45,13 @@ class LoginScreen extends StatefulWidget {
     String? quickUnlockPin,
   })
   onLogin;
+
+  final Future<void> Function({
+    required String idToken,
+    required String totpCode,
+  })?
+  onGoogleLogin;
+  final GoogleIdentityService? googleIdentityService;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -370,6 +380,38 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _submitGoogle() async {
+    final callback = widget.onGoogleLogin;
+    if (callback == null) return;
+    FocusScope.of(context).unfocus();
+    final totpCode = _securityCodeController.text.trim();
+    if (_useRecoveryCode || !RegExp(r'^\d{6}$').hasMatch(totpCode)) {
+      setState(() {
+        _errorMessage = 'Enter your 6-digit authenticator code before continuing with Google.';
+      });
+      return;
+    }
+
+    setState(() {
+      _submitting = true;
+      _errorMessage = null;
+      _deviceSlotOccupied = false;
+    });
+    try {
+      final google = widget.googleIdentityService;
+      if (google == null) {
+        throw StateError('Google sign-in is unavailable in this build.');
+      }
+      final credential = await google.authenticate();
+      await callback(idToken: credential.idToken, totpCode: totpCode);
+    } catch (error) {
+      await widget.googleIdentityService?.signOut();
+      if (mounted) setState(() => _errorMessage = error.toString());
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
   Future<void> _showDeviceRecovery() => showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
@@ -402,7 +444,7 @@ class _LoginScreenState extends State<LoginScreen> {
       // Keep the decorative wave attached to the physical viewport. The
       // keyboard overlays the background while the form remains scrollable.
       resizeToAvoidBottomInset: false,
-      backgroundColor: const Color(0xFFF9FAFC),
+      backgroundColor: context.palette.background,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -456,6 +498,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           onQuickUnlockMethodChanged: _selectQuickUnlockMethod,
                           onForgotPassword: widget.onForgotPassword,
                           onSubmit: _submit,
+                          onGoogleSubmit: _submitGoogle,
+                          googleLoginAvailable: widget.onGoogleLogin != null,
                           onRecoverMobileAccess: _showDeviceRecovery,
                           validateEmail: _validateEmail,
                           validatePassword: _validatePassword,

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/network/tradex_api_client.dart';
 import '../copy_trading/copy_trading_dependencies.dart';
 import '../copy_trading/presentation/copy_trading_module.dart';
+import '../auth/presentation/google_account_link_screen.dart';
+import '../auth/data/google_sign_in_service.dart';
 import '../funded_advisor/funded_advisor_dependencies.dart';
 import '../funded_advisor/presentation/funded_advisor_module.dart';
 import '../home/data/market_news_repository.dart';
@@ -65,6 +67,10 @@ class CatalogDependencies {
       'kyc-submit' => KycSubmissionScreen(apiClient: apiClient),
       'payment-proof' => PaymentProofScreen(apiClient: apiClient),
       'contact-number' => ContactChangeScreen(apiClient: apiClient),
+      'google-sign-in' => GoogleAccountLinkScreen(
+        apiClient: apiClient,
+        googleIdentityService: GoogleSignInService(),
+      ),
       'copy-dashboard' || 'connect-broker' => CopyTradingHomeScreen(
         useCases: CopyTradingDependencies(apiClient).useCases,
       ),
