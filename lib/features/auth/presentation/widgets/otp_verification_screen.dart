@@ -21,7 +21,7 @@ class OtpVerificationScreen extends StatefulWidget {
     this.showResend = true,
     this.digitsPerBox = 2,
     this.forceSingleDigitBoxes = false,
-    this.singleInputBox = false,
+    this.singleInputBox = true,
     this.titleIconAsset,
   });
 
@@ -45,9 +45,8 @@ class OtpVerificationScreen extends StatefulWidget {
   State<OtpVerificationScreen> createState() => _OtpVerificationScreenState();
 }
 
-/// A dedicated six-field OTP screen for mobile verification. Keeping this as a
-/// separate widget ensures the old two-digit email layout can never be reused
-/// when the registration flow moves to WhatsApp/mobile verification.
+/// Mobile verification uses the same single-field OTP experience as email,
+/// recovery, and authenticator verification.
 class MobileOtpVerificationScreen extends StatelessWidget {
   const MobileOtpVerificationScreen({
     super.key,
@@ -476,6 +475,7 @@ class _OtpCodeField extends StatelessWidget {
     focusNode: focusNode,
     autofocus: autofocus,
     keyboardType: TextInputType.number,
+    enableSuggestions: true,
     autofillHints: enableOtpAutofill
         ? const <String>[AutofillHints.oneTimeCode]
         : null,
