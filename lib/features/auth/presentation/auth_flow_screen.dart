@@ -10,7 +10,7 @@ import '../domain/services/quick_unlock_service.dart';
 import '../domain/services/google_identity_service.dart';
 import 'auth_success_screen.dart';
 import 'forgot_password_screen.dart';
-import 'login_screen.dart';
+import 'staged_login_screen.dart';
 import 'new_password_screen.dart';
 import 'register_screen.dart';
 import 'registration_language_screen.dart';
@@ -267,12 +267,6 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     );
 
     await widget.authRepository.markFirstLoginCompleted();
-
-    if (!mounted) {
-      return;
-    }
-
-    widget.onAuthenticated();
   }
 
   Future<void> _googleLogin({
@@ -284,8 +278,19 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       totpCode: totpCode,
     );
     await widget.authRepository.markFirstLoginCompleted();
-    widget.onAuthenticated();
   }
+
+  Future<void> _configureQuickUnlock({
+    required bool biometricEnabled,
+    required bool passcodeEnabled,
+    required String totpCode,
+    String? pin,
+  }) => widget.authRepository.configureQuickUnlockMethods(
+    biometricEnabled: biometricEnabled,
+    passcodeEnabled: passcodeEnabled,
+    totpCode: totpCode,
+    pin: pin,
+  );
 
   Future<void> _collectRegistrationDetails({
     required String name,
@@ -607,13 +612,15 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
         );
 
       case _AuthStep.login:
-        return LoginScreen(
+        return StagedLoginScreen(
           quickUnlockService: widget.quickUnlockService,
           onBack: _showWelcome,
           onForgotPassword: _showForgotPassword,
           onCreateAccount: _showRegister,
           onLogin: _login,
           onGoogleLogin: _googleLogin,
+          onAuthenticated: widget.onAuthenticated,
+          onConfigureQuickUnlock: _configureQuickUnlock,
           googleIdentityService: widget.googleIdentityService,
           quickUnlockConfig: widget.quickUnlockConfig,
           onQuickUnlock: widget.onQuickUnlock,

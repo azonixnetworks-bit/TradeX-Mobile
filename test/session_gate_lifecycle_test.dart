@@ -12,7 +12,7 @@ import 'package:tradex_mobile/features/auth/data/services/quick_unlock_service_i
 import 'package:tradex_mobile/features/auth/data/services/session_security_state_impl.dart';
 import 'package:tradex_mobile/features/auth/data/password_recovery_repository.dart';
 import 'package:tradex_mobile/features/auth/data/registration_repository.dart';
-import 'package:tradex_mobile/features/auth/presentation/login_screen.dart';
+import 'package:tradex_mobile/features/auth/presentation/staged_login_screen.dart';
 import 'package:tradex_mobile/features/auth/presentation/quick_unlock_screen.dart';
 import 'package:tradex_mobile/features/auth/presentation/session_gate.dart';
 import 'package:tradex_mobile/features/auth/data/pending_registration_store.dart';
@@ -78,7 +78,7 @@ void main() {
       );
 
       expect(auth.restoreCount, 1);
-      expect(find.byType(LoginScreen), findsNothing);
+      expect(find.byType(StagedLoginScreen), findsNothing);
       expect(
         find.byKey(const ValueKey('dashboard-nav-selected-3')),
         findsOneWidget,
@@ -133,11 +133,11 @@ void main() {
           ),
         ),
       );
-      await _pumpUntilFound(tester, find.byType(LoginScreen));
+      await _pumpUntilFound(tester, find.byType(StagedLoginScreen));
 
       expect(auth.restoreCount, 0);
       expect(find.text('The OS for Every Trader'), findsNothing);
-      expect(find.text('Enter passcode'), findsOneWidget);
+      expect(find.text('Use Quick Unlock'), findsOneWidget);
     },
   );
 
@@ -198,23 +198,27 @@ void main() {
           ),
         ),
       );
-      await _pumpUntilFound(tester, find.byType(LoginScreen));
-      expect(find.byType(LoginScreen), findsOneWidget);
+      await _pumpUntilFound(tester, find.byType(StagedLoginScreen));
+      expect(find.byType(StagedLoginScreen), findsOneWidget);
+
+      await tester.tap(find.text('Continue with Email'));
+      await tester.pumpAndSettle();
 
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Email Address'),
+        find.widgetWithText(TextFormField, 'Email address'),
         'trader@example.test',
       );
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Password'),
         'correct-password',
       );
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Authenticator Code (6 digits)'),
-        '123456',
-      );
-      await tester.ensureVisible(find.text('Sign In'));
-      await tester.tap(find.text('Sign In'));
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('login_totp')), '123456');
+      await tester.tap(find.text('Verify & Sign In'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Not now'));
+      await tester.tap(find.text('Not now'));
       await _pumpUntilFound(
         tester,
         find.byKey(const ValueKey('authenticated-dashboard')),

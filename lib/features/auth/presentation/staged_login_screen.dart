@@ -1,0 +1,722 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../core/domain/user_facing_exception.dart';
+import '../../../core/theme/tradex_design_system.dart';
+import '../domain/repositories/auth_repositories.dart';
+import '../domain/services/google_identity_service.dart';
+import '../domain/services/quick_unlock_service.dart';
+
+enum _LoginStage { method, credentials, totp, quickSetup }
+
+enum _LoginKind { email, google }
+
+class StagedLoginScreen extends StatefulWidget {
+  const StagedLoginScreen({
+    super.key,
+    required this.onBack,
+    required this.onForgotPassword,
+    required this.onCreateAccount,
+    required this.onLogin,
+    required this.onAuthenticated,
+    required this.onConfigureQuickUnlock,
+    this.onGoogleLogin,
+    this.googleIdentityService,
+    this.quickUnlockConfig,
+    this.onQuickUnlock,
+    required this.quickUnlockService,
+  });
+
+  final VoidCallback onBack;
+  final VoidCallback onForgotPassword;
+  final VoidCallback onCreateAccount;
+  final VoidCallback onAuthenticated;
+  final QuickUnlockConfig? quickUnlockConfig;
+  final Future<void> Function()? onQuickUnlock;
+  final QuickUnlockService quickUnlockService;
+  final GoogleIdentityService? googleIdentityService;
+  final Future<void> Function({
+    required String email,
+    required String password,
+    String? totpCode,
+    String? recoveryCode,
+    String? quickUnlockMethod,
+    String? quickUnlockPin,
+  })
+  onLogin;
+  final Future<void> Function({
+    required String idToken,
+    required String totpCode,
+  })?
+  onGoogleLogin;
+  final Future<void> Function({
+    required bool biometricEnabled,
+    required bool passcodeEnabled,
+    required String totpCode,
+    String? pin,
+  })
+  onConfigureQuickUnlock;
+
+  @override
+  State<StagedLoginScreen> createState() => _StagedLoginScreenState();
+}
+
+class _StagedLoginScreenState extends State<StagedLoginScreen> {
+  final _credentialsKey = GlobalKey<FormState>();
+  final _totpKey = GlobalKey<FormState>();
+  final _setupKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _totp = TextEditingController();
+  final _setupTotp = TextEditingController();
+  final _pin = TextEditingController();
+  final _pinConfirmation = TextEditingController();
+
+  _LoginStage _stage = _LoginStage.method;
+  _LoginKind _kind = _LoginKind.email;
+  GoogleSocialCredential? _googleCredential;
+  bool _busy = false;
+  bool _obscurePassword = true;
+  bool _useRecoveryCode = false;
+  bool _enableFingerprint = false;
+  bool _enablePin = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(
+      SystemChrome.setEnabledSystemUIMode(
+        SystemUiMode.manual,
+        overlays: const [SystemUiOverlay.bottom],
+      ),
+    );
+    if (widget.quickUnlockConfig?.hasBiometric == true &&
+        widget.onQuickUnlock != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _quickUnlock());
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+    for (final controller in [
+      _email,
+      _password,
+      _totp,
+      _setupTotp,
+      _pin,
+      _pinConfirmation,
+    ]) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  void _setStage(_LoginStage stage) => setState(() {
+    _stage = stage;
+    _error = null;
+  });
+
+  Future<void> _quickUnlock() async {
+    if (_busy || widget.onQuickUnlock == null) return;
+    setState(() => _busy = true);
+    try {
+      final config = widget.quickUnlockConfig;
+      if (config?.hasBiometric == true) {
+        final ok = await widget.quickUnlockService.authenticate(
+          'Confirm your fingerprint to unlock TradeX.',
+        );
+        if (!ok) return;
+      }
+      await widget.onQuickUnlock!();
+    } catch (error) {
+      if (mounted) setState(() => _error = _message(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _startGoogle() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final service = widget.googleIdentityService;
+      if (service == null || widget.onGoogleLogin == null) {
+        throw StateError('Google sign-in is unavailable in this build.');
+      }
+      _googleCredential = await service.authenticate();
+      _kind = _LoginKind.google;
+      _totp.clear();
+      _setStage(_LoginStage.totp);
+    } catch (error) {
+      await widget.googleIdentityService?.signOut();
+      if (mounted) setState(() => _error = _message(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _continueEmail() {
+    if (!(_credentialsKey.currentState?.validate() ?? false)) return;
+    _kind = _LoginKind.email;
+    _totp.clear();
+    _setStage(_LoginStage.totp);
+  }
+
+  Future<void> _verifyTotp() async {
+    if (!(_totpKey.currentState?.validate() ?? false) || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final code = _totp.text.trim();
+      if (_kind == _LoginKind.google) {
+        await widget.onGoogleLogin!(
+          idToken: _googleCredential!.idToken,
+          totpCode: code,
+        );
+      } else {
+        await widget.onLogin(
+          email: _email.text.trim(),
+          password: _password.text,
+          totpCode: _useRecoveryCode ? null : code,
+          recoveryCode: _useRecoveryCode ? code : null,
+        );
+      }
+      if (mounted) _setStage(_LoginStage.quickSetup);
+    } catch (error) {
+      if (mounted) setState(() => _error = _message(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _saveQuickSetup() async {
+    if (!_enableFingerprint && !_enablePin) {
+      widget.onAuthenticated();
+      return;
+    }
+    if (!(_setupKey.currentState?.validate() ?? false) || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      if (_enableFingerprint) {
+        final confirmed = await widget.quickUnlockService.authenticate(
+          'Confirm your fingerprint to enable TradeX Quick Unlock.',
+        );
+        if (!confirmed) {
+          throw StateError('Fingerprint verification was cancelled.');
+        }
+      }
+      await widget.onConfigureQuickUnlock(
+        biometricEnabled: _enableFingerprint,
+        passcodeEnabled: _enablePin,
+        totpCode: _setupTotp.text.trim(),
+        pin: _enablePin ? _pin.text : null,
+      );
+      widget.onAuthenticated();
+    } catch (error) {
+      if (mounted) setState(() => _error = _message(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String _message(Object error) {
+    if (error is UserFacingException) return error.message;
+    return error.toString().replaceFirst(
+      RegExp(r'^(Exception|StateError):\s*'),
+      '',
+    );
+  }
+
+  void _back() {
+    if (_busy) return;
+    switch (_stage) {
+      case _LoginStage.method:
+        widget.onBack();
+      case _LoginStage.credentials:
+        _setStage(_LoginStage.method);
+      case _LoginStage.totp:
+        if (_kind == _LoginKind.google) {
+          unawaited(widget.googleIdentityService?.signOut());
+          _setStage(_LoginStage.method);
+        } else {
+          _setStage(_LoginStage.credentials);
+        }
+      case _LoginStage.quickSetup:
+        widget.onAuthenticated();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: false,
+    onPopInvokedWithResult: (didPop, result) {
+      if (!didPop) _back();
+    },
+    child: Scaffold(
+      resizeToAvoidBottomInset: true,
+      backgroundColor: context.palette.background,
+      body: Stack(
+        children: [
+          const Positioned.fill(child: _AuthBackground()),
+          SafeArea(
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    key: const Key('login_back_button'),
+                    onPressed: _back,
+                    icon: const Icon(Icons.arrow_back_rounded),
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: Column(
+                          children: [
+                            const _BrandHeader(),
+                            const SizedBox(height: 28),
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 220),
+                              child: Card(
+                                key: ValueKey(_stage),
+                                elevation: 10,
+                                shadowColor: Colors.black26,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(24),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(24),
+                                  child: _stageBody(),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            const Text(
+                              'SECURE • PRIVATE • PROTECTED',
+                              style: TextStyle(
+                                color: Color(0xFFB87A05),
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 2.2,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _stageBody() => switch (_stage) {
+    _LoginStage.method => _methodCard(),
+    _LoginStage.credentials => _credentialsCard(),
+    _LoginStage.totp => _totpCard(),
+    _LoginStage.quickSetup => _quickSetupCard(),
+  };
+
+  Widget _methodCard() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Text('Welcome back', style: _titleStyle),
+      const SizedBox(height: 8),
+      const Text('Choose how you want to continue.', style: _subtitleStyle),
+      const SizedBox(height: 26),
+      OutlinedButton.icon(
+        key: const Key('continue_google'),
+        onPressed: _busy ? null : _startGoogle,
+        icon: const Icon(Icons.g_mobiledata_rounded, size: 30),
+        label: const Text('Continue with Google'),
+        style: _buttonStyle,
+      ),
+      const SizedBox(height: 12),
+      FilledButton.icon(
+        key: const Key('continue_email'),
+        onPressed: _busy ? null : () => _setStage(_LoginStage.credentials),
+        icon: const Icon(Icons.mail_outline_rounded),
+        label: const Text('Continue with Email'),
+        style: _buttonStyle,
+      ),
+      if (widget.quickUnlockConfig != null && widget.onQuickUnlock != null) ...[
+        const SizedBox(height: 14),
+        TextButton.icon(
+          onPressed: _busy ? null : _quickUnlock,
+          icon: Icon(
+            widget.quickUnlockConfig!.hasBiometric
+                ? Icons.fingerprint_rounded
+                : Icons.pin_rounded,
+          ),
+          label: const Text('Use Quick Unlock'),
+        ),
+      ],
+      if (_busy)
+        const Padding(
+          padding: EdgeInsets.only(top: 16),
+          child: LinearProgressIndicator(),
+        ),
+      _errorWidget(),
+      const SizedBox(height: 12),
+      TextButton(
+        onPressed: widget.onCreateAccount,
+        child: const Text('New to TradeX? Create account'),
+      ),
+    ],
+  );
+
+  Widget _credentialsCard() => Form(
+    key: _credentialsKey,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text('Sign in with email', style: _titleStyle),
+        const SizedBox(height: 8),
+        const Text(
+          'Enter your TradeX email and password.',
+          style: _subtitleStyle,
+        ),
+        const SizedBox(height: 24),
+        TextFormField(
+          key: const Key('login_email'),
+          controller: _email,
+          keyboardType: TextInputType.emailAddress,
+          autofillHints: const [AutofillHints.username, AutofillHints.email],
+          decoration: const InputDecoration(
+            labelText: 'Email address',
+            prefixIcon: Icon(Icons.mail_outline),
+          ),
+          validator: (value) {
+            final email = value?.trim() ?? '';
+            if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+              return 'Enter a valid email address.';
+            }
+            return null;
+          },
+        ),
+        const SizedBox(height: 14),
+        TextFormField(
+          key: const Key('login_password'),
+          controller: _password,
+          obscureText: _obscurePassword,
+          autofillHints: const [AutofillHints.password],
+          decoration: InputDecoration(
+            labelText: 'Password',
+            prefixIcon: const Icon(Icons.lock_outline),
+            suffixIcon: IconButton(
+              onPressed: () =>
+                  setState(() => _obscurePassword = !_obscurePassword),
+              icon: Icon(
+                _obscurePassword
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+              ),
+            ),
+          ),
+          validator: (value) =>
+              (value?.isEmpty ?? true) ? 'Password is required.' : null,
+          onFieldSubmitted: (_) => _continueEmail(),
+        ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: widget.onForgotPassword,
+            child: const Text('Forgot password?'),
+          ),
+        ),
+        FilledButton(
+          onPressed: _continueEmail,
+          style: _buttonStyle,
+          child: const Text('Continue'),
+        ),
+      ],
+    ),
+  );
+
+  Widget _totpCard() => Form(
+    key: _totpKey,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Icon(
+          Icons.verified_user_outlined,
+          size: 46,
+          color: Color(0xFFD39A20),
+        ),
+        const SizedBox(height: 14),
+        const Text(
+          'Verify it’s you',
+          textAlign: TextAlign.center,
+          style: _titleStyle,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          _kind == _LoginKind.google
+              ? 'Google account confirmed. Enter your TradeX authenticator code.'
+              : 'Enter the code from your authenticator app to finish signing in.',
+          textAlign: TextAlign.center,
+          style: _subtitleStyle,
+        ),
+        const SizedBox(height: 24),
+        TextFormField(
+          key: const Key('login_totp'),
+          controller: _totp,
+          autofocus: true,
+          textAlign: TextAlign.center,
+          keyboardType: _useRecoveryCode
+              ? TextInputType.text
+              : TextInputType.number,
+          inputFormatters: _useRecoveryCode
+              ? null
+              : [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(6),
+                ],
+          decoration: InputDecoration(
+            labelText: _useRecoveryCode
+                ? 'Recovery code'
+                : '6-digit authenticator code',
+          ),
+          validator: (value) {
+            final code = value?.trim() ?? '';
+            if (_useRecoveryCode) {
+              return code.isEmpty ? 'Recovery code is required.' : null;
+            }
+            return RegExp(r'^\d{6}$').hasMatch(code)
+                ? null
+                : 'Enter the 6-digit code.';
+          },
+          onFieldSubmitted: (_) => _verifyTotp(),
+        ),
+        if (_kind == _LoginKind.email)
+          Align(
+            alignment: Alignment.center,
+            child: TextButton(
+              onPressed: () => setState(() {
+                _useRecoveryCode = !_useRecoveryCode;
+                _totp.clear();
+                _error = null;
+              }),
+              child: Text(
+                _useRecoveryCode
+                    ? 'Use authenticator code'
+                    : 'Use a recovery code instead',
+              ),
+            ),
+          ),
+        _errorWidget(),
+        FilledButton(
+          key: const Key('verify_totp'),
+          onPressed: _busy ? null : _verifyTotp,
+          style: _buttonStyle,
+          child: _busy
+              ? const SizedBox.square(
+                  dimension: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Verify & Sign In'),
+        ),
+      ],
+    ),
+  );
+
+  Widget _quickSetupCard() => Form(
+    key: _setupKey,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Icon(
+          Icons.fingerprint_rounded,
+          size: 54,
+          color: Color(0xFFD39A20),
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          'Faster next time?',
+          textAlign: TextAlign.center,
+          style: _titleStyle,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Optional: set up fingerprint or a 4-digit PIN for Quick Unlock on this device.',
+          textAlign: TextAlign.center,
+          style: _subtitleStyle,
+        ),
+        const SizedBox(height: 18),
+        CheckboxListTile(
+          value: _enableFingerprint,
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Use fingerprint'),
+          secondary: const Icon(Icons.fingerprint),
+          onChanged: _busy
+              ? null
+              : (value) => setState(() => _enableFingerprint = value ?? false),
+        ),
+        CheckboxListTile(
+          value: _enablePin,
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Use a 4-digit PIN'),
+          secondary: const Icon(Icons.pin_outlined),
+          onChanged: _busy
+              ? null
+              : (value) => setState(() => _enablePin = value ?? false),
+        ),
+        if (_enablePin) ...[
+          TextFormField(
+            key: const Key('quick_pin'),
+            controller: _pin,
+            obscureText: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(4),
+            ],
+            decoration: const InputDecoration(labelText: '4-digit PIN'),
+            validator: (value) => RegExp(r'^\d{4}$').hasMatch(value ?? '')
+                ? null
+                : 'Enter a 4-digit PIN.',
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _pinConfirmation,
+            obscureText: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(4),
+            ],
+            decoration: const InputDecoration(labelText: 'Confirm PIN'),
+            validator: (value) =>
+                value == _pin.text ? null : 'PINs do not match.',
+          ),
+        ],
+        if (_enableFingerprint || _enablePin) ...[
+          const SizedBox(height: 12),
+          TextFormField(
+            key: const Key('quick_setup_totp'),
+            controller: _setupTotp,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(6),
+            ],
+            decoration: const InputDecoration(
+              labelText: 'Current authenticator code',
+              helperText: 'Required to protect changes to Quick Unlock.',
+            ),
+            validator: (value) => RegExp(r'^\d{6}$').hasMatch(value ?? '')
+                ? null
+                : 'Enter the current 6-digit code.',
+          ),
+        ],
+        _errorWidget(),
+        FilledButton(
+          key: const Key('save_quick_unlock'),
+          onPressed: _busy ? null : _saveQuickSetup,
+          style: _buttonStyle,
+          child: Text(
+            _enableFingerprint || _enablePin
+                ? 'Enable & Continue'
+                : 'Continue to TradeX',
+          ),
+        ),
+        TextButton(
+          onPressed: _busy ? null : widget.onAuthenticated,
+          child: const Text('Not now'),
+        ),
+      ],
+    ),
+  );
+
+  Widget _errorWidget() => _error == null
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(
+            _error!,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.redAccent,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        );
+}
+
+const _titleStyle = TextStyle(
+  fontSize: 25,
+  fontWeight: FontWeight.w800,
+  letterSpacing: -.4,
+);
+const _subtitleStyle = TextStyle(
+  fontSize: 14,
+  height: 1.45,
+  color: Color(0xFF6C7482),
+);
+final _buttonStyle = ButtonStyle(
+  minimumSize: const WidgetStatePropertyAll(Size.fromHeight(52)),
+  shape: WidgetStatePropertyAll(
+    RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+  ),
+);
+
+class _BrandHeader extends StatelessWidget {
+  const _BrandHeader();
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Image.asset(
+        'assets/branding/tradex_logo.png',
+        height: 58,
+        errorBuilder: (_, _, _) => const Icon(
+          Icons.candlestick_chart_rounded,
+          size: 54,
+          color: Color(0xFFD39A20),
+        ),
+      ),
+      const SizedBox(height: 8),
+      const Text(
+        'TRADEX',
+        style: TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w900,
+          letterSpacing: 4,
+        ),
+      ),
+    ],
+  );
+}
+
+class _AuthBackground extends StatelessWidget {
+  const _AuthBackground();
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFFCF8EE), Color(0xFFF4E8C9), Color(0xFFF8F9FB)],
+      ),
+    ),
+  );
+}
