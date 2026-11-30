@@ -406,7 +406,8 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       if (repository is! GoogleOnboardingContract) {
         throw StateError('Google sign-up is unavailable in this build.');
       }
-      session = await repository.startGoogleOnboarding(
+      final googleRepository = repository as GoogleOnboardingContract;
+      session = await googleRepository.startGoogleOnboarding(
         credential: googleCredential.idToken,
         email: googleCredential.email,
         whatsappNumber: phone,
@@ -538,7 +539,8 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       if (repository is! GoogleOnboardingContract) {
         throw StateError('Google sign-up is unavailable in this build.');
       }
-      await repository.confirmGoogleOnboarding(
+      final googleRepository = repository as GoogleOnboardingContract;
+      await googleRepository.confirmGoogleOnboarding(
         session: session,
         credential: googleCredential.idToken,
         totpCode: code,
