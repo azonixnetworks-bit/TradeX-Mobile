@@ -396,6 +396,9 @@ class _WithdrawalTestApiClient extends TradeXApiClient {
     if (path == '/api/v1/profile/settings') {
       return <String, dynamic>{
         'data': <String, dynamic>{
+          'account_security': <String, dynamic>{
+            'verification': <String, dynamic>{'totp_confirmed': true},
+          },
           'profile': <String, dynamic>{
             'identity': <String, dynamic>{'country_code': 'LK'},
             'financial': financial,

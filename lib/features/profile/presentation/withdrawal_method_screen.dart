@@ -11,6 +11,7 @@ import '../../../core/theme/tradex_design_system.dart';
 import '../domain/entities/sri_lanka_bank_directory.dart';
 import '../domain/entities/pending_financial_form_draft.dart';
 import '../domain/repositories/withdrawal_draft_store.dart';
+import 'profile_totp_setup_screen.dart';
 
 enum WithdrawalMethod { paypal, binance, usdtTrc20, localBank }
 
@@ -183,6 +184,7 @@ class _WithdrawalMethodScreenState extends State<WithdrawalMethodScreen>
     final profile = _map(root['profile']);
     final identity = _map(profile['identity']);
     final financial = _map(profile['financial']);
+    final security = _map(_map(root['account_security'])['verification']);
     final methodData = _map(financial[_profileKey]);
     var payoutAllowed = false;
     String? payoutMessage;
@@ -206,6 +208,7 @@ class _WithdrawalMethodScreenState extends State<WithdrawalMethodScreen>
       masked: _maskedValue(methodData),
       payoutAllowed: payoutAllowed,
       payoutMessage: payoutMessage,
+      totpConfirmed: security['totp_confirmed'] == true,
     );
   }
 
@@ -446,6 +449,16 @@ class _WithdrawalMethodScreenState extends State<WithdrawalMethodScreen>
             );
           }
           final state = snapshot.requireData;
+          if (!state.totpConfirmed) {
+            return _TotpSetupRequired(
+              onSetup: () async {
+                final enabled = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute<bool>(builder: (_) => ProfileTotpSetupScreen(apiClient: widget.apiClient)),
+                );
+                if (enabled == true && mounted) setState(() => _state = _load());
+              },
+            );
+          }
           final bankEligible =
               widget.method != WithdrawalMethod.localBank ||
               state.countryCode == 'LK';
@@ -819,6 +832,7 @@ class _WithdrawalState {
     required this.masked,
     required this.payoutAllowed,
     required this.payoutMessage,
+    required this.totpConfirmed,
   });
 
   final String countryCode;
@@ -826,6 +840,28 @@ class _WithdrawalState {
   final String? masked;
   final bool payoutAllowed;
   final String? payoutMessage;
+  final bool totpConfirmed;
+}
+
+class _TotpSetupRequired extends StatelessWidget {
+  const _TotpSetupRequired({required this.onSetup});
+  final VoidCallback onSetup;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(28),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.security_rounded, size: 54, color: TradeXColors.gold),
+        const SizedBox(height: 16),
+        const Text('Authenticator Required', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 10),
+        const Text('Set up TOTP before adding or changing bank and payment details. Fingerprint or app PIN cannot replace this security check.', textAlign: TextAlign.center),
+        const SizedBox(height: 20),
+        FilledButton.icon(onPressed: onSetup, icon: const Icon(Icons.qr_code_rounded), label: const Text('Set Up Authenticator')),
+      ]),
+    ),
+  );
 }
 
 Map<String, dynamic> _map(Object? value) =>

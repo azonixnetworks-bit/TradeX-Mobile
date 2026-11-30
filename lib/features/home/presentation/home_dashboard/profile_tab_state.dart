@@ -136,6 +136,15 @@ class _ProfileTabState extends State<_ProfileTab> {
     if (mounted) _refresh();
   }
 
+  Future<void> _openTotpSetup() async {
+    final enabled = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => ProfileTotpSetupScreen(apiClient: widget.apiClient),
+      ),
+    );
+    if (enabled == true && mounted) _refresh();
+  }
+
   void _toggleSection(_ProfileSection section) {
     setState(() {
       _expandedSection = _expandedSection == section ? null : section;
@@ -217,7 +226,9 @@ class _ProfileTabState extends State<_ProfileTab> {
       subtitle: profile.totpConfirmed
           ? 'TOTP protects sensitive account changes'
           : 'Required before sensitive changes',
-      onTap: () => widget.onActionTap('Authenticator security'),
+      onTap: profile.totpConfirmed
+          ? () => widget.onActionTap('Authenticator security')
+          : _openTotpSetup,
     ),
     _MenuRow(
       icon: Icons.devices_other_rounded,
