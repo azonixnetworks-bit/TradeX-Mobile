@@ -142,6 +142,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
         final product = _map(data['product']);
         final referral = _map(data['referral']);
         final referralValid = referral['valid'] == true;
+        final referralDiscountEnabled = referral['discount_enabled'] == true;
         final methods = _listOfMaps(data['methods']);
         Map<String, dynamic>? method;
         for (final candidate in methods) {
@@ -195,7 +196,9 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
                       : null,
                   errorText: _referralError,
                   helperText: referralValid
-                      ? 'Valid referral code • ${_money(product['discount_amount'])} discount applied'
+                      ? referralDiscountEnabled
+                            ? 'Valid referral code • ${_money(product['discount_amount'])} discount applied'
+                            : 'Valid referral code • Referral discount is currently disabled'
                       : 'Without a referral code: ${_money(product['base_price'])}',
                 ),
                 onChanged: _checkReferral,
@@ -212,7 +215,9 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
                   children: [
                     Expanded(
                       child: Text(
-                        referralValid ? 'Referral price' : 'Course fee',
+                        referralDiscountEnabled
+                            ? 'Referral price'
+                            : 'Course fee',
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -226,7 +231,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(
                               fontWeight: FontWeight.w900,
-                              color: referralValid
+                              color: referralDiscountEnabled
                                   ? Colors.green.shade700
                                   : null,
                             ),
