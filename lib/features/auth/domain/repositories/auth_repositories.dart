@@ -127,6 +127,23 @@ abstract interface class RegistrationReferralValidatorContract {
   Future<bool> validateReferralCode(String referralCode);
 }
 
+/// Public legal documents shown before an account session exists.
+abstract interface class RegistrationLegalPolicyReaderContract {
+  Future<RegistrationLegalPolicy> readLegalPolicy(String policyType);
+}
+
+class RegistrationLegalPolicy {
+  const RegistrationLegalPolicy({
+    required this.title,
+    required this.content,
+    required this.versionNumber,
+  });
+
+  final String title;
+  final String content;
+  final int versionNumber;
+}
+
 abstract interface class PasswordRecoveryRepositoryContract {
   Future<PasswordRecoverySession> start({
     required String email,

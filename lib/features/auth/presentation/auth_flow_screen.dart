@@ -787,6 +787,14 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
           ),
           onContinue: _completeRegistrationDetails,
           onCheckReferralCode: _referralValidator.validateReferralCode,
+          onReadLegalPolicy: widget.registrationRepository
+                  is RegistrationLegalPolicyReaderContract
+              ? (widget.registrationRepository
+                        as RegistrationLegalPolicyReaderContract)
+                    .readLegalPolicy
+              : (_) => Future<RegistrationLegalPolicy>.error(
+                  StateError('Legal policy reader is unavailable.'),
+                ),
           initialCountryCode: mobile?.countryCode,
           initialCountryName: mobile?.countryName,
           initialDialCode: mobile?.dialCode,

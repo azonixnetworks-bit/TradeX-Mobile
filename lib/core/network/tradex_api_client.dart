@@ -117,6 +117,13 @@ class TradeXApiClient implements ApiGateway {
     retryAfterRefresh: false,
   );
 
+  Future<Map<String, dynamic>> publicGet(String path) => _send(
+    method: 'GET',
+    path: path,
+    authenticated: false,
+    retryAfterRefresh: false,
+  );
+
   @override
   Future<Map<String, dynamic>> getJson(String path) => _send(
     method: 'GET',

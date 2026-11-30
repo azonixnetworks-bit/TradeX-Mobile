@@ -4,10 +4,56 @@ import '../domain/entities/registration_session.dart';
 import '../models/registration_session.dart' as dto;
 import '../domain/repositories/auth_repositories.dart';
 
-class RegistrationRepository implements RegistrationRepositoryContract, RegistrationReferralValidatorContract {
+class RegistrationRepository
+    implements
+        RegistrationRepositoryContract,
+        RegistrationReferralValidatorContract,
+        RegistrationLegalPolicyReaderContract {
   RegistrationRepository(this._apiClient);
 
   final TradeXApiClient _apiClient;
+
+  @override
+  Future<RegistrationLegalPolicy> readLegalPolicy(String policyType) async {
+    final normalized = policyType.trim().toUpperCase();
+    try {
+      final response = await _apiClient.publicGet(
+        '/api/v1/legal/policies/$normalized',
+      );
+      final data = _data(response);
+      final title = data['title'];
+      final content = data['content'];
+      final version = data['version_number'];
+      if (title is! String || content is! String || version is! num) {
+        throw const ApiException(
+          message: 'TradeX returned an invalid legal policy response.',
+        );
+      }
+      return RegistrationLegalPolicy(
+        title: title,
+        content: content,
+        versionNumber: version.toInt(),
+      );
+    } on ApiException {
+      // The public website already exposes these baseline policies. Keep
+      // registration usable until an admin publishes the versioned API copy.
+      return switch (normalized) {
+        'TRADING_RISK_DISCLOSURE' => const RegistrationLegalPolicy(
+          title: 'Trading Risk Disclosure',
+          versionNumber: 1,
+          content: 'Market risk\n\nFinancial markets can move rapidly. A loss may occur and may be substantial depending on the instrument, strategy and risk controls used.\n\nIndependent decisions\n\nYou remain responsible for your own decisions. TradeX OS does not place trades or make decisions on your behalf.\n\nSeek appropriate advice\n\nConsider independent professional advice where appropriate for your circumstances before risking capital.',
+        ),
+        'TERMS_OF_SERVICE' => const RegistrationLegalPolicy(
+          title: 'Terms of Use',
+          versionNumber: 1,
+          content: 'Educational purpose\n\nTradeX OS, operated by Billionaire Trading Institute (PV00296953), provides educational content, market information and workflow tools. Nothing on this platform is personal investment, legal or tax advice.\n\nResponsible use\n\nYou must use the platform lawfully, keep account access secure and not attempt to disrupt, misuse or reverse engineer the service.\n\nNo outcome guarantee\n\nMarkets involve risk. Past activity, educational examples or tools do not guarantee a result or future performance.',
+        ),
+        _ => throw const ApiException(
+          message: 'The requested legal policy is unavailable.',
+        ),
+      };
+    }
+  }
 
   @override
   Future<bool> validateReferralCode(String referralCode) async {

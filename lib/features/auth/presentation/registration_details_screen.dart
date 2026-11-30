@@ -4,6 +4,7 @@ import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../domain/repositories/auth_repositories.dart';
 import 'widgets/auth_form_components.dart';
 
 class RegistrationDetailsScreen extends StatefulWidget {
@@ -12,6 +13,7 @@ class RegistrationDetailsScreen extends StatefulWidget {
     required this.onBack,
     required this.onContinue,
     required this.onCheckReferralCode,
+    this.onReadLegalPolicy,
     this.initialCountryCode,
     this.initialCountryName,
     this.initialDialCode,
@@ -30,6 +32,8 @@ class RegistrationDetailsScreen extends StatefulWidget {
   /// entered codes must be verified against the backend before continuing.
   /// Keep this named callback in sync with auth_flow_screen.dart.
   final Future<bool> Function(String referralCode) onCheckReferralCode;
+  final Future<RegistrationLegalPolicy> Function(String policyType)?
+  onReadLegalPolicy;
   final String? initialCountryCode;
   final String? initialCountryName;
   final String? initialDialCode;
@@ -223,6 +227,115 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
     }
   }
 
+  Future<void> _showAgreement({
+    required String policyType,
+    required String fallbackTitle,
+  }) async {
+    final reader = widget.onReadLegalPolicy;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => FutureBuilder<RegistrationLegalPolicy>(
+        future: reader != null
+            ? reader(policyType)
+            : Future<RegistrationLegalPolicy>.error(
+                StateError('Legal policy reader is unavailable.'),
+              ),
+        builder: (context, snapshot) => AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 32,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+          title: Text(snapshot.data?.title ?? fallbackTitle),
+          content: SizedBox(
+            width: double.maxFinite,
+            height: MediaQuery.sizeOf(context).height * 0.58,
+            child: snapshot.connectionState != ConnectionState.done
+                ? const Center(child: CircularProgressIndicator())
+                : snapshot.hasError
+                ? const Center(
+                    child: Text(
+                      'Unable to load this agreement. Check your connection and try again.',
+                      textAlign: TextAlign.center,
+                    ),
+                  )
+                : Scrollbar(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Version ${snapshot.data!.versionNumber}',
+                            style: const TextStyle(
+                              color: Color(0xFF8A6711),
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          SelectableText(
+                            snapshot.data!.content,
+                            style: const TextStyle(fontSize: 14, height: 1.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _agreementTitle({
+    required String prefix,
+    required String linkText,
+    required String policyType,
+    required String dialogTitle,
+    required Key linkKey,
+  }) => Wrap(
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      Text(
+        prefix,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSurface,
+          fontSize: 13,
+        ),
+      ),
+      InkWell(
+        key: linkKey,
+        onTap: () =>
+            _showAgreement(policyType: policyType, fallbackTitle: dialogTitle),
+        child: Text(
+          linkText,
+          style: const TextStyle(
+            color: Color(0xFF9A7110),
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            decoration: TextDecoration.underline,
+          ),
+        ),
+      ),
+      Text(
+        '.',
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSurface,
+          fontSize: 13,
+        ),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) => TradeXAuthPage(
     title: 'Registration Details',
@@ -324,12 +437,12 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
               onChanged: (v) => setState(() => _risk = v ?? false),
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
-              title: Text(
-                'I understand that I trade at my own risk.',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontSize: 13,
-                ),
+              title: _agreementTitle(
+                prefix: 'I understand that I trade at my own ',
+                linkText: 'risk',
+                policyType: 'TRADING_RISK_DISCLOSURE',
+                dialogTitle: 'Trading Risk Disclosure',
+                linkKey: const Key('registration_risk_link'),
               ),
             ),
           ),
@@ -340,12 +453,12 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
               onChanged: (v) => setState(() => _disclaimer = v ?? false),
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
-              title: Text(
-                'I have read the Trade Disclaimer.',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontSize: 13,
-                ),
+              title: _agreementTitle(
+                prefix: 'I have read the ',
+                linkText: 'Trade Disclaimer',
+                policyType: 'TRADING_RISK_DISCLOSURE',
+                dialogTitle: 'Trade Disclaimer',
+                linkKey: const Key('registration_disclaimer_link'),
               ),
             ),
           ),
@@ -356,12 +469,12 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
               onChanged: (v) => setState(() => _terms = v ?? false),
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
-              title: Text(
-                'I accept the Terms & Conditions.',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontSize: 13,
-                ),
+              title: _agreementTitle(
+                prefix: 'I accept the ',
+                linkText: 'Terms & Conditions',
+                policyType: 'TERMS_OF_SERVICE',
+                dialogTitle: 'Terms & Conditions',
+                linkKey: const Key('registration_terms_link'),
               ),
             ),
           ),
