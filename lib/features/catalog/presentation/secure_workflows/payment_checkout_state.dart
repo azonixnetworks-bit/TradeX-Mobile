@@ -9,6 +9,10 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
   bool _working = false;
   String? _orderUuid;
   String? _checkoutStatus;
+  final TextEditingController _referralController = TextEditingController();
+  Timer? _referralDebounce;
+  bool _referralChecking = false;
+  String? _referralError;
 
   @override
   void initState() {
@@ -19,6 +23,8 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
 
   @override
   void dispose() {
+    _referralDebounce?.cancel();
+    _referralController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -31,8 +37,9 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
   }
 
   Future<Map<String, dynamic>> _loadCatalog() async {
+    final referral = _referralController.text.trim().toUpperCase();
     final methodsResponse = await widget.apiClient.getJson(
-      '/api/v1/payments/methods',
+      '/api/v1/payments/methods${referral.isEmpty ? '' : '?referral_code=${Uri.encodeQueryComponent(referral)}'}',
     );
     final methodsData = _map(methodsResponse['data']);
     final methods = _listOfMaps(methodsData['methods'])
@@ -55,6 +62,48 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
       'methods': methods,
       'accounts': accounts,
     };
+  }
+
+  void _checkReferral(String value) {
+    _referralDebounce?.cancel();
+    _referralDebounce = Timer(const Duration(milliseconds: 550), () async {
+      if (!mounted) return;
+      final code = value.trim().toUpperCase();
+      if (code.isEmpty) {
+        setState(() {
+          _referralError = null;
+          _confirmed = false;
+          _catalog = _loadCatalog();
+        });
+        return;
+      }
+      setState(() {
+        _referralChecking = true;
+        _referralError = null;
+      });
+      try {
+        final response = await widget.apiClient.postJson(
+          '/api/v1/auth/register/referral/validate',
+          {'referral_code': code},
+        );
+        final valid = _map(response['data'])['valid'] == true;
+        if (!mounted) return;
+        if (!valid) {
+          setState(
+            () => _referralError = 'Invalid or unavailable referral code',
+          );
+          return;
+        }
+        setState(() {
+          _confirmed = false;
+          _catalog = _loadCatalog();
+        });
+      } on UserFacingException catch (error) {
+        if (mounted) setState(() => _referralError = error.message);
+      } finally {
+        if (mounted) setState(() => _referralChecking = false);
+      }
+    });
   }
 
   @override
@@ -91,6 +140,8 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
         }
         final data = snapshot.data ?? const <String, dynamic>{};
         final product = _map(data['product']);
+        final referral = _map(data['referral']);
+        final referralValid = referral['valid'] == true;
         final methods = _listOfMaps(data['methods']);
         Map<String, dynamic>? method;
         for (final candidate in methods) {
@@ -110,20 +161,81 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const _SecurityNotice(
-              'Only payment methods currently enabled by TradeX are shown. Access activates only after authoritative backend confirmation.',
-            ),
-            const SizedBox(height: 14),
-            if (product.isNotEmpty)
-              _SecurityNotice(
-                '${product['name'] ?? 'TradeX membership'} • ${_money(product['base_price'])}',
-              ),
-            const SizedBox(height: 14),
             if (methods.isEmpty)
               const _SecurityNotice(
                 'No payment method is currently available for this account or country.',
               )
             else ...[
+              TextFormField(
+                controller: _referralController,
+                textCapitalization: TextCapitalization.characters,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: 'Referral code (optional)',
+                  hintText: 'Enter referral code',
+                  prefixIcon: const Icon(Icons.card_giftcard_rounded),
+                  suffixIcon: _referralChecking
+                      ? const Padding(
+                          padding: EdgeInsets.all(14),
+                          child: SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : referralValid
+                      ? const Icon(
+                          Icons.check_circle_rounded,
+                          color: Colors.green,
+                        )
+                      : _referralError != null
+                      ? const Icon(
+                          Icons.error_outline_rounded,
+                          color: Colors.red,
+                        )
+                      : null,
+                  errorText: _referralError,
+                  helperText: referralValid
+                      ? 'Valid referral code • LKR 15,000 discount applied'
+                      : 'Without a referral code: LKR 50,000',
+                ),
+                onChanged: _checkReferral,
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        referralValid ? 'Referral price' : 'Course fee',
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        _money(
+                          product['checkout_price'] ?? product['base_price'],
+                        ),
+                        textAlign: TextAlign.end,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              fontWeight: FontWeight.w900,
+                              color: referralValid
+                                  ? Colors.green.shade700
+                                  : null,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
               DropdownButtonFormField<String>(
                 key: ValueKey(_provider),
                 initialValue: _provider,
@@ -268,7 +380,11 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
         }
         final response = await widget.apiClient.postJsonWithHeaders(
           '/api/v1/payments/manual-orders',
-          {'receiving_account_uuid': _receivingAccount},
+          {
+            'receiving_account_uuid': _receivingAccount,
+            if (_referralController.text.trim().isNotEmpty)
+              'referral_code': _referralController.text.trim().toUpperCase(),
+          },
           {'Idempotency-Key': SecureWorkflowPlatformRegistry.current.newUuid()},
         );
         final order = _map(response['data']);
@@ -310,6 +426,8 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
         {
           if (code == 'paypal' && widget.productUuid?.isNotEmpty == true)
             'product_uuid': widget.productUuid,
+          if (_referralController.text.trim().isNotEmpty)
+            'referral_code': _referralController.text.trim().toUpperCase(),
         },
         {'Idempotency-Key': SecureWorkflowPlatformRegistry.current.newUuid()},
       );
