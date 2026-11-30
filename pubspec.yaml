@@ -2,7 +2,7 @@ name: tradex_mobile
 description: "TradeX premium mobile application for Android and iOS."
 publish_to: 'none'
 
-version: 1.0.0+2007
+version: 1.0.0+2008
 
 environment:
   sdk: ^3.13.3
