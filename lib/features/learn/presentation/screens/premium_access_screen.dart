@@ -104,8 +104,9 @@ class _PremiumAccessScreenState extends State<PremiumAccessScreen> {
                 key: const ValueKey('education-premium-product-card'),
                 onPressed: LearnRepository.text(selected['uuid']).isEmpty
                     ? null
-                    : () =>
-                          _openCheckout(LearnRepository.text(selected['uuid'])),
+                    : () => _prepareCheckout(
+                        LearnRepository.text(selected['uuid']),
+                      ),
                 iconAlignment: IconAlignment.end,
                 icon: const Icon(Icons.arrow_forward_rounded),
                 label: Text(
@@ -161,6 +162,83 @@ class _PremiumAccessScreenState extends State<PremiumAccessScreen> {
       ),
     );
     if (mounted) _reload();
+  }
+
+  Future<void> _prepareCheckout(String productUuid) async {
+    final language = await _choosePurchaseLanguage();
+    if (language == null || !mounted) return;
+    await widget.repository.updateLanguage(language);
+    if (!mounted) return;
+    await _openCheckout(productUuid);
+  }
+
+  Future<String?> _choosePurchaseLanguage() async {
+    var selected = 'en';
+    const languages = <(String, String)>[
+      ('en', 'English'),
+      ('ta', 'Tamil'),
+      ('si', 'Sinhala'),
+      ('hi', 'Hindi'),
+      ('ml', 'Malayalam'),
+      ('te', 'Telugu'),
+      ('ur', 'Urdu'),
+    ];
+    return showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheetState) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Choose Your Language',
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.w900),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Select the language for your purchased course lessons.',
+                  style: TextStyle(color: context.palette.secondaryText),
+                ),
+                const SizedBox(height: 12),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: RadioGroup<String>(
+                      groupValue: selected,
+                      onChanged: (value) {
+                        if (value != null) {
+                          setSheetState(() => selected = value);
+                        }
+                      },
+                      child: Column(
+                        children: languages
+                            .map(
+                              (language) => RadioListTile<String>(
+                                value: language.$1,
+                                title: Text(language.$2),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(selected),
+                  child: const Text('Continue to Checkout'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

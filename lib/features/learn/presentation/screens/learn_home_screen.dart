@@ -21,7 +21,6 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
   void initState() {
     super.initState();
     _future = _loadDashboard();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _ensureLanguage());
   }
 
   Future<_LearnDashboardData> _loadDashboard() async {
@@ -42,20 +41,6 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
       // The overview remains usable when the optional bookmark lookup fails.
     }
     return _LearnDashboardData(overview: overview, bookmarked: bookmarked);
-  }
-
-  Future<void> _ensureLanguage() async {
-    if (widget.repository.learnLanguageSelected || !mounted) return;
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) => LearnLanguageSelectionScreen(
-          repository: widget.repository,
-          firstEntry: true,
-        ),
-      ),
-    );
-    if (mounted) await _refresh();
   }
 
   Future<void> _refresh() async {

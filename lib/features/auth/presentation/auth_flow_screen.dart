@@ -213,7 +213,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
           countryCode: '',
           referralCode: '',
         );
-        _step = _AuthStep.registerLanguage;
+        _step = _AuthStep.registerDetails;
       });
     } on GoogleSignInCancelled {
       // Closing the native account picker is a normal user action.
@@ -253,7 +253,11 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
               : _AuthStep.register,
         );
       case _AuthStep.registerDetails:
-        _setStep(_AuthStep.registerLanguage);
+        _setStep(
+          _googleSignupCredential != null
+              ? _AuthStep.signupMethod
+              : _AuthStep.register,
+        );
       case _AuthStep.registerGate:
         _setStep(_AuthStep.pendingRegistrationDashboard);
       case _AuthStep.pendingRegistrationDashboard:
@@ -383,7 +387,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
         countryCode: '',
         referralCode: '',
       );
-      _step = _AuthStep.registerLanguage;
+      _step = _AuthStep.registerDetails;
     });
   }
 
@@ -776,7 +780,11 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       case _AuthStep.registerDetails:
         final mobile = _mobileSignupSelection;
         return RegistrationDetailsScreen(
-          onBack: () => _setStep(_AuthStep.registerLanguage),
+          onBack: () => _setStep(
+            _googleSignupCredential != null
+                ? _AuthStep.signupMethod
+                : _AuthStep.register,
+          ),
           onContinue: _completeRegistrationDetails,
           onCheckReferralCode: _referralValidator.validateReferralCode,
           initialCountryCode: mobile?.countryCode,
