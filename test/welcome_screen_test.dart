@@ -26,11 +26,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Learn. Trade.\nGrow with TradeX.'), findsOneWidget);
-    expect(find.text('Get Started'), findsOneWidget);
+    expect(find.text('New TradeX'), findsOneWidget);
     expect(find.text('Sign In'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('Get Started'));
+    await tester.tap(find.text('New TradeX'));
     expect(started, isTrue);
   });
 }

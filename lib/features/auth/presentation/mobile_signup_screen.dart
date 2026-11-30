@@ -26,7 +26,7 @@ class MobileSignupScreen extends StatefulWidget {
   });
 
   final VoidCallback onBack;
-  final ValueChanged<MobileSignupSelection> onContinue;
+  final Future<void> Function(MobileSignupSelection) onContinue;
 
   @override
   State<MobileSignupScreen> createState() => _MobileSignupScreenState();
@@ -74,9 +74,9 @@ class _MobileSignupScreenState extends State<MobileSignupScreen> {
         : digits;
   }
 
-  void _continue() {
+  Future<void> _continue() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    widget.onContinue(
+    await widget.onContinue(
       MobileSignupSelection(
         countryCode: _countryCode,
         countryName: _country.text,
@@ -88,7 +88,7 @@ class _MobileSignupScreenState extends State<MobileSignupScreen> {
 
   @override
   Widget build(BuildContext context) => TradeXAuthPage(
-    title: 'Continue with Mobile',
+    title: 'Login with Mobile Number',
     subtitle: 'Select your country and enter your mobile number.',
     onBack: widget.onBack,
     securityDecor: true,
@@ -127,7 +127,7 @@ class _MobileSignupScreenState extends State<MobileSignupScreen> {
           ),
           const SizedBox(height: 10),
           const Text(
-            'TradeX verifies both your email and mobile number before activating your account.',
+            'We will send a 6-digit SMS verification code to this number.',
             textAlign: TextAlign.center,
             style: TextStyle(color: Color(0xFF667085), fontSize: 12),
           ),

@@ -9,7 +9,12 @@ import '../../../core/network/tradex_api_client.dart';
 import '../domain/repositories/auth_repositories.dart';
 import '../domain/entities/registration_session.dart';
 
-class AuthRepository implements AuthRepositoryContract, GoogleOnboardingContract {
+class AuthRepository
+    implements
+        AuthRepositoryContract,
+        GoogleOnboardingContract,
+        PhoneAuthContract,
+        SimplifiedEmailAuthContract {
   AuthRepository(
     this._apiClient,
     this._sessionStore,
@@ -25,6 +30,114 @@ class AuthRepository implements AuthRepositoryContract, GoogleOnboardingContract
   final DeviceIdentity _deviceIdentity;
   final DeviceCredentialService _credentialService;
   final Uuid _uuid = const Uuid();
+
+  @override
+  Future<PhoneAuthChallenge> startPhoneAuth({
+    required String phone,
+    required String countryCode,
+  }) async {
+    final response = await _apiClient.publicPost('/api/v1/auth/phone/start', {
+      'phone': phone,
+      'country_code': countryCode,
+    });
+    final data = Map<String, dynamic>.from(response['data'] as Map);
+    return PhoneAuthChallenge(
+      id: data['challenge_id'] as String,
+      token: data['challenge_token'] as String,
+      phone: data['phone'] as String,
+    );
+  }
+
+  @override
+  Future<void> verifyPhoneAuth(
+    PhoneAuthChallenge challenge,
+    String otpCode,
+  ) async {
+    await _apiClient.publicPost('/api/v1/auth/phone/verify', {
+      'challenge_id': challenge.id,
+      'challenge_token': challenge.token,
+      'otp_code': otpCode.trim(),
+    });
+  }
+
+  @override
+  Future<AuthSession> completePhoneAuth(
+    PhoneAuthChallenge challenge, {
+    String? googleCredential,
+  }) async {
+    final device = await _deviceIdentity.load();
+    final response = await _apiClient.publicPost(
+      '/api/v1/auth/phone/complete',
+      {
+        'challenge_id': challenge.id,
+        'challenge_token': challenge.token,
+        'accept_risk': true,
+        'accept_disclaimer': true,
+        'accept_terms': true,
+        'google_credential': googleCredential,
+        ...device.toApiJson(),
+      },
+    );
+    final data = Map<String, dynamic>.from(response['data'] as Map);
+    final session = _sessionFrom(data);
+    await _sessionStore.writeSession(session);
+    await markFirstLoginCompleted();
+    return session;
+  }
+
+  @override
+  Future<EmailAuthChallenge> startEmailAuth({
+    required String name,
+    required String email,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    final response = await _apiClient.publicPost('/api/v1/auth/email/start', {
+      'name': name,
+      'email': email,
+      'password': password,
+      'password_confirmation': passwordConfirmation,
+    });
+    final data = Map<String, dynamic>.from(response['data'] as Map);
+    return EmailAuthChallenge(
+      id: data['challenge_id'] as String,
+      token: data['challenge_token'] as String,
+      email: data['email'] as String,
+    );
+  }
+
+  @override
+  Future<void> verifyEmailAuth(
+    EmailAuthChallenge challenge,
+    String otpCode,
+  ) async {
+    await _apiClient.publicPost('/api/v1/auth/email/verify', {
+      'challenge_id': challenge.id,
+      'challenge_token': challenge.token,
+      'otp_code': otpCode.trim(),
+    });
+  }
+
+  @override
+  Future<AuthSession> completeEmailAuth(EmailAuthChallenge challenge) async {
+    final device = await _deviceIdentity.load();
+    final response = await _apiClient.publicPost(
+      '/api/v1/auth/email/complete',
+      {
+        'challenge_id': challenge.id,
+        'challenge_token': challenge.token,
+        'accept_risk': true,
+        'accept_disclaimer': true,
+        'accept_terms': true,
+        ...device.toApiJson(),
+      },
+    );
+    final data = Map<String, dynamic>.from(response['data'] as Map);
+    final session = _sessionFrom(data);
+    await _sessionStore.writeSession(session);
+    await markFirstLoginCompleted();
+    return session;
+  }
 
   /// Restores a session only after local Quick Unlock has succeeded.
   ///

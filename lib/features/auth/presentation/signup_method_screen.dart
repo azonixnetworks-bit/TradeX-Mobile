@@ -57,7 +57,7 @@ class SignupMethodScreen extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.g_mobiledata_rounded, size: 30),
-          label: const Text('Continue with Google'),
+          label: const Text('Login with Google'),
           style: _methodStyle,
         ),
         const SizedBox(height: 12),
@@ -65,7 +65,7 @@ class SignupMethodScreen extends StatelessWidget {
           key: const Key('signup_email'),
           onPressed: onEmail,
           icon: const Icon(Icons.mail_outline_rounded),
-          label: const Text('Continue with Email'),
+          label: const Text('Login with Email'),
           style: _methodStyle,
         ),
         const SizedBox(height: 12),
@@ -73,7 +73,7 @@ class SignupMethodScreen extends StatelessWidget {
           key: const Key('signup_mobile'),
           onPressed: onMobile,
           icon: const Icon(Icons.phone_android_rounded),
-          label: const Text('Continue with Mobile Number'),
+          label: const Text('Login with Mobile Number'),
           style: _methodStyle,
         ),
         if (errorMessage != null) ...[

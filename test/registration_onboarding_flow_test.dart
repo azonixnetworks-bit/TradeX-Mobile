@@ -8,7 +8,6 @@ import 'package:tradex_mobile/features/auth/domain/services/quick_unlock_service
 import 'package:tradex_mobile/features/auth/presentation/auth_flow_screen.dart';
 import 'package:tradex_mobile/features/auth/presentation/registration_details_screen.dart';
 import 'package:tradex_mobile/features/auth/presentation/registration_pending_dashboard_screen.dart';
-import 'package:tradex_mobile/features/auth/presentation/widgets/auth_form_components.dart';
 
 void main() {
   void usePhone(WidgetTester tester) {
@@ -182,7 +181,7 @@ void main() {
     },
   );
 
-  testWidgets('selected learning language reaches registration start', (
+  testWidgets('new TradeX screen exposes the simplified signup methods', (
     tester,
   ) async {
     usePhone(tester);
@@ -203,41 +202,12 @@ void main() {
 
     await tester.pump(const Duration(seconds: 3));
     await tester.pump();
-    await tester.tap(find.text('Get Started'));
-    await tester.pump();
-
-    final accountFields = find.byType(TextFormField);
-    await tester.enterText(accountFields.at(0), 'Tamil Trader');
-    await tester.enterText(accountFields.at(1), 'tamil@example.test');
-    await tester.enterText(accountFields.at(2), 'Strong#Pass1');
-    await tester.enterText(accountFields.at(3), 'Strong#Pass1');
-    await tester.ensureVisible(find.text('Create Account'));
-    await tester.tap(find.text('Create Account'));
-    await tester.pump();
-
-    expect(find.text('Choose Your Language'), findsOneWidget);
-    await tester.tap(find.text('Tamil'));
-    final languageContinue = find.byWidgetPredicate(
-      (widget) => widget is TradeXGoldButton && widget.label == 'Continue',
-    );
-    await tester.ensureVisible(languageContinue);
-    tester.widget<TradeXGoldButton>(languageContinue).onPressed();
+    await tester.tap(find.text('New TradeX'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Registration Details'), findsOneWidget);
-    await tester.enterText(find.byType(TextFormField).at(1), '771234567');
-    for (var index = 0; index < 3; index++) {
-      final checkbox = find.byType(CheckboxListTile).at(index);
-      await tester.ensureVisible(checkbox);
-      await tester.tap(checkbox);
-      await tester.pump();
-    }
-    await tester.ensureVisible(find.text('Continue'));
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-
-    expect(registration.languageCode, 'ta');
-    expect(find.text('Complete Your Verification'), findsOneWidget);
+    expect(find.text('Login with Google'), findsOneWidget);
+    expect(find.text('Login with Email'), findsOneWidget);
+    expect(find.text('Login with Mobile Number'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

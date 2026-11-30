@@ -75,7 +75,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         ),
                         const SizedBox(height: 22),
                         SizedBox(
-                          height: (viewport.maxHeight - 265).clamp(440.0, 720.0),
+                          height: (viewport.maxHeight - 265).clamp(
+                            440.0,
+                            720.0,
+                          ),
                           child: PageView(
                             controller: _pageController,
                             onPageChanged: (index) {
@@ -86,35 +89,29 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                 titleFirstLine: 'Learn. Trade.',
                                 titleSecondPrefix: 'Grow with ',
                                 titleGold: 'TradeX.',
-                                description:
-                                    'Master the markets with expert education and access professional trading services — all in one app.',
-                                heroAsset:
-                                    'assets/auth_ui/welcome/bull_bear_stage.png',
+                                description: 'Master the markets with expert education and access professional trading services — all in one app.',
+                                heroAsset: 'assets/auth_ui/welcome/bull_bear_stage.png',
                               ),
                               _WelcomePage(
                                 titleFirstLine: 'Powerful Trading',
                                 titleSecondPrefix: '',
                                 titleGold: 'Tools & Insights',
-                                description:
-                                    'Plan, analyze and trade smarter with professional tools, trade ideas, market news and real-time insights.',
-                                heroAsset:
-                                    'assets/auth_ui/welcome/trading_tools_hero.png',
+                                description: 'Plan, analyze and trade smarter with professional tools, trade ideas, market news and real-time insights.',
+                                heroAsset: 'assets/auth_ui/welcome/trading_tools_hero.png',
                               ),
                               _WelcomePage(
                                 titleFirstLine: 'Build Your',
                                 titleSecondPrefix: 'Trading ',
                                 titleGold: 'Success',
-                                description:
-                                    'Learn, practice, copy trade, manage funded accounts and track your progress — all in one place.',
-                                heroAsset:
-                                    'assets/auth_ui/welcome/trading_success_hero.png',
+                                description: 'Learn, practice, copy trade, manage funded accounts and track your progress — all in one place.',
+                                heroAsset: 'assets/auth_ui/welcome/trading_success_hero.png',
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(height: 12),
                         _PrimaryWelcomeButton(
-                          label: 'Get Started',
+                          label: 'New TradeX',
                           icon: Icons.arrow_forward_rounded,
                           onPressed: widget.onGetStarted,
                         ),
@@ -130,8 +127,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                               shape: RoundedRectangleBorder(
                                 borderRadius: TradeXRadii.control,
                               ),
-                              backgroundColor:
-                                  palette.surface.withValues(alpha: .72),
+                              backgroundColor: palette.surface.withValues(
+                                alpha: .72,
+                              ),
                             ),
                             child: const Text(
                               'Sign In',

@@ -59,6 +59,51 @@ abstract interface class GoogleOnboardingContract {
   });
 }
 
+class PhoneAuthChallenge {
+  const PhoneAuthChallenge({
+    required this.id,
+    required this.token,
+    required this.phone,
+  });
+  final String id;
+  final String token;
+  final String phone;
+}
+
+abstract interface class PhoneAuthContract {
+  Future<PhoneAuthChallenge> startPhoneAuth({
+    required String phone,
+    required String countryCode,
+  });
+  Future<void> verifyPhoneAuth(PhoneAuthChallenge challenge, String otpCode);
+  Future<AuthSession> completePhoneAuth(
+    PhoneAuthChallenge challenge, {
+    String? googleCredential,
+  });
+}
+
+class EmailAuthChallenge {
+  const EmailAuthChallenge({
+    required this.id,
+    required this.token,
+    required this.email,
+  });
+  final String id;
+  final String token;
+  final String email;
+}
+
+abstract interface class SimplifiedEmailAuthContract {
+  Future<EmailAuthChallenge> startEmailAuth({
+    required String name,
+    required String email,
+    required String password,
+    required String passwordConfirmation,
+  });
+  Future<void> verifyEmailAuth(EmailAuthChallenge challenge, String otpCode);
+  Future<AuthSession> completeEmailAuth(EmailAuthChallenge challenge);
+}
+
 class QuickUnlockConfig {
   const QuickUnlockConfig({
     required this.method,

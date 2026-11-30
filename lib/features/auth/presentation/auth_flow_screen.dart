@@ -16,6 +16,7 @@ import 'register_screen.dart';
 import 'signup_method_screen.dart';
 import 'mobile_signup_screen.dart';
 import 'registration_language_screen.dart';
+import 'registration_agreements_screen.dart';
 import 'registration_totp_setup_screen.dart';
 import 'registration_details_screen.dart';
 import 'registration_recovery_codes_screen.dart';
@@ -31,7 +32,11 @@ enum _AuthStep {
   login,
   signupMethod,
   registerMobile,
+  registerMobileOtp,
+  registerMobileAgreements,
   register,
+  registerEmailSimpleOtp,
+  registerEmailAgreements,
   registerLanguage,
   registerDetails,
   registerGate,
@@ -89,6 +94,8 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
   Future<void>? _pendingLoadFuture;
   GoogleSocialCredential? _googleSignupCredential;
   MobileSignupSelection? _mobileSignupSelection;
+  PhoneAuthChallenge? _phoneAuthChallenge;
+  EmailAuthChallenge? _emailAuthChallenge;
   bool _googleSignupBusy = false;
   String? _signupMethodError;
 
@@ -179,11 +186,54 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     _setStep(_AuthStep.register);
   }
 
-  void _continueMobileSignup(MobileSignupSelection selection) {
+  Future<void> _continueMobileSignup(MobileSignupSelection selection) async {
+    final repository = widget.authRepository;
+    if (repository is! PhoneAuthContract) {
+      throw StateError('Mobile number login is unavailable in this build.');
+    }
+    final phoneRepository = repository as PhoneAuthContract;
+    final challenge = await phoneRepository.startPhoneAuth(
+      phone: selection.phone,
+      countryCode: selection.countryCode,
+    );
+    if (!mounted) return;
     setState(() {
       _mobileSignupSelection = selection;
-      _step = _AuthStep.register;
+      _phoneAuthChallenge = challenge;
+      _step = _AuthStep.registerMobileOtp;
     });
+  }
+
+  Future<void> _verifyPhoneAuth(String code) async {
+    final repository = widget.authRepository;
+    final challenge = _phoneAuthChallenge;
+    if (repository is! PhoneAuthContract || challenge == null) {
+      throw StateError('Mobile verification session is missing.');
+    }
+    await (repository as PhoneAuthContract).verifyPhoneAuth(challenge, code);
+    _setStep(_AuthStep.registerMobileAgreements);
+  }
+
+  Future<void> _completePhoneAuth() async {
+    final repository = widget.authRepository;
+    final challenge = _phoneAuthChallenge;
+    if (repository is! PhoneAuthContract || challenge == null) {
+      throw StateError('Mobile verification session is missing.');
+    }
+    await (repository as PhoneAuthContract).completePhoneAuth(
+      challenge,
+      googleCredential: _googleSignupCredential?.idToken,
+    );
+    widget.onAuthenticated();
+  }
+
+  Future<RegistrationLegalPolicy> _readRegistrationPolicy(String type) {
+    final repository = widget.registrationRepository;
+    if (repository is RegistrationLegalPolicyReaderContract) {
+      return (repository as RegistrationLegalPolicyReaderContract)
+          .readLegalPolicy(type);
+    }
+    return Future.error(StateError('Legal policy reader is unavailable.'));
   }
 
   Future<void> _startGoogleSignup() async {
@@ -204,16 +254,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       if (!mounted) return;
       setState(() {
         _googleSignupCredential = credential;
-        _registrationDraft = _RegistrationDraft(
-          name: '',
-          email: credential.email,
-          whatsappNumber: '',
-          password: '',
-          passwordConfirmation: '',
-          countryCode: '',
-          referralCode: '',
-        );
-        _step = _AuthStep.registerDetails;
+        _step = _AuthStep.registerMobile;
       });
     } on GoogleSignInCancelled {
       // Closing the native account picker is a normal user action.
@@ -244,8 +285,16 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
         _showWelcome();
       case _AuthStep.registerMobile:
         _setStep(_AuthStep.signupMethod);
+      case _AuthStep.registerMobileOtp:
+        _setStep(_AuthStep.registerMobile);
+      case _AuthStep.registerMobileAgreements:
+        _setStep(_AuthStep.registerMobileOtp);
       case _AuthStep.register:
         _setStep(_AuthStep.signupMethod);
+      case _AuthStep.registerEmailSimpleOtp:
+        _setStep(_AuthStep.register);
+      case _AuthStep.registerEmailAgreements:
+        _setStep(_AuthStep.registerEmailSimpleOtp);
       case _AuthStep.registerLanguage:
         _setStep(
           _googleSignupCredential != null
@@ -317,6 +366,8 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     _registrationLanguageCode = 'en';
     _googleSignupCredential = null;
     _mobileSignupSelection = null;
+    _phoneAuthChallenge = null;
+    _emailAuthChallenge = null;
     _googleSignupBusy = false;
     _signupMethodError = null;
   }
@@ -377,18 +428,47 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     required String password,
     required String passwordConfirmation,
   }) async {
+    final repository = widget.authRepository;
+    if (repository is! SimplifiedEmailAuthContract) {
+      throw StateError('Email registration is unavailable in this build.');
+    }
+    final challenge = await (repository as SimplifiedEmailAuthContract)
+        .startEmailAuth(
+          name: name,
+          email: email,
+          password: password,
+          passwordConfirmation: passwordConfirmation,
+        );
+    if (!mounted) return;
     setState(() {
-      _registrationDraft = _RegistrationDraft(
-        name: name,
-        email: email,
-        whatsappNumber: '',
-        password: password,
-        passwordConfirmation: passwordConfirmation,
-        countryCode: '',
-        referralCode: '',
-      );
-      _step = _AuthStep.registerDetails;
+      _emailAuthChallenge = challenge;
+      _step = _AuthStep.registerEmailSimpleOtp;
     });
+  }
+
+  Future<void> _verifySimpleEmail(String code) async {
+    final repository = widget.authRepository;
+    final challenge = _emailAuthChallenge;
+    if (repository is! SimplifiedEmailAuthContract || challenge == null) {
+      throw StateError('Email verification session is missing.');
+    }
+    await (repository as SimplifiedEmailAuthContract).verifyEmailAuth(
+      challenge,
+      code,
+    );
+    _setStep(_AuthStep.registerEmailAgreements);
+  }
+
+  Future<void> _completeSimpleEmail() async {
+    final repository = widget.authRepository;
+    final challenge = _emailAuthChallenge;
+    if (repository is! SimplifiedEmailAuthContract || challenge == null) {
+      throw StateError('Email verification session is missing.');
+    }
+    await (repository as SimplifiedEmailAuthContract).completeEmailAuth(
+      challenge,
+    );
+    widget.onAuthenticated();
   }
 
   Future<void> _completeRegistrationDetails({
@@ -760,11 +840,56 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
           onContinue: _continueMobileSignup,
         );
 
+      case _AuthStep.registerMobileOtp:
+        return MobileOtpVerificationScreen(
+          subtitle: 'Enter the 6-digit verification code sent by SMS.',
+          channelLabel:
+              'Verification code sent to ${_phoneAuthChallenge?.phone ?? ''}.',
+          onVerify: _verifyPhoneAuth,
+          onResend: () async {
+            final selection = _mobileSignupSelection;
+            if (selection == null) {
+              throw StateError('Mobile number is missing.');
+            }
+            await _continueMobileSignup(selection);
+          },
+          onBack: () => _setStep(_AuthStep.registerMobile),
+        );
+
+      case _AuthStep.registerMobileAgreements:
+        return RegistrationAgreementsScreen(
+          onBack: () => _setStep(_AuthStep.registerMobileOtp),
+          onAccept: _completePhoneAuth,
+          onReadLegalPolicy: _readRegistrationPolicy,
+        );
+
       case _AuthStep.register:
         return RegisterScreen(
           onBack: () => _setStep(_AuthStep.signupMethod),
           onSignIn: _showLogin,
           onNext: _collectRegistrationDetails,
+        );
+
+      case _AuthStep.registerEmailSimpleOtp:
+        return OtpVerificationScreen(
+          title: 'Verify Your Email',
+          subtitle: 'Enter the 6-digit verification code sent to your email.',
+          codeLength: 6,
+          titleIconAsset: 'assets/branding/email_verification.png',
+          channelLabel:
+              'Verification code sent to ${_emailAuthChallenge?.email ?? ''}.',
+          onVerify: _verifySimpleEmail,
+          onResend: () async => throw StateError(
+            'Go back and submit the form again to request a new code.',
+          ),
+          onBack: () => _setStep(_AuthStep.register),
+        );
+
+      case _AuthStep.registerEmailAgreements:
+        return RegistrationAgreementsScreen(
+          onBack: () => _setStep(_AuthStep.registerEmailSimpleOtp),
+          onAccept: _completeSimpleEmail,
+          onReadLegalPolicy: _readRegistrationPolicy,
         );
 
       case _AuthStep.registerLanguage:
@@ -787,7 +912,8 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
           ),
           onContinue: _completeRegistrationDetails,
           onCheckReferralCode: _referralValidator.validateReferralCode,
-          onReadLegalPolicy: widget.registrationRepository
+          onReadLegalPolicy:
+              widget.registrationRepository
                   is RegistrationLegalPolicyReaderContract
               ? (widget.registrationRepository
                         as RegistrationLegalPolicyReaderContract)
