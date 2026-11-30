@@ -195,8 +195,8 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
                       : null,
                   errorText: _referralError,
                   helperText: referralValid
-                      ? 'Valid referral code • LKR 15,000 discount applied'
-                      : 'Without a referral code: LKR 50,000',
+                      ? 'Valid referral code • ${_money(product['discount_amount'])} discount applied'
+                      : 'Without a referral code: ${_money(product['base_price'])}',
                 ),
                 onChanged: _checkReferral,
               ),
