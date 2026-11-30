@@ -189,8 +189,10 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
   Future<void> _startGoogleSignup() async {
     final service = widget.googleIdentityService;
     if (service == null) {
-      setState(() => _signupMethodError =
-          'Google sign-up is temporarily unavailable. Please use email.');
+      setState(
+        () => _signupMethodError =
+            'Google sign-up is temporarily unavailable. Please use email.',
+      );
       return;
     }
     setState(() {
@@ -217,8 +219,10 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       // Closing the native account picker is a normal user action.
     } catch (_) {
       if (mounted) {
-        setState(() => _signupMethodError =
-            'Google sign-up could not be started. Please try again.');
+        setState(
+          () => _signupMethodError =
+              'Google sign-up could not be started. Please try again.',
+        );
       }
     } finally {
       if (mounted) setState(() => _googleSignupBusy = false);
@@ -806,8 +810,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
 
       case _AuthStep.registerWhatsAppOtp:
         return MobileOtpVerificationScreen(
-          subtitle:
-              'Enter the 6-digit verification code sent through WhatsApp.',
+          subtitle: 'Enter the 6-digit verification code sent by SMS.',
           channelLabel: 'Verification code sent to $_registrationWhatsApp.',
           onVerify: _verifyRegistrationWhatsApp,
           onResend: _resendRegistrationWhatsApp,
@@ -859,8 +862,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       case _AuthStep.registerComplete:
         return AuthSuccessScreen(
           title: 'Account Created',
-          message:
-              'Email, WhatsApp, and authenticator verification are complete.',
+          message: 'Email, mobile number, and authenticator verification are complete.',
           buttonLabel: 'Continue to Sign In',
           onContinue: _showLogin,
         );
@@ -891,11 +893,11 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
 
       case _AuthStep.recoveryWhatsAppOtp:
         return OtpVerificationScreen(
-          title: 'Verify Recovery WhatsApp',
-          subtitle: 'Enter the 6-digit recovery code sent through WhatsApp.',
+          title: 'Verify Recovery Mobile Number',
+          subtitle: 'Enter the 6-digit recovery code sent by SMS.',
           codeLength: 6,
           channelLabel: _recoveryWhatsApp.isEmpty
-              ? 'Recovery code sent to your registered WhatsApp.'
+              ? 'Recovery code sent to your registered mobile number.'
               : 'Recovery verification for $_recoveryWhatsApp.',
           onVerify: _verifyRecoveryWhatsApp,
           onResend: _resendRecoveryWhatsApp,

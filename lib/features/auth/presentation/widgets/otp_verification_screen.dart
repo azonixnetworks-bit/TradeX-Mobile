@@ -36,6 +36,7 @@ class OtpVerificationScreen extends StatefulWidget {
   final bool showResend;
   final int digitsPerBox;
   final bool forceSingleDigitBoxes;
+
   /// Displays the complete OTP in one field instead of splitting it into
   /// multiple visual groups. Intended for authenticator codes.
   final bool singleInputBox;
@@ -67,7 +68,7 @@ class MobileOtpVerificationScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return OtpVerificationScreen(
       key: const ValueKey('mobile-single-digit-otp'),
-      title: 'Verify WhatsApp',
+      title: 'Verify Mobile Number',
       subtitle: subtitle,
       codeLength: 6,
       forceSingleDigitBoxes: true,

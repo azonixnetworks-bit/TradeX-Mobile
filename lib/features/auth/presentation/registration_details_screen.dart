@@ -23,7 +23,9 @@ class RegistrationDetailsScreen extends StatefulWidget {
     required String countryCode,
     required String phone,
     required String referralCode,
-  }) onContinue;
+  })
+  onContinue;
+
   /// Wired from AuthFlowScreen. The field is optional for the user, but
   /// entered codes must be verified against the backend before continuing.
   /// Keep this named callback in sync with auth_flow_screen.dart.
@@ -98,9 +100,7 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
         inputDecoration: InputDecoration(
           hintText: 'Search country or dialing code',
           prefixIcon: const Icon(Icons.search, color: Color(0xFFC39319)),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
       onSelect: (country) {
@@ -130,7 +130,7 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
   String? _validatePhone(String? value) {
     final national = _nationalPhoneNumber();
     final fullNumber = '$_selectedDialCode$national';
-    if (national.isEmpty) return 'Enter your WhatsApp / mobile number.';
+    if (national.isEmpty) return 'Enter your mobile number.';
     if (national.length < 6 || fullNumber.length > 15) {
       return 'Enter a valid international mobile number.';
     }
@@ -240,14 +240,13 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
             icon: Icons.public_rounded,
             readOnly: true,
             onTap: _selectCountry,
-            validator: (v) => v == null || v.trim().isEmpty
-                ? 'Select your country.'
-                : null,
+            validator: (v) =>
+                v == null || v.trim().isEmpty ? 'Select your country.' : null,
           ),
           const SizedBox(height: 13),
           TradeXAuthField(
             controller: _phone,
-            label: 'WhatsApp / Mobile Number',
+            label: 'Mobile Number',
             icon: Icons.phone_android_rounded,
             // Displays the selected dialing prefix when the field is focused.
             prefixText: '+$_selectedDialCode ',
@@ -276,10 +275,13 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
                     ),
                   )
                 : _referralIsValid == true
-                    ? const Icon(Icons.check_circle_rounded, color: Color(0xFF16834A))
-                    : _referralIsValid == false
-                        ? const Icon(Icons.cancel_rounded, color: Color(0xFFD32F2F))
-                        : null,
+                ? const Icon(
+                    Icons.check_circle_rounded,
+                    color: Color(0xFF16834A),
+                  )
+                : _referralIsValid == false
+                ? const Icon(Icons.cancel_rounded, color: Color(0xFFD32F2F))
+                : null,
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9_-]')),
               LengthLimitingTextInputFormatter(30),
@@ -288,9 +290,10 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
                     newValue.copyWith(text: newValue.text.toUpperCase()),
               ),
             ],
-
           ),
-          if (_referralError != null || _referralIsValid != null || _referralChecking) ...[
+          if (_referralError != null ||
+              _referralIsValid != null ||
+              _referralChecking) ...[
             const SizedBox(height: 6),
             Align(
               alignment: Alignment.centerLeft,
@@ -299,14 +302,14 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
                     (_referralChecking
                         ? 'Checking referral code…'
                         : _referralIsValid == true
-                            ? 'Valid referral code'
-                            : 'Referral code is invalid or unavailable.'),
+                        ? 'Valid referral code'
+                        : 'Referral code is invalid or unavailable.'),
                 style: TextStyle(
                   color: _referralIsValid == true
                       ? const Color(0xFF16834A)
                       : _referralChecking
-                          ? const Color(0xFF667085)
-                          : const Color(0xFFD32F2F),
+                      ? const Color(0xFF667085)
+                      : const Color(0xFFD32F2F),
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),

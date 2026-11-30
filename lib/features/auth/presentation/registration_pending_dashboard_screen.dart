@@ -40,7 +40,10 @@ class _RegistrationPendingDashboardScreenState
       builder: (dialogContext) => AlertDialog(
         scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        icon: const Icon(Icons.verified_user_outlined, color: Color(0xFFC28D12)),
+        icon: const Icon(
+          Icons.verified_user_outlined,
+          color: Color(0xFFC28D12),
+        ),
         title: const Text(
           'Complete Your Verification',
           textAlign: TextAlign.center,
@@ -50,11 +53,16 @@ class _RegistrationPendingDashboardScreenState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Your account registration is pending. Verify your identity to unlock all TradeX features.'),
+            Text(
+              'Your account registration is pending. Verify your identity to unlock all TradeX features.',
+            ),
             SizedBox(height: 18),
             _VerificationPreviewRow(Icons.mail_outline, 'Email Verification'),
-            _VerificationPreviewRow(Icons.chat_outlined, 'WhatsApp Verification'),
-            _VerificationPreviewRow(Icons.shield_outlined, 'Authenticator Setup'),
+            _VerificationPreviewRow(Icons.sms_outlined, 'SMS Verification'),
+            _VerificationPreviewRow(
+              Icons.shield_outlined,
+              'Authenticator Setup',
+            ),
             SizedBox(height: 10),
             Text(
               'Trading, payments, account access and private dashboard data remain locked.',
@@ -68,12 +76,17 @@ class _RegistrationPendingDashboardScreenState
             child: const Text('Complete Later'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD5A017)),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFD5A017),
+            ),
             onPressed: () {
               Navigator.of(dialogContext).pop();
               widget.onVerifyNow();
             },
-            child: const Text('Verify Now', style: TextStyle(color: Colors.black)),
+            child: const Text(
+              'Verify Now',
+              style: TextStyle(color: Colors.black),
+            ),
           ),
         ],
       ),
@@ -106,7 +119,11 @@ class _RegistrationPendingDashboardScreenState
             const SizedBox(height: 28),
             const Text(
               'TradeX Dashboard',
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Color(0xFF101827)),
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF101827),
+              ),
             ),
             const SizedBox(height: 10),
             Text(
@@ -118,10 +135,9 @@ class _RegistrationPendingDashboardScreenState
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                gradient: const LinearGradient(colors: [
-                  Color(0xFFFFEFC3),
-                  Color(0xFFFFF9E9),
-                ]),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFFFEFC3), Color(0xFFFFF9E9)],
+                ),
                 border: Border.all(color: const Color(0xFFE8C574)),
               ),
               child: const Column(
@@ -135,19 +151,26 @@ class _RegistrationPendingDashboardScreenState
                         child: Text(
                           'Verification pending',
                           softWrap: true,
-                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 17,
+                          ),
                         ),
                       ),
                     ],
                   ),
                   SizedBox(height: 10),
-                  Text('This is a limited dashboard preview. Your registration has started, but no authenticated session has been issued.'),
+                  Text(
+                    'This is a limited dashboard preview. Your registration has started, but no authenticated session has been issued.',
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 30),
-            const Text('Discover TradeX',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            const Text(
+              'Discover TradeX',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: 14),
             const _LockedPreviewCard(
               icon: Icons.school_outlined,
@@ -164,7 +187,8 @@ class _RegistrationPendingDashboardScreenState
             const _LockedPreviewCard(
               icon: Icons.book_outlined,
               title: 'Trade Journal & Trading Tools',
-              description: 'Your personal tools become available after secure sign-in',
+              description:
+                  'Your personal tools become available after secure sign-in',
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
@@ -233,7 +257,10 @@ class _LockedPreviewCard extends StatelessWidget {
             children: [
               Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
-              Text(description, style: const TextStyle(fontSize: 12, color: Color(0xFF667085))),
+              Text(
+                description,
+                style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+              ),
             ],
           ),
         ),
