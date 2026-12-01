@@ -2,6 +2,7 @@ import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/domain/user_facing_exception.dart';
 import 'widgets/auth_form_components.dart';
 
 class MobileSignupSelection {
@@ -38,6 +39,8 @@ class _MobileSignupScreenState extends State<MobileSignupScreen> {
   final _phone = TextEditingController();
   String _countryCode = 'LK';
   String _dialCode = '94';
+  bool _submitting = false;
+  String? _requestError;
 
   @override
   void dispose() {
@@ -75,15 +78,36 @@ class _MobileSignupScreenState extends State<MobileSignupScreen> {
   }
 
   Future<void> _continue() async {
+    FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    await widget.onContinue(
-      MobileSignupSelection(
-        countryCode: _countryCode,
-        countryName: _country.text,
-        dialCode: _dialCode,
-        phone: '+$_dialCode$_nationalNumber',
-      ),
-    );
+    if (_submitting) return;
+
+    setState(() {
+      _submitting = true;
+      _requestError = null;
+    });
+
+    try {
+      await widget.onContinue(
+        MobileSignupSelection(
+          countryCode: _countryCode,
+          countryName: _country.text,
+          dialCode: _dialCode,
+          phone: '+$_dialCode$_nationalNumber',
+        ),
+      );
+    } on UserFacingException catch (error) {
+      if (mounted) setState(() => _requestError = error.message);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _requestError =
+              'SMS verification could not be started. Please try again.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   @override
@@ -117,7 +141,15 @@ class _MobileSignupScreenState extends State<MobileSignupScreen> {
               FilteringTextInputFormatter.digitsOnly,
               LengthLimitingTextInputFormatter(15),
             ],
+            onChanged: (_) {
+              if (_requestError != null) {
+                setState(() => _requestError = null);
+              }
+            },
             validator: (_) {
+              if (_nationalNumber.isEmpty) {
+                return 'Mobile number is required.';
+              }
               final full = '$_dialCode$_nationalNumber';
               if (_nationalNumber.length < 6 || full.length > 15) {
                 return 'Enter a valid mobile number.';
@@ -126,13 +158,21 @@ class _MobileSignupScreenState extends State<MobileSignupScreen> {
             },
           ),
           const SizedBox(height: 10),
+          if (_requestError != null) ...[
+            TradeXErrorBanner(message: _requestError!),
+            const SizedBox(height: 10),
+          ],
           const Text(
             'We will send a 6-digit SMS verification code to this number.',
             textAlign: TextAlign.center,
             style: TextStyle(color: Color(0xFF667085), fontSize: 12),
           ),
           const SizedBox(height: 18),
-          TradeXGoldButton(label: 'Continue', onPressed: _continue),
+          TradeXGoldButton(
+            label: 'Continue',
+            onPressed: _continue,
+            loading: _submitting,
+          ),
         ],
       ),
     ),
