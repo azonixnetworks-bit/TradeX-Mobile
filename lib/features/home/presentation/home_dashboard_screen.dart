@@ -26,6 +26,7 @@ import '../../profile/presentation/trusted_devices_screen.dart';
 import '../../profile/presentation/mobile_number_details_screen.dart';
 import '../../profile/presentation/withdrawal_method_screen.dart';
 import '../../profile/presentation/profile_totp_setup_screen.dart';
+import '../../profile/presentation/profile_completion_screen.dart';
 import '../../learn/domain/repositories/learn_repository.dart';
 import '../../trade_ideas/domain/repositories/trade_idea_repository.dart';
 import '../../affiliate/domain/repositories/affiliate_repository.dart'

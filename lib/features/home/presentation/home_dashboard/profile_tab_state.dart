@@ -153,6 +153,20 @@ class _ProfileTabState extends State<_ProfileTab> {
 
   List<Widget> _accountItems(_CustomerProfile profile) => [
     _MenuRow(
+      icon: Icons.assignment_ind_outlined,
+      title: 'Complete your profile',
+      subtitle: 'Name, email, password and personal details',
+      onTap: () async {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                ProfileCompletionScreen(apiClient: widget.apiClient),
+          ),
+        );
+        if (mounted) _refresh();
+      },
+    ),
+    _MenuRow(
       icon: Icons.mail_outline_rounded,
       title: profile.email,
       subtitle: profile.emailVerified
