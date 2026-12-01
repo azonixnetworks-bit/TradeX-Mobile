@@ -89,7 +89,7 @@ class MobileNumberDetailsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         const Text(
-          'Contact changes use the existing TradeX security flow: authenticator confirmation followed by the server-issued email code. Telegram is stored by the backend as a username, not a phone number.',
+          'Mobile number changes require authenticator confirmation, a code sent to your registered email, and a final SMS code sent to the new number. Telegram changes use authenticator and email verification.',
           style: TextStyle(fontSize: 12, height: 1.4),
         ),
       ],
