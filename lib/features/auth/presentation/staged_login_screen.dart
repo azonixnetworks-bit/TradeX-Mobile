@@ -293,22 +293,57 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
                         child: Column(
                           children: [
                             const _BrandHeader(),
-                            const SizedBox(height: 28),
+                            SizedBox(
+                              height: _stage == _LoginStage.method ? 18 : 28,
+                            ),
+                            if (_stage == _LoginStage.method) ...[
+                              const Text(
+                                'Welcome back',
+                                textAlign: TextAlign.center,
+                                style: _heroTitleStyle,
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'Choose how you want to continue.',
+                                textAlign: TextAlign.center,
+                                style: _heroSubtitleStyle,
+                              ),
+                              const SizedBox(height: 24),
+                            ],
                             AnimatedSwitcher(
                               duration: const Duration(milliseconds: 220),
                               child: Card(
                                 key: ValueKey(_stage),
-                                elevation: 10,
-                                shadowColor: Colors.black26,
+                                color: const Color(0xFFFFFFFF),
+                                elevation: 7,
+                                shadowColor: const Color(0xFF18213A)
+                                    .withValues(alpha: .12),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(24),
+                                  borderRadius: BorderRadius.circular(28),
+                                  side: const BorderSide(
+                                    color: Color(0xFFE7E9EE),
+                                  ),
                                 ),
                                 child: Padding(
-                                  padding: const EdgeInsets.all(24),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 24,
+                                    vertical: _stage == _LoginStage.method
+                                        ? 28
+                                        : 24,
+                                  ),
                                   child: _stageBody(),
                                 ),
                               ),
                             ),
+                            if (_stage == _LoginStage.method) ...[
+                              const SizedBox(height: 20),
+                              TextButton(
+                                onPressed: widget.onCreateAccount,
+                                child: const Text(
+                                  'New to TradeX? Create account',
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: 18),
                             const Text(
                               'SECURE • PRIVATE • PROTECTED',
@@ -343,16 +378,12 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
   Widget _methodCard() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const Text('Welcome back', style: _titleStyle),
-      const SizedBox(height: 8),
-      const Text('Choose how you want to continue.', style: _subtitleStyle),
-      const SizedBox(height: 26),
       OutlinedButton.icon(
         key: const Key('continue_google'),
         onPressed: _busy ? null : _startGoogle,
         icon: const Icon(Icons.g_mobiledata_rounded, size: 30),
         label: const Text('Continue with Google'),
-        style: _buttonStyle,
+        style: _methodOutlinedButtonStyle,
       ),
       const SizedBox(height: 12),
       FilledButton.icon(
@@ -360,7 +391,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
         onPressed: _busy ? null : () => _setStage(_LoginStage.credentials),
         icon: const Icon(Icons.mail_outline_rounded),
         label: const Text('Continue with Email'),
-        style: _buttonStyle,
+        style: _methodFilledButtonStyle,
       ),
       if (widget.quickUnlockConfig != null && widget.onQuickUnlock != null) ...[
         const SizedBox(height: 14),
@@ -380,11 +411,6 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
           child: LinearProgressIndicator(),
         ),
       _errorWidget(),
-      const SizedBox(height: 12),
-      TextButton(
-        onPressed: widget.onCreateAccount,
-        child: const Text('New to TradeX? Create account'),
-      ),
     ],
   );
 
@@ -671,6 +697,17 @@ const _titleStyle = TextStyle(
   fontWeight: FontWeight.w800,
   letterSpacing: -.4,
 );
+const _heroTitleStyle = TextStyle(
+  color: Color(0xFF101827),
+  fontSize: 30,
+  fontWeight: FontWeight.w900,
+  letterSpacing: -.8,
+);
+const _heroSubtitleStyle = TextStyle(
+  color: Color(0xFF68717F),
+  fontSize: 15,
+  height: 1.45,
+);
 const _subtitleStyle = TextStyle(
   fontSize: 14,
   height: 1.45,
@@ -682,6 +719,29 @@ final _buttonStyle = ButtonStyle(
     RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
   ),
 );
+final _methodOutlinedButtonStyle = ButtonStyle(
+  minimumSize: const WidgetStatePropertyAll(Size.fromHeight(64)),
+  foregroundColor: const WidgetStatePropertyAll(Color(0xFF7A5905)),
+  backgroundColor: const WidgetStatePropertyAll(Color(0xFFFAF8F1)),
+  textStyle: const WidgetStatePropertyAll(
+    TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+  ),
+  side: const WidgetStatePropertyAll(BorderSide(color: Color(0xFFD6D3CA))),
+  shape: WidgetStatePropertyAll(
+    RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
+  ),
+);
+final _methodFilledButtonStyle = ButtonStyle(
+  minimumSize: const WidgetStatePropertyAll(Size.fromHeight(64)),
+  foregroundColor: const WidgetStatePropertyAll(Color(0xFF17130A)),
+  backgroundColor: const WidgetStatePropertyAll(Color(0xFFE0B93F)),
+  textStyle: const WidgetStatePropertyAll(
+    TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+  ),
+  shape: WidgetStatePropertyAll(
+    RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
+  ),
+);
 
 class _BrandHeader extends StatelessWidget {
   const _BrandHeader();
@@ -690,7 +750,7 @@ class _BrandHeader extends StatelessWidget {
     children: [
       Image.asset(
         'assets/branding/tradex_logo.png',
-        height: 58,
+        height: 104,
         errorBuilder: (_, _, _) => const Icon(
           Icons.candlestick_chart_rounded,
           size: 54,
@@ -704,13 +764,62 @@ class _BrandHeader extends StatelessWidget {
 class _AuthBackground extends StatelessWidget {
   const _AuthBackground();
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFFFCF8EE), Color(0xFFF4E8C9), Color(0xFFF8F9FB)],
+  Widget build(BuildContext context) => CustomPaint(
+    foregroundPainter: const _AuthBackdropPainter(),
+    child: const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFF9FAFC), Color(0xFFF2F4F8), Color(0xFFF9FAFC)],
+          stops: [0, .62, 1],
+        ),
       ),
     ),
   );
+}
+
+class _AuthBackdropPainter extends CustomPainter {
+  const _AuthBackdropPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final chart = Paint()
+      ..color = const Color(0xFFD8B454).withValues(alpha: .08)
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+    final chartPath = Path()
+      ..moveTo(size.width * .63, size.height * .08)
+      ..lineTo(size.width * .71, size.height * .055)
+      ..lineTo(size.width * .76, size.height * .085)
+      ..lineTo(size.width * .83, size.height * .035)
+      ..lineTo(size.width * .9, size.height * .06)
+      ..lineTo(size.width, size.height * .025);
+    canvas.drawPath(chartPath, chart);
+
+    final wave = Paint()
+      ..color = const Color(0xFFD6B767).withValues(alpha: .07)
+      ..style = PaintingStyle.fill;
+    final wavePath = Path()
+      ..moveTo(0, size.height)
+      ..lineTo(0, size.height * .92)
+      ..quadraticBezierTo(
+        size.width * .22,
+        size.height * .87,
+        size.width * .42,
+        size.height * .93,
+      )
+      ..quadraticBezierTo(
+        size.width * .68,
+        size.height,
+        size.width,
+        size.height * .91,
+      )
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(wavePath, wave);
+  }
+
+  @override
+  bool shouldRepaint(covariant _AuthBackdropPainter oldDelegate) => false;
 }
