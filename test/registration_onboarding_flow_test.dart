@@ -205,9 +205,9 @@ void main() {
     await tester.tap(find.text('New TradeX'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Login with Google'), findsOneWidget);
-    expect(find.text('Login with Email'), findsOneWidget);
-    expect(find.text('Login with Mobile Number'), findsOneWidget);
+    expect(find.text('Sign Up with Google'), findsOneWidget);
+    expect(find.text('Sign Up with Email'), findsOneWidget);
+    expect(find.text('Sign Up with Mobile Number'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

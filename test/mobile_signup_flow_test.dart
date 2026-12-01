@@ -18,6 +18,8 @@ void main() {
       ),
     );
 
+    expect(find.text('Create Account with Mobile Number'), findsOneWidget);
+
     await tester.tap(find.text('Continue'));
     await tester.pump();
     expect(find.text('Mobile number is required.'), findsOneWidget);

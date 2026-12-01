@@ -112,8 +112,8 @@ class _MobileSignupScreenState extends State<MobileSignupScreen> {
 
   @override
   Widget build(BuildContext context) => TradeXAuthPage(
-    title: 'Login with Mobile Number',
-    subtitle: 'Select your country and enter your mobile number.',
+    title: 'Create Account with Mobile Number',
+    subtitle: 'Select your country and enter the mobile number for your new TradeX account.',
     onBack: widget.onBack,
     securityDecor: true,
     centerContentVertically: true,
