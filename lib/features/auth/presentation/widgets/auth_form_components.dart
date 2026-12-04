@@ -63,8 +63,8 @@ class TradeXAuthPage extends StatelessWidget {
                     centerContentVertically &&
                         MediaQuery.viewInsetsOf(context).bottom == 0
                     ? ((constraints.maxHeight - 600.0) * 0.45)
-                        .clamp(0.0, 96.0)
-                        .toDouble()
+                          .clamp(0.0, 96.0)
+                          .toDouble()
                     : 0.0;
                 final keyboardInset = keepDecorationFixedOnKeyboard
                     ? MediaQuery.viewInsetsOf(context).bottom
@@ -73,7 +73,10 @@ class TradeXAuthPage extends StatelessWidget {
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: EdgeInsets.fromLTRB(
-                    20, 10 + extraTopInset, 20, 26 + keyboardInset,
+                    20,
+                    10 + extraTopInset,
+                    20,
+                    26 + keyboardInset,
                   ),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
@@ -250,6 +253,7 @@ class TradeXAuthField extends StatelessWidget {
     this.maxLength,
     this.suffixIcon,
     this.prefixText,
+    this.hintText,
     this.onFieldSubmitted,
     this.onChanged,
     this.onTap,
@@ -270,6 +274,7 @@ class TradeXAuthField extends StatelessWidget {
   final int? maxLength;
   final Widget? suffixIcon;
   final String? prefixText;
+  final String? hintText;
   final ValueChanged<String>? onFieldSubmitted;
   final ValueChanged<String>? onChanged;
   final VoidCallback? onTap;
@@ -317,6 +322,7 @@ class TradeXAuthField extends StatelessWidget {
             : null,
         prefixIcon: Icon(icon, color: palette.goldText, size: 21),
         prefixText: prefixText,
+        hintText: hintText,
         prefixStyle: const TextStyle(
           color: TradeXColors.goldBright,
           fontSize: 14,

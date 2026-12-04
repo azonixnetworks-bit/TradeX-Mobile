@@ -21,18 +21,23 @@ void main() {
     usePhone(tester);
     String? sentEmail;
     String? sentPhone;
-    await tester.pumpWidget(MaterialApp(
-      theme: TradeXTheme.light,
-      home: ForgotPasswordScreen(
-        onBack: () {},
-        onSubmit: ({required email, required whatsappNumber}) async {
-          sentEmail = email;
-          sentPhone = whatsappNumber;
-        },
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.light,
+        home: ForgotPasswordScreen(
+          onBack: () {},
+          onSubmit: ({required email, required whatsappNumber}) async {
+            sentEmail = email;
+            sentPhone = whatsappNumber;
+          },
+        ),
       ),
-    ));
+    );
 
-    await tester.enterText(find.byType(TextFormField).first, 'hello@example.com');
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'hello@example.com',
+    );
     await tapSend(tester);
     expect(sentEmail, 'hello@example.com');
     expect(sentPhone, '');
@@ -43,18 +48,23 @@ void main() {
     usePhone(tester);
     String? sentEmail;
     String? sentPhone;
-    await tester.pumpWidget(MaterialApp(
-      theme: TradeXTheme.light,
-      home: ForgotPasswordScreen(
-        onBack: () {},
-        onSubmit: ({required email, required whatsappNumber}) async {
-          sentEmail = email;
-          sentPhone = whatsappNumber;
-        },
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.light,
+        home: ForgotPasswordScreen(
+          onBack: () {},
+          onSubmit: ({required email, required whatsappNumber}) async {
+            sentEmail = email;
+            sentPhone = whatsappNumber;
+          },
+        ),
       ),
-    ));
+    );
 
-    await tester.enterText(find.byType(TextFormField).last, '+94771234567');
+    await tester.enterText(
+      find.byKey(const Key('recovery_mobile_number')),
+      '0771234567',
+    );
     await tapSend(tester);
     expect(sentEmail, '');
     expect(sentPhone, '+94771234567');
@@ -64,40 +74,52 @@ void main() {
   testWidgets('both blank prevents recovery request', (tester) async {
     usePhone(tester);
     var submitted = false;
-    await tester.pumpWidget(MaterialApp(
-      theme: TradeXTheme.light,
-      home: ForgotPasswordScreen(
-        onBack: () {},
-        onSubmit: ({required email, required whatsappNumber}) async {
-          submitted = true;
-        },
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.light,
+        home: ForgotPasswordScreen(
+          onBack: () {},
+          onSubmit: ({required email, required whatsappNumber}) async {
+            submitted = true;
+          },
+        ),
       ),
-    ));
+    );
 
     await tapSend(tester);
     expect(submitted, false);
-    expect(find.text('Enter your email or WhatsApp number.'), findsOneWidget);
+    expect(find.text('Enter your email or mobile number.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('invalid supplied WhatsApp blocks submission even with email', (tester) async {
+  testWidgets('invalid supplied WhatsApp blocks submission even with email', (
+    tester,
+  ) async {
     usePhone(tester);
     var submitted = false;
-    await tester.pumpWidget(MaterialApp(
-      theme: TradeXTheme.light,
-      home: ForgotPasswordScreen(
-        onBack: () {},
-        onSubmit: ({required email, required whatsappNumber}) async {
-          submitted = true;
-        },
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.light,
+        home: ForgotPasswordScreen(
+          onBack: () {},
+          onSubmit: ({required email, required whatsappNumber}) async {
+            submitted = true;
+          },
+        ),
       ),
-    ));
+    );
 
-    await tester.enterText(find.byType(TextFormField).first, 'hello@example.com');
-    await tester.enterText(find.byType(TextFormField).last, '0771234567');
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'hello@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const Key('recovery_mobile_number')),
+      '12',
+    );
     await tapSend(tester);
     expect(submitted, false);
-    expect(find.text('Use international format, for example +94771234567.'), findsOneWidget);
+    expect(find.text('Enter a valid mobile number.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

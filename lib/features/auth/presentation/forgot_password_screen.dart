@@ -1,3 +1,4 @@
+import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -29,6 +30,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   final TextEditingController _whatsappController = TextEditingController();
 
+  final TextEditingController _countryController = TextEditingController(
+    text: 'Sri Lanka',
+  );
+
+  String _countryCode = 'LK';
+  String _dialCode = '94';
+
   bool _submitting = false;
   String? _errorMessage;
 
@@ -36,6 +44,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   void dispose() {
     _emailController.dispose();
     _whatsappController.dispose();
+    _countryController.dispose();
     super.dispose();
   }
 
@@ -43,9 +52,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final email = value?.trim() ?? '';
 
     if (email.isEmpty) {
-      return _whatsappController.text.trim().isEmpty
-          ? 'Enter your email or mobile number.'
-          : null;
+      return null;
     }
 
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
@@ -56,16 +63,44 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   String? _validateWhatsApp(String? value) {
-    final number = value?.trim() ?? '';
+    final number = _nationalNumber;
 
-    if (number.isEmpty) return null;
+    if (number.isEmpty) {
+      return _emailController.text.trim().isEmpty
+          ? 'Enter your email or mobile number.'
+          : null;
+    }
 
-    if (!RegExp(r'^\+[1-9]\d{7,14}$').hasMatch(number)) {
-      return 'Use international format, for example +94771234567.';
+    if (number.length < 6 || '$_dialCode$number'.length > 15) {
+      return 'Enter a valid mobile number.';
     }
 
     return null;
   }
+
+  String get _nationalNumber {
+    final digits = _whatsappController.text.replaceAll(RegExp(r'\D'), '');
+    return const {'LK', 'GB', 'IN', 'AE'}.contains(_countryCode)
+        ? digits.replaceFirst(RegExp(r'^0'), '')
+        : digits;
+  }
+
+  String get _fullMobileNumber =>
+      _nationalNumber.isEmpty ? '' : '+$_dialCode$_nationalNumber';
+
+  void _selectCountry() => showCountryPicker(
+    context: context,
+    showPhoneCode: true,
+    showSearch: true,
+    favorite: const ['LK', 'IN', 'AE', 'GB', 'US'],
+    onSelect: (country) => setState(() {
+      _countryCode = country.countryCode;
+      _dialCode = country.phoneCode;
+      _countryController.text = country.name;
+      _whatsappController.clear();
+      _errorMessage = null;
+    }),
+  );
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
@@ -82,7 +117,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     try {
       await widget.onSubmit(
         email: _emailController.text.trim(),
-        whatsappNumber: _whatsappController.text.trim(),
+        whatsappNumber: _fullMobileNumber,
       );
     } catch (error) {
       if (!mounted) {
@@ -129,6 +164,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             const SizedBox(height: 10),
 
             TradeXAuthField(
+              key: const Key('recovery_email'),
               controller: _emailController,
               label: 'Email Address',
               icon: Icons.mail_outline_rounded,
@@ -153,14 +189,28 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             const SizedBox(height: 10),
 
             TradeXAuthField(
+              key: const Key('recovery_country'),
+              controller: _countryController,
+              label: 'Country',
+              icon: Icons.public_rounded,
+              readOnly: true,
+              onTap: _selectCountry,
+            ),
+
+            const SizedBox(height: 12),
+
+            TradeXAuthField(
+              key: const Key('recovery_mobile_number'),
               controller: _whatsappController,
               label: 'Mobile Number',
-              icon: Icons.chat_outlined,
+              icon: Icons.phone_android_rounded,
+              prefixText: '+$_dialCode ',
+              hintText: _countryCode == 'LK' ? '77 123 4567' : 'Mobile number',
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.done,
               inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9+]')),
-                LengthLimitingTextInputFormatter(16),
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(15),
               ],
               validator: _validateWhatsApp,
               onFieldSubmitted: (_) {

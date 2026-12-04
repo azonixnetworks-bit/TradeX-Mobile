@@ -126,9 +126,14 @@ void main() {
     );
     await tester.pump();
 
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'person@example.com');
-    await tester.enterText(fields.at(1), '+94771234567');
+    await tester.enterText(
+      find.byKey(const Key('recovery_email')),
+      'person@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const Key('recovery_mobile_number')),
+      '0771234567',
+    );
     await tester.ensureVisible(find.text('Send Code'));
     await tester.tap(find.text('Send Code'));
     await tester.pump();

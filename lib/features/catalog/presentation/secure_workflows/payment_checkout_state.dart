@@ -42,6 +42,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
       '/api/v1/payments/methods${referral.isEmpty ? '' : '?referral_code=${Uri.encodeQueryComponent(referral)}'}',
     );
     final methodsData = _map(methodsResponse['data']);
+    final product = _map(methodsData['product']);
     final methods = _listOfMaps(methodsData['methods'])
         .where((method) => method['available'] == true)
         .toList();
@@ -52,12 +53,14 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
       );
       accounts = _listOfMaps(_map(accountsResponse['data'])['accounts']);
       _addMissingManualMethods(methods, accounts);
+      _applyCheckoutPriceToManualOptions(methods, accounts, product);
     } on UserFacingException {
       // Online redirect methods remain usable if no manual account is enabled.
     }
     _provider ??= methods.isEmpty ? null : methods.first['code']?.toString();
     return <String, dynamic>{
-      'product': _map(methodsData['product']),
+      'product': product,
+      'referral': _map(methodsData['referral']),
       'purchase_allowed': methodsData['purchase_allowed'] == true,
       'methods': methods,
       'accounts': accounts,
@@ -554,6 +557,47 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
         );
       }
     }
+  }
+
+  void _applyCheckoutPriceToManualOptions(
+    List<Map<String, dynamic>> methods,
+    List<Map<String, dynamic>> accounts,
+    Map<String, dynamic> product,
+  ) {
+    final base = _moneyAmount(product['base_price']);
+    final checkout = _moneyAmount(product['checkout_price']);
+    if (base == null || checkout == null || base <= 0 || checkout >= base) {
+      return;
+    }
+    final factor = checkout / base;
+
+    for (final method in methods.where(_isManualMethod)) {
+      method['amount'] = _scaledMoney(method['amount'], factor);
+    }
+    for (final account in accounts) {
+      account['tender'] = _scaledMoney(account['tender'], factor);
+    }
+  }
+
+  double? _moneyAmount(Object? value) {
+    final money = _map(value);
+    final amount = money['amount'];
+    return amount is num ? amount.toDouble() : double.tryParse('$amount');
+  }
+
+  Map<String, dynamic> _scaledMoney(Object? value, double factor) {
+    final money = _map(value);
+    final amount = _moneyAmount(money);
+    if (amount == null) return money;
+    final currency = money['currency']?.toString().toUpperCase() ?? '';
+    final decimals = currency == 'USDT' ? 6 : 2;
+    final scaled = (amount * factor).toStringAsFixed(decimals);
+    return {
+      ...money,
+      'amount': scaled,
+      'formatted': '$currency $scaled'.trim(),
+      'display': '$currency $scaled'.trim(),
+    };
   }
 
   bool _isManualMethod(Map<String, dynamic> method) =>

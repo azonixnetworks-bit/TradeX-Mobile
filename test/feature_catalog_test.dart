@@ -23,7 +23,10 @@ void main() {
       tradeXFeatureSpecs.any((feature) => feature.id == 'investments'),
       investmentsEnabled,
     );
-    expect(featureById('google-sign-in').endpoint, '/api/v1/auth/social/google/link');
+    expect(
+      featureById('google-sign-in').endpoint,
+      '/api/v1/auth/social/google/link',
+    );
   });
 
   test('backend-backed features use versioned mobile API routes', () {
@@ -199,6 +202,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('referral discount updates bank and USDT manual amounts', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.dark,
+        home: PaymentCheckoutScreen(
+          apiClient: _ReferralManualPaymentCatalogApiClient(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Referral code (optional)'),
+      'TRXADMIN',
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+
+    expect(find.text('LKR 35000.00'), findsOneWidget);
+    expect(find.text('USDT 105.000000'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('checkout payment method stays responsive on narrow phones', (
     tester,
   ) async {
@@ -341,6 +369,66 @@ class _ManualPaymentCatalogApiClient extends _CatalogApiClient {
               'coin': 'USDT',
               'display_name': 'TradeX USDT TRC20',
               'tender': {'currency': 'USDT', 'amount': '79.00'},
+            },
+          ],
+        },
+      };
+    }
+    return super.getJson(path);
+  }
+}
+
+class _ReferralManualPaymentCatalogApiClient
+    extends _ManualPaymentCatalogApiClient {
+  @override
+  Future<Map<String, dynamic>> postJson(
+    String path,
+    Map<String, dynamic> body,
+  ) async => const {
+    'data': {'valid': true},
+  };
+
+  @override
+  Future<Map<String, dynamic>> getJson(String path) async {
+    if (path.startsWith('/api/v1/payments/methods?referral_code=')) {
+      return const {
+        'data': {
+          'purchase_allowed': true,
+          'referral': {'valid': true, 'discount_enabled': true},
+          'product': {
+            'name': 'Education Premium',
+            'base_price': {'currency': 'USD', 'amount': '150.00'},
+            'checkout_price': {'currency': 'USD', 'amount': '105.00'},
+            'discount_amount': {'currency': 'USD', 'amount': '45.00'},
+          },
+          'methods': [
+            {
+              'code': 'stripe',
+              'display_name': 'Stripe',
+              'available': true,
+              'mode': 'REDIRECT',
+              'amount': {'currency': 'USD', 'amount': '105.00'},
+            },
+          ],
+        },
+      };
+    }
+    if (path == '/api/v1/payments/manual-accounts') {
+      return const {
+        'data': {
+          'accounts': [
+            {
+              'uuid': 'bank-account',
+              'type': 'BANK',
+              'display_name': 'TradeX local bank',
+              'tender': {'currency': 'LKR', 'amount': '50000.00'},
+            },
+            {
+              'uuid': 'usdt-account',
+              'type': 'CRYPTO',
+              'coin': 'USDT',
+              'display_name': 'TradeX USDT TRC20',
+              'tender': {'currency': 'USDT', 'amount': '150.000000'},
             },
           ],
         },
