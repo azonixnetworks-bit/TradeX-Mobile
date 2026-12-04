@@ -15,7 +15,6 @@ import 'new_password_screen.dart';
 import 'register_screen.dart';
 import 'signup_method_screen.dart';
 import 'mobile_signup_screen.dart';
-import 'mobile_password_setup_screen.dart';
 import 'registration_language_screen.dart';
 import 'registration_agreements_screen.dart';
 import 'registration_totp_setup_screen.dart';
@@ -35,7 +34,6 @@ enum _AuthStep {
   signupMethod,
   registerMobile,
   registerMobileOtp,
-  registerMobilePassword,
   registerMobileAgreements,
   register,
   registerEmailSimpleOtp,
@@ -206,6 +204,12 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     if (!mounted) return;
     setState(() {
       _mobileSignupSelection = selection;
+      _mobileSignupPassword = selection.password.isEmpty
+          ? null
+          : selection.password;
+      _mobileSignupPasswordConfirmation = selection.passwordConfirmation.isEmpty
+          ? null
+          : selection.passwordConfirmation;
       _phoneAuthChallenge = challenge;
       _step = _AuthStep.registerMobileOtp;
     });
@@ -218,19 +222,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       throw StateError('Mobile verification session is missing.');
     }
     await (repository as PhoneAuthContract).verifyPhoneAuth(challenge, code);
-    _setStep(
-      _googleSignupCredential != null
-          ? _AuthStep.registerMobileAgreements
-          : _AuthStep.registerMobilePassword,
-    );
-  }
-
-  Future<void> _saveMobilePassword(String password, String confirmation) async {
-    setState(() {
-      _mobileSignupPassword = password;
-      _mobileSignupPasswordConfirmation = confirmation;
-      _step = _AuthStep.registerMobileAgreements;
-    });
+    _setStep(_AuthStep.registerMobileAgreements);
   }
 
   Future<void> _completePhoneAuth() async {
@@ -308,14 +300,8 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
         _setStep(_AuthStep.signupMethod);
       case _AuthStep.registerMobileOtp:
         _setStep(_AuthStep.registerMobile);
-      case _AuthStep.registerMobilePassword:
-        _setStep(_AuthStep.registerMobileOtp);
       case _AuthStep.registerMobileAgreements:
-        _setStep(
-          _googleSignupCredential != null
-              ? _AuthStep.registerMobileOtp
-              : _AuthStep.registerMobilePassword,
-        );
+        _setStep(_AuthStep.registerMobileOtp);
       case _AuthStep.register:
         _setStep(_AuthStep.signupMethod);
       case _AuthStep.registerEmailSimpleOtp:
@@ -925,6 +911,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
         return MobileSignupScreen(
           onBack: () => _setStep(_AuthStep.signupMethod),
           onContinue: _continueMobileSignup,
+          requirePassword: _googleSignupCredential == null,
         );
 
       case _AuthStep.registerMobileOtp:
@@ -948,12 +935,6 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
           onBack: () => _setStep(_AuthStep.registerMobileOtp),
           onAccept: _completePhoneAuth,
           onReadLegalPolicy: _readRegistrationPolicy,
-        );
-
-      case _AuthStep.registerMobilePassword:
-        return MobilePasswordSetupScreen(
-          onBack: () => _setStep(_AuthStep.registerMobileOtp),
-          onContinue: _saveMobilePassword,
         );
 
       case _AuthStep.register:

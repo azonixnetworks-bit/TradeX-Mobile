@@ -21,6 +21,7 @@ void main() {
 
     expect(find.text('Create Account with Mobile Number'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Continue'));
     await tester.tap(find.text('Continue'));
     await tester.pump();
     expect(find.text('Mobile number is required.'), findsOneWidget);
@@ -30,11 +31,22 @@ void main() {
       find.byKey(const Key('signup_mobile_number')),
       '0760430114',
     );
+    await tester.enterText(
+      find.byKey(const Key('mobile_signup_password')),
+      'StrongPass123!',
+    );
+    await tester.enterText(
+      find.byKey(const Key('mobile_signup_password_confirmation')),
+      'StrongPass123!',
+    );
+    await tester.ensureVisible(find.text('Continue'));
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     expect(submitted?.countryCode, 'LK');
     expect(submitted?.phone, '+94760430114');
+    expect(submitted?.password, 'StrongPass123!');
+    expect(submitted?.passwordConfirmation, 'StrongPass123!');
   });
 
   testWidgets('mobile OTP supports OS autofill and explicit paste', (
