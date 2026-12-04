@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tradex_mobile/features/auth/presentation/mobile_signup_screen.dart';
+import 'package:tradex_mobile/features/auth/presentation/mobile_password_setup_screen.dart';
 import 'package:tradex_mobile/features/auth/presentation/widgets/otp_verification_screen.dart';
 
 void main() {
@@ -56,4 +57,33 @@ void main() {
     expect(find.text('Paste code'), findsOneWidget);
     expect(find.text('Verify Code'), findsOneWidget);
   });
+
+  testWidgets(
+    'verified mobile user must create and confirm a strong password',
+    (tester) async {
+      String? password;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MobilePasswordSetupScreen(
+            onBack: () {},
+            onContinue: (value, confirmation) async => password = value,
+          ),
+        ),
+      );
+
+      expect(find.text('Create Your Password'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('mobile_signup_password')),
+        'StrongPass123!',
+      );
+      await tester.enterText(
+        find.byKey(const Key('mobile_signup_password_confirmation')),
+        'StrongPass123!',
+      );
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+
+      expect(password, 'StrongPass123!');
+    },
+  );
 }

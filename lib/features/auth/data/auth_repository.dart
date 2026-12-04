@@ -64,6 +64,8 @@ class AuthRepository
   Future<AuthSession> completePhoneAuth(
     PhoneAuthChallenge challenge, {
     String? googleCredential,
+    String? password,
+    String? passwordConfirmation,
   }) async {
     final device = await _deviceIdentity.load();
     final response = await _apiClient.publicPost(
@@ -75,6 +77,8 @@ class AuthRepository
         'accept_disclaimer': true,
         'accept_terms': true,
         'google_credential': googleCredential,
+        'password': ?password,
+        'password_confirmation': ?passwordConfirmation,
         ...device.toApiJson(),
       },
     );
@@ -82,6 +86,23 @@ class AuthRepository
     final session = _sessionFrom(data);
     await _sessionStore.writeSession(session);
     await markFirstLoginCompleted();
+    return session;
+  }
+
+  @override
+  Future<AuthSession> loginWithPhone({
+    required String phone,
+    required String password,
+  }) async {
+    final device = await _deviceIdentity.load();
+    final response = await _apiClient.publicPost('/api/v1/auth/phone/login', {
+      'phone': phone.trim(),
+      'password': password,
+      ...device.toApiJson(),
+    });
+    final data = Map<String, dynamic>.from(response['data'] as Map);
+    final session = _sessionFrom(data);
+    await _sessionStore.writeSession(session);
     return session;
   }
 

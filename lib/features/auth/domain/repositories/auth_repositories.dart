@@ -79,6 +79,12 @@ abstract interface class PhoneAuthContract {
   Future<AuthSession> completePhoneAuth(
     PhoneAuthChallenge challenge, {
     String? googleCredential,
+    String? password,
+    String? passwordConfirmation,
+  });
+  Future<AuthSession> loginWithPhone({
+    required String phone,
+    required String password,
   });
 }
 

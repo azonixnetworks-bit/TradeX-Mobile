@@ -11,7 +11,7 @@ import '../domain/services/quick_unlock_service.dart';
 
 enum _LoginStage { method, credentials, totp, quickSetup }
 
-enum _LoginKind { email, google }
+enum _LoginKind { email, google, mobile }
 
 class StagedLoginScreen extends StatefulWidget {
   const StagedLoginScreen({
@@ -23,6 +23,7 @@ class StagedLoginScreen extends StatefulWidget {
     required this.onAuthenticated,
     required this.onConfigureQuickUnlock,
     this.onGoogleLogin,
+    required this.onPhoneLogin,
     this.googleIdentityService,
     this.quickUnlockConfig,
     this.onQuickUnlock,
@@ -51,6 +52,8 @@ class StagedLoginScreen extends StatefulWidget {
     required String totpCode,
   })?
   onGoogleLogin;
+  final Future<void> Function({required String phone, required String password})
+  onPhoneLogin;
   final Future<void> Function({
     required bool biometricEnabled,
     required bool passcodeEnabled,
@@ -68,6 +71,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
   final _totpKey = GlobalKey<FormState>();
   final _setupKey = GlobalKey<FormState>();
   final _email = TextEditingController();
+  final _phone = TextEditingController();
   final _password = TextEditingController();
   final _totp = TextEditingController();
   final _setupTotp = TextEditingController();
@@ -104,6 +108,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     for (final controller in [
       _email,
+      _phone,
       _password,
       _totp,
       _setupTotp,
@@ -170,6 +175,25 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
     _kind = _LoginKind.email;
     _totp.clear();
     _setStage(_LoginStage.totp);
+  }
+
+  Future<void> _loginWithMobile() async {
+    if (!(_credentialsKey.currentState?.validate() ?? false) || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.onPhoneLogin(
+        phone: _phone.text.trim(),
+        password: _password.text,
+      );
+      widget.onAuthenticated();
+    } catch (error) {
+      if (mounted) setState(() => _error = _message(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _verifyTotp() async {
@@ -388,10 +412,30 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
       const SizedBox(height: 12),
       FilledButton.icon(
         key: const Key('continue_email'),
-        onPressed: _busy ? null : () => _setStage(_LoginStage.credentials),
+        onPressed: _busy
+            ? null
+            : () {
+                _kind = _LoginKind.email;
+                _password.clear();
+                _setStage(_LoginStage.credentials);
+              },
         icon: const Icon(Icons.mail_outline_rounded),
         label: const Text('Continue with Email'),
         style: _methodFilledButtonStyle,
+      ),
+      const SizedBox(height: 12),
+      OutlinedButton.icon(
+        key: const Key('continue_mobile'),
+        onPressed: _busy
+            ? null
+            : () {
+                _kind = _LoginKind.mobile;
+                _password.clear();
+                _setStage(_LoginStage.credentials);
+              },
+        icon: const Icon(Icons.phone_android_rounded),
+        label: const Text('Continue with Mobile'),
+        style: _methodOutlinedButtonStyle,
       ),
       if (widget.quickUnlockConfig != null && widget.onQuickUnlock != null) ...[
         const SizedBox(height: 14),
@@ -419,30 +463,55 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('Sign in with email', style: _titleStyle),
+        Text(
+          _kind == _LoginKind.mobile
+              ? 'Sign in with mobile number'
+              : 'Sign in with email',
+          style: _titleStyle,
+        ),
         const SizedBox(height: 8),
-        const Text(
-          'Enter your TradeX email and password.',
+        Text(
+          _kind == _LoginKind.mobile
+              ? 'Enter your verified mobile number and password.'
+              : 'Enter your TradeX email and password.',
           style: _subtitleStyle,
         ),
         const SizedBox(height: 24),
-        TextFormField(
-          key: const Key('login_email'),
-          controller: _email,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.username, AutofillHints.email],
-          decoration: const InputDecoration(
-            labelText: 'Email address',
-            prefixIcon: Icon(Icons.mail_outline),
+        if (_kind == _LoginKind.mobile)
+          TextFormField(
+            key: const Key('login_mobile'),
+            controller: _phone,
+            keyboardType: TextInputType.phone,
+            autofillHints: const [AutofillHints.telephoneNumber],
+            decoration: const InputDecoration(
+              labelText: 'Mobile number',
+              hintText: '+94771234567',
+              prefixIcon: Icon(Icons.phone_android_rounded),
+            ),
+            validator: (value) =>
+                RegExp(r'^\+?[1-9]\d{7,14}$')
+                    .hasMatch((value ?? '').replaceAll(RegExp(r'[\s()-]'), ''))
+                ? null
+                : 'Enter a valid mobile number with country code.',
+          )
+        else
+          TextFormField(
+            key: const Key('login_email'),
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.username, AutofillHints.email],
+            decoration: const InputDecoration(
+              labelText: 'Email address',
+              prefixIcon: Icon(Icons.mail_outline),
+            ),
+            validator: (value) {
+              final email = value?.trim() ?? '';
+              if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+                return 'Enter a valid email address.';
+              }
+              return null;
+            },
           ),
-          validator: (value) {
-            final email = value?.trim() ?? '';
-            if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-              return 'Enter a valid email address.';
-            }
-            return null;
-          },
-        ),
         const SizedBox(height: 14),
         TextFormField(
           key: const Key('login_password'),
@@ -464,7 +533,9 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
           ),
           validator: (value) =>
               (value?.isEmpty ?? true) ? 'Password is required.' : null,
-          onFieldSubmitted: (_) => _continueEmail(),
+          onFieldSubmitted: (_) => _kind == _LoginKind.mobile
+              ? _loginWithMobile()
+              : _continueEmail(),
         ),
         Align(
           alignment: Alignment.centerRight,
@@ -474,7 +545,9 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
           ),
         ),
         FilledButton(
-          onPressed: _continueEmail,
+          onPressed: _kind == _LoginKind.mobile
+              ? _loginWithMobile
+              : _continueEmail,
           style: _buttonStyle,
           child: const Text('Continue'),
         ),
