@@ -120,6 +120,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
   String _registrationLanguageCode = 'en';
   String _recoveryEmail = '';
   String _recoveryWhatsApp = '';
+  String _recoveryResetToken = '';
   bool _recoveryWhatsAppFirst = false;
 
   @override
@@ -406,6 +407,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     _recoverySession = null;
     _recoveryEmail = '';
     _recoveryWhatsApp = '';
+    _recoveryResetToken = '';
     _recoveryWhatsAppFirst = false;
   }
 
@@ -727,13 +729,12 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       throw StateError('Password recovery session is missing.');
     }
 
-    await widget.passwordRecoveryRepository.verifyEmail(session, code);
-
-    _setStep(
-      _recoveryWhatsAppFirst
-          ? _AuthStep.recoveryTotp
-          : _AuthStep.recoveryWhatsAppOtp,
+    final resetToken = await widget.passwordRecoveryRepository.verifyEmail(
+      session,
+      code,
     );
+    _recoveryResetToken = resetToken;
+    _setStep(_AuthStep.newPassword);
   }
 
   Future<void> _resendRecoveryEmail() async {
@@ -753,13 +754,12 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       throw StateError('Password recovery session is missing.');
     }
 
-    await widget.passwordRecoveryRepository.verifyWhatsApp(session, code);
-
-    _setStep(
-      _recoveryWhatsAppFirst
-          ? _AuthStep.recoveryEmailOtp
-          : _AuthStep.recoveryTotp,
+    final resetToken = await widget.passwordRecoveryRepository.verifyWhatsApp(
+      session,
+      code,
     );
+    _recoveryResetToken = resetToken;
+    _setStep(_AuthStep.newPassword);
   }
 
   Future<void> _resendRecoveryWhatsApp() async {
@@ -1162,7 +1162,12 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
 
         return NewPasswordScreen(
           recoveryId: session.id,
-          onBack: () => _setStep(_AuthStep.recoveryTotp),
+          issuedResetToken: _recoveryResetToken,
+          onBack: () => _setStep(
+            _recoveryWhatsAppFirst
+                ? _AuthStep.recoveryWhatsAppOtp
+                : _AuthStep.recoveryEmailOtp,
+          ),
           onResendLink: _resendResetLink,
           onSubmit: _resetPassword,
         );

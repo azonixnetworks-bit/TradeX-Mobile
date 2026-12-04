@@ -7,12 +7,14 @@ class NewPasswordScreen extends StatefulWidget {
   const NewPasswordScreen({
     super.key,
     required this.recoveryId,
+    this.issuedResetToken = '',
     required this.onBack,
     required this.onResendLink,
     required this.onSubmit,
   });
 
   final String recoveryId;
+  final String issuedResetToken;
   final VoidCallback onBack;
   final Future<void> Function() onResendLink;
 
@@ -40,6 +42,14 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
   bool _resending = false;
   String? _errorMessage;
   String? _successMessage;
+
+  bool get _hasIssuedToken => widget.issuedResetToken.length >= 32;
+
+  @override
+  void initState() {
+    super.initState();
+    _resetLinkController.text = widget.issuedResetToken;
+  }
 
   bool get _hasLength => _passwordController.text.length >= 8;
   bool get _hasUppercase => RegExp(r'[A-Z]').hasMatch(_passwordController.text);
@@ -214,26 +224,32 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
   Widget build(BuildContext context) {
     return TradeXAuthPage(
       title: 'New Password',
-      subtitle: 'Open the TradeX reset email and paste the reset link or token below.',
+      subtitle: _hasIssuedToken
+          ? 'Create a new password for your verified TradeX account.'
+          : 'Open the TradeX reset email and paste the reset link or token below.',
       onBack: widget.onBack,
       securityDecor: true,
       child: Form(
         key: _formKey,
         child: Column(
           children: [
-            const TradeXInfoBanner(
-              message: 'The reset link is short-lived and single-use. Completing the reset signs out existing sessions and clears trusted-device status.',
+            TradeXInfoBanner(
+              message: _hasIssuedToken
+                  ? 'Your verification is complete. Resetting the password signs out existing sessions and clears trusted-device status.'
+                  : 'The reset link is short-lived and single-use. Completing the reset signs out existing sessions and clears trusted-device status.',
               icon: Icons.security_update_warning_outlined,
             ),
             const SizedBox(height: 16),
-            TradeXAuthField(
-              controller: _resetLinkController,
-              label: 'Reset Link or Token',
-              icon: Icons.link_rounded,
-              textInputAction: TextInputAction.next,
-              validator: _validateResetLink,
-            ),
-            const SizedBox(height: 13),
+            if (!_hasIssuedToken) ...[
+              TradeXAuthField(
+                controller: _resetLinkController,
+                label: 'Reset Link or Token',
+                icon: Icons.link_rounded,
+                textInputAction: TextInputAction.next,
+                validator: _validateResetLink,
+              ),
+              const SizedBox(height: 13),
+            ],
             TradeXAuthField(
               controller: _passwordController,
               label: 'New Password',
@@ -310,17 +326,19 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
               loading: _submitting,
               icon: Icons.lock_reset_rounded,
             ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: _resending ? null : _resend,
-              child: _resending
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Resend Reset Link'),
-            ),
+            if (!_hasIssuedToken) ...[
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: _resending ? null : _resend,
+                child: _resending
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Resend Reset Link'),
+              ),
+            ],
           ],
         ),
       ),

@@ -26,17 +26,18 @@ class PasswordRecoveryRepository implements PasswordRecoveryRepositoryContract {
   }
 
   @override
-  Future<void> verifyEmail(
+  Future<String> verifyEmail(
     PasswordRecoverySession session,
     String otpCode,
   ) async {
-    await _apiClient.publicPost(
+    final response = await _apiClient.publicPost(
       '/api/v1/auth/password-recovery/email/verify',
       <String, dynamic>{
         ..._sessionPayload(session),
         'otp_code': otpCode.trim(),
       },
     );
+    return _resetToken(response);
   }
 
   @override
@@ -48,17 +49,18 @@ class PasswordRecoveryRepository implements PasswordRecoveryRepositoryContract {
   }
 
   @override
-  Future<void> verifyWhatsApp(
+  Future<String> verifyWhatsApp(
     PasswordRecoverySession session,
     String otpCode,
   ) async {
-    await _apiClient.publicPost(
+    final response = await _apiClient.publicPost(
       '/api/v1/auth/password-recovery/whatsapp/verify',
       <String, dynamic>{
         ..._sessionPayload(session),
         'otp_code': otpCode.trim(),
       },
     );
+    return _resetToken(response);
   }
 
   @override
@@ -142,5 +144,15 @@ class PasswordRecoveryRepository implements PasswordRecoveryRepositoryContract {
     }
 
     return Map<String, dynamic>.from(raw);
+  }
+
+  String _resetToken(Map<String, dynamic> response) {
+    final token = _data(response)['reset_token']?.toString() ?? '';
+    if (token.length < 32) {
+      throw const ApiException(
+        message: 'TradeX could not authorize the password reset.',
+      );
+    }
+    return token;
   }
 }

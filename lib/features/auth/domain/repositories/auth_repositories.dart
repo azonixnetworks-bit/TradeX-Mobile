@@ -227,9 +227,12 @@ abstract interface class PasswordRecoveryRepositoryContract {
     required String email,
     required String whatsappNumber,
   });
-  Future<void> verifyEmail(PasswordRecoverySession session, String otpCode);
+  Future<String> verifyEmail(PasswordRecoverySession session, String otpCode);
   Future<void> resendEmail(PasswordRecoverySession session);
-  Future<void> verifyWhatsApp(PasswordRecoverySession session, String otpCode);
+  Future<String> verifyWhatsApp(
+    PasswordRecoverySession session,
+    String otpCode,
+  );
   Future<void> resendWhatsApp(PasswordRecoverySession session);
   Future<void> verifyTotp(PasswordRecoverySession session, String totpCode);
   Future<void> resendResetLink(PasswordRecoverySession session);
