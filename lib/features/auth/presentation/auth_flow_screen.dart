@@ -729,11 +729,15 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       throw StateError('Password recovery session is missing.');
     }
 
-    final resetToken = await widget.passwordRecoveryRepository.verifyEmail(
+    final result = await widget.passwordRecoveryRepository.verifyEmail(
       session,
       code,
     );
-    _recoveryResetToken = resetToken;
+    if (result.nextAction == 'VERIFY_WHATSAPP_OTP') {
+      _setStep(_AuthStep.recoveryWhatsAppOtp);
+      return;
+    }
+    _recoveryResetToken = result.resetToken;
     _setStep(_AuthStep.newPassword);
   }
 
@@ -754,11 +758,15 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       throw StateError('Password recovery session is missing.');
     }
 
-    final resetToken = await widget.passwordRecoveryRepository.verifyWhatsApp(
+    final result = await widget.passwordRecoveryRepository.verifyWhatsApp(
       session,
       code,
     );
-    _recoveryResetToken = resetToken;
+    if (result.nextAction == 'VERIFY_EMAIL_OTP') {
+      _setStep(_AuthStep.recoveryEmailOtp);
+      return;
+    }
+    _recoveryResetToken = result.resetToken;
     _setStep(_AuthStep.newPassword);
   }
 

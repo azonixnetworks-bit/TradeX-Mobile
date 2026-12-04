@@ -227,9 +227,12 @@ abstract interface class PasswordRecoveryRepositoryContract {
     required String email,
     required String whatsappNumber,
   });
-  Future<String> verifyEmail(PasswordRecoverySession session, String otpCode);
+  Future<PasswordRecoveryVerificationResult> verifyEmail(
+    PasswordRecoverySession session,
+    String otpCode,
+  );
   Future<void> resendEmail(PasswordRecoverySession session);
-  Future<String> verifyWhatsApp(
+  Future<PasswordRecoveryVerificationResult> verifyWhatsApp(
     PasswordRecoverySession session,
     String otpCode,
   );
@@ -242,4 +245,14 @@ abstract interface class PasswordRecoveryRepositoryContract {
     required String password,
     required String passwordConfirmation,
   });
+}
+
+class PasswordRecoveryVerificationResult {
+  const PasswordRecoveryVerificationResult({
+    required this.nextAction,
+    this.resetToken = '',
+  });
+
+  final String nextAction;
+  final String resetToken;
 }

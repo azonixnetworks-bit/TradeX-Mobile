@@ -26,7 +26,7 @@ class PasswordRecoveryRepository implements PasswordRecoveryRepositoryContract {
   }
 
   @override
-  Future<String> verifyEmail(
+  Future<PasswordRecoveryVerificationResult> verifyEmail(
     PasswordRecoverySession session,
     String otpCode,
   ) async {
@@ -37,7 +37,7 @@ class PasswordRecoveryRepository implements PasswordRecoveryRepositoryContract {
         'otp_code': otpCode.trim(),
       },
     );
-    return _resetToken(response);
+    return _verificationResult(response);
   }
 
   @override
@@ -49,7 +49,7 @@ class PasswordRecoveryRepository implements PasswordRecoveryRepositoryContract {
   }
 
   @override
-  Future<String> verifyWhatsApp(
+  Future<PasswordRecoveryVerificationResult> verifyWhatsApp(
     PasswordRecoverySession session,
     String otpCode,
   ) async {
@@ -60,7 +60,7 @@ class PasswordRecoveryRepository implements PasswordRecoveryRepositoryContract {
         'otp_code': otpCode.trim(),
       },
     );
-    return _resetToken(response);
+    return _verificationResult(response);
   }
 
   @override
@@ -146,13 +146,29 @@ class PasswordRecoveryRepository implements PasswordRecoveryRepositoryContract {
     return Map<String, dynamic>.from(raw);
   }
 
-  String _resetToken(Map<String, dynamic> response) {
-    final token = _data(response)['reset_token']?.toString() ?? '';
-    if (token.length < 32) {
+  PasswordRecoveryVerificationResult _verificationResult(
+    Map<String, dynamic> response,
+  ) {
+    final data = _data(response);
+    final nextAction = data['next_action']?.toString() ?? '';
+    final token = data['reset_token']?.toString() ?? '';
+    if (nextAction == 'RESET_PASSWORD' && token.length < 32) {
       throw const ApiException(
         message: 'TradeX could not authorize the password reset.',
       );
     }
-    return token;
+    if (!const {
+      'VERIFY_EMAIL_OTP',
+      'VERIFY_WHATSAPP_OTP',
+      'RESET_PASSWORD',
+    }.contains(nextAction)) {
+      throw const ApiException(
+        message: 'TradeX returned an invalid recovery step.',
+      );
+    }
+    return PasswordRecoveryVerificationResult(
+      nextAction: nextAction,
+      resetToken: token,
+    );
   }
 }
