@@ -130,6 +130,7 @@ class _ProfileTabState extends State<_ProfileTab> {
         builder: (_) => QuickUnlockSettingsScreen(
           repository: widget.authRepository,
           quickUnlockService: QuickUnlockServiceRegistry.current,
+          apiClient: widget.apiClient,
         ),
       ),
     );

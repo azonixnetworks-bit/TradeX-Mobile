@@ -418,6 +418,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
         builder: (_) => QuickUnlockSettingsScreen(
           repository: widget.authRepository,
           quickUnlockService: widget.quickUnlockService,
+          apiClient: widget.apiClient,
         ),
       ),
     );

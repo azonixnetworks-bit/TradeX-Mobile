@@ -545,7 +545,7 @@ class AuthRepository
     if (!biometricEnabled && !passcodeEnabled) {
       await _apiClient.patchJson('/api/v1/security/quick-unlock', {
         'enabled': false,
-        'totp_code': totpCode,
+        if (totpCode.trim().isNotEmpty) 'totp_code': totpCode.trim(),
       });
       final previous = await _sessionStore.readQuickUnlock();
       if (previous != null) {
@@ -572,7 +572,7 @@ class AuthRepository
       await _apiClient.patchJson('/api/v1/security/quick-unlock', {
         'enabled': true,
         'method': method,
-        'totp_code': totpCode,
+        if (totpCode.trim().isNotEmpty) 'totp_code': totpCode.trim(),
         'credential_id': credential.id,
         'credential_algorithm': credential.algorithm,
         'credential_public_key': credential.publicKey,

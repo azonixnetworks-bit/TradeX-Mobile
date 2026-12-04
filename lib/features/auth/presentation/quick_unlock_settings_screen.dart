@@ -3,19 +3,23 @@ import 'package:flutter/services.dart';
 
 import '../../../core/theme/tradex_colors.dart';
 import '../../../core/theme/tradex_design_system.dart';
+import '../../../core/domain/api_gateway.dart';
 import '../../../core/widgets/security_screen_shell.dart';
 import '../domain/repositories/auth_repositories.dart';
 import '../domain/services/quick_unlock_service.dart';
+import '../../profile/presentation/profile_totp_setup_screen.dart';
 
 class QuickUnlockSettingsScreen extends StatefulWidget {
   const QuickUnlockSettingsScreen({
     super.key,
     required this.repository,
     required this.quickUnlockService,
+    required this.apiClient,
   });
 
   final AuthRepositoryContract repository;
   final QuickUnlockService quickUnlockService;
+  final ApiGateway apiClient;
 
   @override
   State<QuickUnlockSettingsScreen> createState() =>
@@ -34,6 +38,8 @@ class _QuickUnlockSettingsScreenState extends State<QuickUnlockSettingsScreen> {
   bool _editingPasscode = false;
   bool _loading = true;
   bool _saving = false;
+  bool _requiresTotpForChanges = false;
+  bool _totpConfirmed = false;
   String? _error;
 
   bool get _hasChanges =>
@@ -66,6 +72,9 @@ class _QuickUnlockSettingsScreenState extends State<QuickUnlockSettingsScreen> {
         _passcodeEnabled = passcode;
         _initialBiometricEnabled = biometric;
         _initialPasscodeEnabled = passcode;
+        _requiresTotpForChanges =
+            status['requires_totp_for_changes'] == true;
+        _totpConfirmed = status['totp_confirmed'] == true;
         _error = status['requires_reenrollment'] == true
             ? 'Quick unlock was revoked or is incomplete. Add a method again using your authenticator code.'
             : null;
@@ -115,7 +124,28 @@ class _QuickUnlockSettingsScreenState extends State<QuickUnlockSettingsScreen> {
       setState(() => _error = 'Choose Add, Change, or Remove first.');
       return;
     }
-    if (_totp.text.length != 6) {
+    if (_requiresTotpForChanges && !_totpConfirmed) {
+      final enabled = await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => ProfileTotpSetupScreen(apiClient: widget.apiClient),
+        ),
+      );
+      if (!mounted) return;
+      if (enabled != true) {
+        setState(
+          () => _error =
+              'Set up your authenticator before changing Quick Unlock.',
+        );
+        return;
+      }
+      setState(() {
+        _totpConfirmed = true;
+        _error =
+            'Authenticator enabled. Enter its current 6-digit code to save this change.';
+      });
+      return;
+    }
+    if (_requiresTotpForChanges && _totp.text.length != 6) {
       setState(() => _error = 'Enter your 6-digit authenticator code.');
       return;
     }
@@ -226,17 +256,41 @@ class _QuickUnlockSettingsScreenState extends State<QuickUnlockSettingsScreen> {
                     : 'Not configured',
               ),
               const SizedBox(height: 18),
-              TextField(
-                controller: _totp,
-                keyboardType: TextInputType.number,
-                maxLength: 6,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  labelText: 'Authenticator Code',
-                  helperText: 'Required to save security changes',
-                  counterText: '',
+              if (_requiresTotpForChanges && _totpConfirmed)
+                TextField(
+                  controller: _totp,
+                  keyboardType: TextInputType.number,
+                  maxLength: 6,
+                  autofillHints: const [AutofillHints.oneTimeCode],
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: const InputDecoration(
+                    labelText: 'Authenticator Code',
+                    helperText: 'Required to change existing Quick Unlock settings',
+                    counterText: '',
+                  ),
+                )
+              else if (_requiresTotpForChanges)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.security_rounded),
+                  title: const Text('Authenticator required'),
+                  subtitle: const Text(
+                    'Set up TOTP before changing your existing fingerprint or passcode.',
+                  ),
+                  trailing: TextButton(
+                    onPressed: _saving ? null : _save,
+                    child: const Text('Set up'),
+                  ),
+                )
+              else
+                const ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.verified_user_outlined),
+                  title: Text('First-time setup'),
+                  subtitle: Text(
+                    'No authenticator code is required for your first Quick Unlock setup.',
+                  ),
                 ),
-              ),
               if (_error != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
