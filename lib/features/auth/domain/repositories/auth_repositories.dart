@@ -70,6 +70,29 @@ class PhoneAuthChallenge {
   final String phone;
 }
 
+class PhoneLoginChallenge {
+  const PhoneLoginChallenge({
+    required this.id,
+    required this.token,
+    required this.phone,
+    required this.verificationMethod,
+  });
+  final String id;
+  final String token;
+  final String phone;
+  final String verificationMethod;
+
+  bool get usesTotp => verificationMethod == 'TOTP';
+}
+
+class PhoneLoginResult {
+  const PhoneLoginResult.session(this.session) : challenge = null;
+  const PhoneLoginResult.verification(this.challenge) : session = null;
+  final AuthSession? session;
+  final PhoneLoginChallenge? challenge;
+  bool get requiresVerification => challenge != null;
+}
+
 abstract interface class PhoneAuthContract {
   Future<PhoneAuthChallenge> startPhoneAuth({
     required String phone,
@@ -82,10 +105,14 @@ abstract interface class PhoneAuthContract {
     String? password,
     String? passwordConfirmation,
   });
-  Future<AuthSession> loginWithPhone({
+  Future<PhoneLoginResult> loginWithPhone({
     required String phone,
     required String password,
   });
+  Future<AuthSession> verifyPhoneLogin(
+    PhoneLoginChallenge challenge,
+    String otpCode,
+  );
 }
 
 class EmailAuthChallenge {

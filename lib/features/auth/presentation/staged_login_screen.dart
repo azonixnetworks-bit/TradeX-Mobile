@@ -52,7 +52,7 @@ class StagedLoginScreen extends StatefulWidget {
     required String totpCode,
   })?
   onGoogleLogin;
-  final Future<void> Function({required String phone, required String password})
+  final Future<bool> Function({required String phone, required String password})
   onPhoneLogin;
   final Future<void> Function({
     required bool biometricEnabled,
@@ -184,11 +184,11 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
       _error = null;
     });
     try {
-      await widget.onPhoneLogin(
+      final authenticated = await widget.onPhoneLogin(
         phone: _phone.text.trim(),
         password: _password.text,
       );
-      widget.onAuthenticated();
+      if (authenticated) widget.onAuthenticated();
     } catch (error) {
       if (mounted) setState(() => _error = _message(error));
     } finally {

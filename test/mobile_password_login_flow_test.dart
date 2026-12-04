@@ -33,6 +33,7 @@ void main() {
             onPhoneLogin: ({required phone, required password}) async {
               submittedPhone = phone;
               submittedPassword = password;
+              return true;
             },
             onConfigureQuickUnlock: ({
               required biometricEnabled,

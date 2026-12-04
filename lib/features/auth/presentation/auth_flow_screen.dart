@@ -31,6 +31,7 @@ enum _AuthStep {
   splash,
   welcome,
   login,
+  loginMobileOtp,
   signupMethod,
   registerMobile,
   registerMobileOtp,
@@ -97,6 +98,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
   GoogleSocialCredential? _googleSignupCredential;
   MobileSignupSelection? _mobileSignupSelection;
   PhoneAuthChallenge? _phoneAuthChallenge;
+  PhoneLoginChallenge? _phoneLoginChallenge;
   String? _mobileSignupPassword;
   String? _mobileSignupPasswordConfirmation;
   EmailAuthChallenge? _emailAuthChallenge;
@@ -347,6 +349,8 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
         break;
       case _AuthStep.login:
         _showWelcome();
+      case _AuthStep.loginMobileOtp:
+        _setStep(_AuthStep.login);
       case _AuthStep.forgotPassword:
         _showLogin();
       case _AuthStep.recoveryEmailOtp:
@@ -849,16 +853,53 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
                 'Mobile number login is unavailable in this build.',
               );
             }
-            await (repository as PhoneAuthContract).loginWithPhone(
-              phone: phone,
-              password: password,
-            );
+            final result = await (repository as PhoneAuthContract)
+                .loginWithPhone(phone: phone, password: password);
+            if (result.requiresVerification) {
+              setState(() {
+                _phoneLoginChallenge = result.challenge;
+                _step = _AuthStep.loginMobileOtp;
+              });
+              return false;
+            }
+            return true;
           },
           onAuthenticated: widget.onAuthenticated,
           onConfigureQuickUnlock: _configureQuickUnlock,
           googleIdentityService: widget.googleIdentityService,
           quickUnlockConfig: widget.quickUnlockConfig,
           onQuickUnlock: widget.onQuickUnlock,
+        );
+
+      case _AuthStep.loginMobileOtp:
+        final usesTotp = _phoneLoginChallenge?.usesTotp ?? false;
+        return MobileOtpVerificationScreen(
+          subtitle: usesTotp
+              ? 'Enter the current 6-digit code from your authenticator app.'
+              : 'Enter the 6-digit SMS code to trust this device.',
+          channelLabel: usesTotp
+              ? 'Authenticator verification is required for this new device.'
+              : 'Verification code sent to ${_phoneLoginChallenge?.phone ?? ''}.',
+          onVerify: (code) async {
+            final repository = widget.authRepository;
+            final challenge = _phoneLoginChallenge;
+            if (repository is! PhoneAuthContract || challenge == null) {
+              throw StateError('New-device verification session is missing.');
+            }
+            await (repository as PhoneAuthContract).verifyPhoneLogin(
+              challenge,
+              code,
+            );
+            widget.onAuthenticated();
+          },
+          onResend: usesTotp
+              ? () async => throw StateError(
+                  'Authenticator codes refresh automatically.',
+                )
+              : () async => throw StateError(
+                  'Go back and sign in again to request another code.',
+                ),
+          onBack: () => _setStep(_AuthStep.login),
         );
 
       case _AuthStep.signupMethod:

@@ -90,7 +90,7 @@ class AuthRepository
   }
 
   @override
-  Future<AuthSession> loginWithPhone({
+  Future<PhoneLoginResult> loginWithPhone({
     required String phone,
     required String password,
   }) async {
@@ -100,6 +100,38 @@ class AuthRepository
       'password': password,
       ...device.toApiJson(),
     });
+    final data = Map<String, dynamic>.from(response['data'] as Map);
+    if (data['verification_required'] == true) {
+      return PhoneLoginResult.verification(
+        PhoneLoginChallenge(
+          id: data['challenge_id'] as String,
+          token: data['challenge_token'] as String,
+          phone: data['phone'] as String,
+          verificationMethod: (data['verification_method'] as String? ?? 'SMS')
+              .toUpperCase(),
+        ),
+      );
+    }
+    final session = _sessionFrom(data);
+    await _sessionStore.writeSession(session);
+    return PhoneLoginResult.session(session);
+  }
+
+  @override
+  Future<AuthSession> verifyPhoneLogin(
+    PhoneLoginChallenge challenge,
+    String otpCode,
+  ) async {
+    final device = await _deviceIdentity.load();
+    final response = await _apiClient.publicPost(
+      '/api/v1/auth/phone/login/verify',
+      {
+        'challenge_id': challenge.id,
+        'challenge_token': challenge.token,
+        'otp_code': otpCode.trim(),
+        ...device.toApiJson(),
+      },
+    );
     final data = Map<String, dynamic>.from(response['data'] as Map);
     final session = _sessionFrom(data);
     await _sessionStore.writeSession(session);
