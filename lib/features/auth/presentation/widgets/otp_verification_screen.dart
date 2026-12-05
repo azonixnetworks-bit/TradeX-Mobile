@@ -23,6 +23,7 @@ class OtpVerificationScreen extends StatefulWidget {
     this.forceSingleDigitBoxes = false,
     this.singleInputBox = true,
     this.titleIconAsset,
+    this.beforeCodeField,
   });
 
   final String title;
@@ -41,6 +42,7 @@ class OtpVerificationScreen extends StatefulWidget {
   /// multiple visual groups. Intended for authenticator codes.
   final bool singleInputBox;
   final String? titleIconAsset;
+  final Widget? beforeCodeField;
 
   @override
   State<OtpVerificationScreen> createState() => _OtpVerificationScreenState();
@@ -56,6 +58,7 @@ class MobileOtpVerificationScreen extends StatelessWidget {
     required this.onVerify,
     required this.onResend,
     required this.onBack,
+    this.beforeCodeField,
   });
 
   final String subtitle;
@@ -63,6 +66,7 @@ class MobileOtpVerificationScreen extends StatelessWidget {
   final Future<void> Function(String code) onVerify;
   final Future<void> Function() onResend;
   final VoidCallback onBack;
+  final Widget? beforeCodeField;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +81,7 @@ class MobileOtpVerificationScreen extends StatelessWidget {
       onVerify: onVerify,
       onResend: onResend,
       onBack: onBack,
+      beforeCodeField: beforeCodeField,
     );
   }
 }
@@ -313,6 +318,10 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 message: widget.channelLabel!,
                 icon: Icons.verified_user_outlined,
               ),
+              const SizedBox(height: 16),
+            ],
+            if (widget.beforeCodeField != null) ...[
+              widget.beforeCodeField!,
               const SizedBox(height: 16),
             ],
             Text(

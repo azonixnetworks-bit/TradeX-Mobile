@@ -76,13 +76,35 @@ class PhoneLoginChallenge {
     required this.token,
     required this.phone,
     required this.verificationMethod,
+    this.replacementRequired = false,
+    this.devices = const [],
   });
   final String id;
   final String token;
   final String phone;
   final String verificationMethod;
+  final bool replacementRequired;
+  final List<ReplaceableDevice> devices;
 
   bool get usesTotp => verificationMethod == 'TOTP';
+}
+
+class ReplaceableDevice {
+  const ReplaceableDevice({
+    required this.uuid,
+    this.deviceName,
+    this.deviceModel,
+    this.appVersion,
+    this.registeredAt,
+    this.lastSeenAt,
+  });
+
+  final String uuid;
+  final String? deviceName;
+  final String? deviceModel;
+  final String? appVersion;
+  final DateTime? registeredAt;
+  final DateTime? lastSeenAt;
 }
 
 class PhoneLoginResult {
@@ -112,6 +134,7 @@ abstract interface class PhoneAuthContract {
   Future<AuthSession> verifyPhoneLogin(
     PhoneLoginChallenge challenge,
     String otpCode,
+    String replaceDeviceUuid,
   );
 }
 

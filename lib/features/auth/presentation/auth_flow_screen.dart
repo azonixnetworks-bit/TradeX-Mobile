@@ -97,6 +97,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
   MobileSignupSelection? _mobileSignupSelection;
   PhoneAuthChallenge? _phoneAuthChallenge;
   PhoneLoginChallenge? _phoneLoginChallenge;
+  String? _replacementDeviceUuid;
   String? _mobileSignupPassword;
   String? _mobileSignupPasswordConfirmation;
   EmailAuthChallenge? _emailAuthChallenge;
@@ -852,6 +853,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
             if (result.requiresVerification) {
               setState(() {
                 _phoneLoginChallenge = result.challenge;
+                _replacementDeviceUuid = null;
                 _step = _AuthStep.loginMobileOtp;
               });
               return false;
@@ -874,15 +876,28 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
           channelLabel: usesTotp
               ? 'Authenticator verification is required for this new device.'
               : 'Verification code sent to ${_phoneLoginChallenge?.phone ?? ''}.',
+          beforeCodeField: _phoneLoginChallenge?.replacementRequired == true
+              ? _DeviceReplacementSelector(
+                  devices: _phoneLoginChallenge!.devices,
+                  selectedUuid: _replacementDeviceUuid,
+                  onChanged: (uuid) =>
+                      setState(() => _replacementDeviceUuid = uuid),
+                )
+              : null,
           onVerify: (code) async {
             final repository = widget.authRepository;
             final challenge = _phoneLoginChallenge;
             if (repository is! PhoneAuthContract || challenge == null) {
               throw StateError('New-device verification session is missing.');
             }
+            final replacementUuid = _replacementDeviceUuid;
+            if (challenge.replacementRequired && replacementUuid == null) {
+              throw StateError('Select the old mobile device to replace.');
+            }
             await (repository as PhoneAuthContract).verifyPhoneLogin(
               challenge,
               code,
+              replacementUuid ?? '',
             );
             widget.onAuthenticated();
           },
@@ -1170,6 +1185,59 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
         );
     }
   }
+}
+
+class _DeviceReplacementSelector extends StatelessWidget {
+  const _DeviceReplacementSelector({
+    required this.devices,
+    required this.selectedUuid,
+    required this.onChanged,
+  });
+
+  final List<ReplaceableDevice> devices;
+  final String? selectedUuid;
+  final ValueChanged<String> onChanged;
+
+  String _date(DateTime? value) {
+    if (value == null) return 'Unknown';
+    final local = value.toLocal();
+    return '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')} '
+        '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Text(
+        'Choose the old device to replace',
+        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+      ),
+      const SizedBox(height: 8),
+      for (final device in devices)
+        Card(
+          margin: const EdgeInsets.only(bottom: 8),
+          child: ListTile(
+            key: ValueKey('replace-device-${device.uuid}'),
+            onTap: () => onChanged(device.uuid),
+            leading: Icon(
+              selectedUuid == device.uuid
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_off,
+            ),
+            title: Text(
+              device.deviceName ?? device.deviceModel ?? 'Mobile device',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: Text(
+              '${device.deviceModel ?? 'Unknown model'} • App ${device.appVersion ?? 'Unknown'}\n'
+              'Registered ${_date(device.registeredAt)} • Last seen ${_date(device.lastSeenAt)}',
+            ),
+            isThreeLine: true,
+          ),
+        ),
+    ],
+  );
 }
 
 class _MissingFlowState extends StatelessWidget {

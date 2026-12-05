@@ -109,6 +109,26 @@ class AuthRepository
           phone: data['phone'] as String,
           verificationMethod: (data['verification_method'] as String? ?? 'SMS')
               .toUpperCase(),
+          replacementRequired:
+              data['device_replacement_required'] as bool? ?? false,
+          devices: ((data['devices'] as List?) ?? const [])
+              .whereType<Map>()
+              .map((raw) {
+                final item = Map<String, dynamic>.from(raw);
+                return ReplaceableDevice(
+                  uuid: item['uuid'] as String,
+                  deviceName: item['device_name'] as String?,
+                  deviceModel: item['device_model'] as String?,
+                  appVersion: item['app_version'] as String?,
+                  registeredAt: DateTime.tryParse(
+                    item['registered_at'] as String? ?? '',
+                  ),
+                  lastSeenAt: DateTime.tryParse(
+                    item['last_seen_at'] as String? ?? '',
+                  ),
+                );
+              })
+              .toList(growable: false),
         ),
       );
     }
@@ -121,6 +141,7 @@ class AuthRepository
   Future<AuthSession> verifyPhoneLogin(
     PhoneLoginChallenge challenge,
     String otpCode,
+    String replaceDeviceUuid,
   ) async {
     final device = await _deviceIdentity.load();
     final response = await _apiClient.publicPost(
@@ -129,6 +150,7 @@ class AuthRepository
         'challenge_id': challenge.id,
         'challenge_token': challenge.token,
         'otp_code': otpCode.trim(),
+        'replace_device_uuid': replaceDeviceUuid,
         ...device.toApiJson(),
       },
     );

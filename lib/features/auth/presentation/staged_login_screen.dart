@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -71,6 +72,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
   final _totpKey = GlobalKey<FormState>();
   final _setupKey = GlobalKey<FormState>();
   final _email = TextEditingController();
+  final _country = TextEditingController(text: 'Sri Lanka');
   final _phone = TextEditingController();
   final _password = TextEditingController();
   final _totp = TextEditingController();
@@ -87,6 +89,17 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
   bool _enableFingerprint = false;
   bool _enablePin = false;
   String? _error;
+  String _countryCode = 'LK';
+  String _dialCode = '94';
+
+  String get _nationalPhoneNumber {
+    final digits = _phone.text.replaceAll(RegExp(r'\D'), '');
+    return const {'LK', 'GB', 'IN', 'AE'}.contains(_countryCode)
+        ? digits.replaceFirst(RegExp(r'^0'), '')
+        : digits;
+  }
+
+  String get _internationalPhoneNumber => '+$_dialCode$_nationalPhoneNumber';
 
   @override
   void initState() {
@@ -108,6 +121,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     for (final controller in [
       _email,
+      _country,
       _phone,
       _password,
       _totp,
@@ -185,7 +199,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
     });
     try {
       final authenticated = await widget.onPhoneLogin(
-        phone: _phone.text.trim(),
+        phone: _internationalPhoneNumber,
         password: _password.text,
       );
       if (authenticated) widget.onAuthenticated();
@@ -195,6 +209,28 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  void _selectCountry() => showCountryPicker(
+    context: context,
+    showPhoneCode: true,
+    showSearch: true,
+    favorite: const ['LK', 'IN', 'AE', 'GB', 'US'],
+    countryListTheme: CountryListThemeData(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+      inputDecoration: InputDecoration(
+        hintText: 'Search country or dialing code',
+        prefixIcon: const Icon(Icons.search),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    ),
+    onSelect: (country) => setState(() {
+      _countryCode = country.countryCode;
+      _dialCode = country.phoneCode;
+      _country.text = country.name;
+      _phone.clear();
+      _error = null;
+    }),
+  );
 
   Future<void> _verifyTotp() async {
     if (!(_totpKey.currentState?.validate() ?? false) || _busy) return;
@@ -477,24 +513,49 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
           style: _subtitleStyle,
         ),
         const SizedBox(height: 24),
-        if (_kind == _LoginKind.mobile)
+        if (_kind == _LoginKind.mobile) ...[
+          TextFormField(
+            key: const Key('login_country'),
+            controller: _country,
+            readOnly: true,
+            onTap: _busy ? null : _selectCountry,
+            decoration: const InputDecoration(
+              labelText: 'Country',
+              prefixIcon: Icon(Icons.public_rounded),
+              suffixIcon: Icon(Icons.keyboard_arrow_down_rounded),
+            ),
+          ),
+          const SizedBox(height: 14),
           TextFormField(
             key: const Key('login_mobile'),
             controller: _phone,
             keyboardType: TextInputType.phone,
-            autofillHints: const [AutofillHints.telephoneNumber],
-            decoration: const InputDecoration(
+            autofillHints: const [AutofillHints.telephoneNumberNational],
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(15),
+            ],
+            decoration: InputDecoration(
               labelText: 'Mobile number',
-              hintText: '+94771234567',
-              prefixIcon: Icon(Icons.phone_android_rounded),
+              hintText: _countryCode == 'LK' ? '771234567' : 'Mobile number',
+              prefixText: '+$_dialCode ',
+              prefixIcon: const Icon(Icons.phone_android_rounded),
             ),
-            validator: (value) =>
-                RegExp(r'^\+?[1-9]\d{7,14}$')
-                    .hasMatch((value ?? '').replaceAll(RegExp(r'[\s()-]'), ''))
-                ? null
-                : 'Enter a valid mobile number with country code.',
-          )
-        else
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+            validator: (_) {
+              if (_nationalPhoneNumber.isEmpty) {
+                return 'Mobile number is required.';
+              }
+              final full = '$_dialCode$_nationalPhoneNumber';
+              if (_nationalPhoneNumber.length < 6 || full.length > 15) {
+                return 'Enter a valid mobile number.';
+              }
+              return null;
+            },
+          ),
+        ] else
           TextFormField(
             key: const Key('login_email'),
             controller: _email,
@@ -545,12 +606,20 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
           ),
         ),
         FilledButton(
-          onPressed: _kind == _LoginKind.mobile
+          onPressed: _busy
+              ? null
+              : _kind == _LoginKind.mobile
               ? _loginWithMobile
               : _continueEmail,
           style: _buttonStyle,
-          child: const Text('Continue'),
+          child: _busy
+              ? const SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Continue'),
         ),
+        _errorWidget(),
       ],
     ),
   );
