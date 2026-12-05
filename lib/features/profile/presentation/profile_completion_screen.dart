@@ -324,7 +324,8 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                   ? () => _password(data['has_password'] == true)
                   : null,
             ),
-            if (data['email_recovery_available'] == true)
+            if (data['email_verified'] == true &&
+                data['email_recovery_available'] == true)
               ListTile(
                 leading: const Icon(Icons.support_agent_rounded),
                 title: const Text('Email unavailable?'),

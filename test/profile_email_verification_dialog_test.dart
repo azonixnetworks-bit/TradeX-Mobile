@@ -17,6 +17,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('Email unavailable?'), findsNothing);
     final addEmail = find.text('Add and verify email');
     await tester.ensureVisible(addEmail);
     await tester.tap(addEmail);
@@ -48,6 +49,7 @@ void main() {
     expect(api.confirmedOtp, '123456');
     expect(find.text('Add & Verify Email'), findsNothing);
     expect(find.text('Email verified successfully.'), findsOneWidget);
+    expect(find.text('Email unavailable?'), findsOneWidget);
   });
 }
 
@@ -71,7 +73,7 @@ class _ProfileApi implements ApiGateway {
         'email_verified': verified,
         'email': verified ? requestedEmail : null,
         'has_password': true,
-        'email_recovery_available': false,
+        'email_recovery_available': true,
       },
     };
   }
