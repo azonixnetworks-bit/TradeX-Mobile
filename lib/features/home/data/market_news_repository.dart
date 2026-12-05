@@ -19,7 +19,14 @@ class MarketNewsRepository implements MarketNewsRepositoryContract {
     int limit = 4,
     bool forceRefresh = false,
   }) async {
-    final events = await today(forceRefresh: forceRefresh);
+    var events = await today(forceRefresh: forceRefresh);
+    if (events.isEmpty) {
+      // The upstream weekly calendar can legitimately have no future releases
+      // during weekends. Keep the Home dashboard useful by showing the most
+      // recent published server events, while `today()` remains future-only
+      // for No Trade Zone evaluation.
+      events = await pastSevenDays(forceRefresh: false);
+    }
     return events.take(limit).toList(growable: false);
   }
 

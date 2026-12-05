@@ -76,6 +76,55 @@ void main() {
     expect(api.calls, 1);
     expect(items.single.title, 'Paginated event');
   });
+
+  test('home latest falls back to recent published server events', () async {
+    final store = SecureSessionStore();
+    final api = _RecentOnlyApiClient(store, DeviceIdentity(store));
+    final repository = MarketNewsRepository(api);
+
+    final items = await repository.latest(limit: 4);
+
+    expect(items, hasLength(2));
+    expect(items.first.title, 'Latest completed release');
+    expect(items.last.title, 'Earlier completed release');
+    expect(api.calls, 1);
+  });
+}
+
+class _RecentOnlyApiClient extends TradeXApiClient {
+  _RecentOnlyApiClient(super.sessionStore, super.deviceIdentity);
+
+  int calls = 0;
+
+  @override
+  Future<Map<String, dynamic>> getJson(String path) async {
+    calls++;
+    final now = DateTime.now().toUtc();
+    return <String, dynamic>{
+      'data': <String, dynamic>{
+        'events': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'uuid': 'recent-1',
+            'title': 'Latest completed release',
+            'impact': 'HIGH',
+            'status': 'RELEASED',
+            'scheduled_at_utc': now
+                .subtract(const Duration(hours: 2))
+                .toIso8601String(),
+          },
+          <String, dynamic>{
+            'uuid': 'recent-2',
+            'title': 'Earlier completed release',
+            'impact': 'MEDIUM',
+            'status': 'RELEASED',
+            'scheduled_at_utc': now
+                .subtract(const Duration(hours: 5))
+                .toIso8601String(),
+          },
+        ],
+      },
+    };
+  }
 }
 
 class _CalendarFallbackApiClient extends TradeXApiClient {
