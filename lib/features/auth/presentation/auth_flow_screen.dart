@@ -238,6 +238,10 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       password: _mobileSignupPassword,
       passwordConfirmation: _mobileSignupPasswordConfirmation,
     );
+    // Keep onboarding completed independently from the retained login session.
+    // A cold start must return registered users to Welcome back even when they
+    // did not enable Quick Unlock or their short-lived session was cleared.
+    await widget.authRepository.markFirstLoginCompleted();
     widget.onAuthenticated();
   }
 
@@ -487,6 +491,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     await (repository as SimplifiedEmailAuthContract).completeEmailAuth(
       challenge,
     );
+    await widget.authRepository.markFirstLoginCompleted();
     widget.onAuthenticated();
   }
 
@@ -664,6 +669,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
 
     final recoveryCodes = await widget.registrationRepository
         .bootstrapRecoveryCodes(session);
+    await widget.authRepository.markFirstLoginCompleted();
     try {
       await widget.pendingRegistrationRepository.clear();
     } catch (_) {

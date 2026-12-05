@@ -210,6 +210,31 @@ void main() {
     expect(find.text('Sign Up with Mobile Number'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('registered user reopens directly on Welcome back', (
+    tester,
+  ) async {
+    usePhone(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.light,
+        home: AuthFlowScreen(
+          authRepository: _UnauthenticatedRepository(completed: true),
+          registrationRepository: _LanguageCaptureRegistrationRepository(),
+          passwordRecoveryRepository: _UnusedRecoveryRepository(),
+          quickUnlockService: _UnusedQuickUnlockService(),
+          pendingRegistrationRepository: _MemoryPendingRegistrationRepository(),
+          onAuthenticated: () {},
+        ),
+      ),
+    );
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('New TradeX'), findsNothing);
+  });
 }
 
 class _LanguageCaptureRegistrationRepository
@@ -245,8 +270,12 @@ class _LanguageCaptureRegistrationRepository
 }
 
 class _UnauthenticatedRepository implements AuthRepositoryContract {
+  _UnauthenticatedRepository({this.completed = false});
+
+  final bool completed;
+
   @override
-  Future<bool> hasCompletedFirstLogin() async => false;
+  Future<bool> hasCompletedFirstLogin() async => completed;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
