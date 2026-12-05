@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -50,7 +52,11 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
     super.dispose();
   }
 
-  void _refresh() => setState(() => _state = _load());
+  void _refresh() {
+    setState(() {
+      _state = _load();
+    });
+  }
 
   void _pickCountry() => showCountryPicker(
     context: context,
@@ -86,36 +92,14 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
   }
 
   Future<void> _addEmail() async {
-    final email = await _textDialog(
-      'Add Email Address',
-      'Email address',
-      TextInputType.emailAddress,
+    final verified = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _EmailVerificationDialog(apiClient: widget.apiClient),
     );
-    if (email == null) return;
-    try {
-      final response = await widget.apiClient.postJson(
-        '/api/v1/profile/completion/email/request',
-        {'email': email},
-      );
-      final data = Map<String, dynamic>.from(response['data'] as Map);
-      if (!mounted) return;
-      final otp = await _otpDialog(
-        'Verify Email',
-        'Enter the 6-digit code sent to $email.',
-      );
-      if (otp == null) return;
-      await widget.apiClient.postJson(
-        '/api/v1/profile/completion/email/confirm',
-        {
-          'challenge_id': data['challenge_id'],
-          'challenge_token': data['challenge_token'],
-          'otp_code': otp,
-        },
-      );
+    if (verified == true) {
       _message('Email verified successfully.');
       _refresh();
-    } on UserFacingException catch (error) {
-      _message(error.message);
     }
   }
 
@@ -195,58 +179,6 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
     );
     controller.dispose();
     return value?.isEmpty == true ? null : value;
-  }
-
-  Future<String?> _otpDialog(String title, String message) async {
-    final controller = TextEditingController();
-    final value = await showDialog<String>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(title),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(message),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              keyboardType: TextInputType.number,
-              autofillHints: const [AutofillHints.oneTimeCode],
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(6),
-              ],
-              decoration: const InputDecoration(labelText: 'Verification code'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
-          TextButton.icon(
-            onPressed: () async {
-              final data = await Clipboard.getData(Clipboard.kTextPlain);
-              final digits = (data?.text ?? '').replaceAll(RegExp(r'\D'), '');
-              controller.text = digits.length > 6
-                  ? digits.substring(0, 6)
-                  : digits;
-            },
-            icon: const Icon(Icons.content_paste),
-            label: const Text('Paste'),
-          ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text('Verify'),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    return value;
   }
 
   void _message(String value) {
@@ -404,6 +336,175 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
         );
       },
     ),
+  );
+}
+
+class _EmailVerificationDialog extends StatefulWidget {
+  const _EmailVerificationDialog({required this.apiClient});
+
+  final ApiGateway apiClient;
+
+  @override
+  State<_EmailVerificationDialog> createState() =>
+      _EmailVerificationDialogState();
+}
+
+class _EmailVerificationDialogState extends State<_EmailVerificationDialog> {
+  final email = TextEditingController();
+  final otp = TextEditingController();
+  String? challengeId;
+  String? challengeToken;
+  String? error;
+  bool busy = false;
+
+  bool get otpSent => challengeId != null && challengeToken != null;
+
+  @override
+  void dispose() {
+    email.dispose();
+    otp.dispose();
+    super.dispose();
+  }
+
+  Future<void> _sendOtp() async {
+    final value = email.text.trim().toLowerCase();
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
+      setState(() => error = 'Enter a valid email address.');
+      return;
+    }
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      final response = await widget.apiClient.postJson(
+        '/api/v1/profile/completion/email/request',
+        {'email': value},
+      );
+      final data = Map<String, dynamic>.from(response['data'] as Map);
+      if (!mounted) return;
+      setState(() {
+        challengeId = data['challenge_id']?.toString();
+        challengeToken = data['challenge_token']?.toString();
+        otp.clear();
+      });
+    } on UserFacingException catch (failure) {
+      if (mounted) setState(() => error = failure.message);
+    } catch (_) {
+      if (mounted) setState(() => error = 'Could not send the email OTP.');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _verify() async {
+    if (!RegExp(r'^\d{6}$').hasMatch(otp.text.trim())) {
+      setState(() => error = 'Enter the 6-digit verification code.');
+      return;
+    }
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await widget.apiClient.postJson(
+        '/api/v1/profile/completion/email/confirm',
+        {
+          'challenge_id': challengeId,
+          'challenge_token': challengeToken,
+          'otp_code': otp.text.trim(),
+        },
+      );
+      if (mounted) Navigator.pop(context, true);
+    } on UserFacingException catch (failure) {
+      if (mounted) setState(() => error = failure.message);
+    } catch (_) {
+      if (mounted) setState(() => error = 'Could not verify the email OTP.');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _pasteOtp() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final digits = (data?.text ?? '').replaceAll(RegExp(r'\D'), '');
+    otp.text = digits.length > 6 ? digits.substring(0, 6) : digits;
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Add & Verify Email'),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            key: const ValueKey('profile-email-input'),
+            controller: email,
+            enabled: !busy && !otpSent,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            textInputAction: TextInputAction.send,
+            onSubmitted: (_) {
+              if (!otpSent) unawaited(_sendOtp());
+            },
+            decoration: const InputDecoration(labelText: 'Email address'),
+          ),
+          const SizedBox(height: 12),
+          if (!otpSent)
+            FilledButton(
+              key: const ValueKey('send-profile-email-otp'),
+              onPressed: busy ? null : _sendOtp,
+              child: Text(busy ? 'Sending…' : 'Send OTP'),
+            ),
+          if (otpSent) ...[
+            Text(
+              'Verification code sent to ${email.text.trim()}.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              key: const ValueKey('profile-email-otp-input'),
+              controller: otp,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              autofillHints: const [AutofillHints.oneTimeCode],
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(6),
+              ],
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => unawaited(_verify()),
+              decoration: const InputDecoration(labelText: '6-digit OTP'),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: busy ? null : _pasteOtp,
+                icon: const Icon(Icons.content_paste, size: 18),
+                label: const Text('Paste OTP'),
+              ),
+            ),
+            FilledButton(
+              key: const ValueKey('verify-profile-email-otp'),
+              onPressed: busy ? null : _verify,
+              child: Text(busy ? 'Verifying…' : 'Verify'),
+            ),
+          ],
+          if (error != null) ...[
+            const SizedBox(height: 10),
+            Text(error!, style: const TextStyle(color: Colors.redAccent)),
+          ],
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: busy ? null : () => Navigator.pop(context, false),
+        child: const Text('Cancel'),
+      ),
+    ],
   );
 }
 
