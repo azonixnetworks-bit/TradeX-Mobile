@@ -38,6 +38,22 @@ abstract interface class AuthRepositoryContract {
   Future<void> clearLocalQuickUnlock();
   Future<bool> hasCompletedFirstLogin();
   Future<void> markFirstLoginCompleted();
+  Future<SavedMobileLogin?> readSavedMobileLogin();
+  Future<void> saveMobileLogin(SavedMobileLogin value);
+}
+
+class SavedMobileLogin {
+  const SavedMobileLogin({
+    required this.phone,
+    required this.countryCode,
+    required this.countryName,
+    required this.dialCode,
+  });
+
+  final String phone;
+  final String countryCode;
+  final String countryName;
+  final String dialCode;
 }
 
 /// Optional social-registration capability, kept separate so existing auth

@@ -278,6 +278,12 @@ class _UnauthenticatedRepository implements AuthRepositoryContract {
   Future<bool> hasCompletedFirstLogin() async => completed;
 
   @override
+  Future<SavedMobileLogin?> readSavedMobileLogin() async => null;
+
+  @override
+  Future<void> saveMobileLogin(SavedMobileLogin value) async {}
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

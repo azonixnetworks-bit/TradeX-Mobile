@@ -27,6 +27,9 @@ class SecureSessionStore {
   static const String _quickUnlockPromptShownKey =
       'tradex.auth.quick_unlock_prompt_shown.v1';
 
+  static const String _savedMobileLoginKey =
+      'tradex.auth.saved_mobile_login.v1';
+
   final FlutterSecureStorage _storage;
 
   Future<AuthSession?> readSession() async {
@@ -192,6 +195,33 @@ class SecureSessionStore {
   Future<void> markFirstLoginCompleted() {
     return _storage.write(key: _completedFirstLoginKey, value: 'true');
   }
+
+  Future<SavedMobileLogin?> readSavedMobileLogin() async {
+    final raw = await _storage.read(key: _savedMobileLoginKey);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      return SavedMobileLogin(
+        phone: decoded['phone'] as String,
+        countryCode: decoded['country_code'] as String,
+        countryName: decoded['country_name'] as String,
+        dialCode: decoded['dial_code'] as String,
+      );
+    } catch (_) {
+      await _storage.delete(key: _savedMobileLoginKey);
+      return null;
+    }
+  }
+
+  Future<void> saveMobileLogin(SavedMobileLogin value) => _storage.write(
+    key: _savedMobileLoginKey,
+    value: jsonEncode({
+      'phone': value.phone,
+      'country_code': value.countryCode,
+      'country_name': value.countryName,
+      'dial_code': value.dialCode,
+    }),
+  );
 
   Future<bool> hasShownQuickUnlockSetupPrompt() async {
     return (await _storage.read(key: _quickUnlockPromptShownKey)) == 'true';

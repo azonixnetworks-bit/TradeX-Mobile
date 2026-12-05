@@ -29,6 +29,7 @@ class StagedLoginScreen extends StatefulWidget {
     this.quickUnlockConfig,
     this.onQuickUnlock,
     required this.quickUnlockService,
+    this.initialMobileLogin,
   });
 
   final VoidCallback onBack;
@@ -38,6 +39,7 @@ class StagedLoginScreen extends StatefulWidget {
   final QuickUnlockConfig? quickUnlockConfig;
   final Future<void> Function()? onQuickUnlock;
   final QuickUnlockService quickUnlockService;
+  final SavedMobileLogin? initialMobileLogin;
   final GoogleIdentityService? googleIdentityService;
   final Future<void> Function({
     required String email,
@@ -91,8 +93,16 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
   String? _error;
   String _countryCode = 'LK';
   String _dialCode = '94';
+  String? _storedInternationalPhone;
+  bool _showingMaskedPhone = false;
 
   String get _nationalPhoneNumber {
+    if (_showingMaskedPhone && _storedInternationalPhone != null) {
+      final digits = _storedInternationalPhone!.replaceAll(RegExp(r'\D'), '');
+      return digits.startsWith(_dialCode)
+          ? digits.substring(_dialCode.length)
+          : digits;
+    }
     final digits = _phone.text.replaceAll(RegExp(r'\D'), '');
     return const {'LK', 'GB', 'IN', 'AE'}.contains(_countryCode)
         ? digits.replaceFirst(RegExp(r'^0'), '')
@@ -114,6 +124,36 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
         widget.onQuickUnlock != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _quickUnlock());
     }
+    final saved = widget.initialMobileLogin;
+    if (saved != null) {
+      _countryCode = saved.countryCode;
+      _dialCode = saved.dialCode;
+      _country.text = saved.countryName;
+      _storedInternationalPhone = saved.phone;
+      _phone.text = _maskedNationalPhone(saved.phone, saved.dialCode);
+      _showingMaskedPhone = true;
+    }
+  }
+
+  String _maskedNationalPhone(String phone, String dialCode) {
+    final digits = phone.replaceAll(RegExp(r'\D'), '');
+    final national = digits.startsWith(dialCode)
+        ? digits.substring(dialCode.length)
+        : digits;
+    if (national.length <= 4) return national;
+    final visibleStart = national.substring(0, 2);
+    final visibleEnd = national.substring(national.length - 2);
+    return '$visibleStart***$visibleEnd';
+  }
+
+  void _editSavedPhone() {
+    if (!_showingMaskedPhone || _storedInternationalPhone == null) return;
+    final digits = _storedInternationalPhone!.replaceAll(RegExp(r'\D'), '');
+    _phone.text = digits.startsWith(_dialCode)
+        ? digits.substring(_dialCode.length)
+        : digits;
+    _phone.selection = TextSelection.collapsed(offset: _phone.text.length);
+    setState(() => _showingMaskedPhone = false);
   }
 
   @override
@@ -228,6 +268,8 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
       _dialCode = country.phoneCode;
       _country.text = country.name;
       _phone.clear();
+      _storedInternationalPhone = null;
+      _showingMaskedPhone = false;
       _error = null;
     }),
   );
@@ -529,12 +571,16 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
           TextFormField(
             key: const Key('login_mobile'),
             controller: _phone,
+            readOnly: _showingMaskedPhone,
+            onTap: _showingMaskedPhone ? _editSavedPhone : null,
             keyboardType: TextInputType.phone,
             autofillHints: const [AutofillHints.telephoneNumberNational],
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(15),
-            ],
+            inputFormatters: _showingMaskedPhone
+                ? null
+                : [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(15),
+                  ],
             decoration: InputDecoration(
               labelText: 'Mobile number',
               hintText: _countryCode == 'LK' ? '771234567' : 'Mobile number',

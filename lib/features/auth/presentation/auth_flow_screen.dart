@@ -87,6 +87,7 @@ class AuthFlowScreen extends StatefulWidget {
 class _AuthFlowScreenState extends State<AuthFlowScreen> {
   late _AuthStep _step;
   bool? _hasCompletedFirstLogin;
+  SavedMobileLogin? _savedMobileLogin;
 
   RegistrationSession? _registrationSession;
   RegistrationTotpSetup? _registrationTotpSetup;
@@ -145,8 +146,12 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
 
   Future<void> _loadLoginHistory() async {
     final completed = await widget.authRepository.hasCompletedFirstLogin();
+    final savedMobile = await widget.authRepository.readSavedMobileLogin();
     if (mounted) {
-      setState(() => _hasCompletedFirstLogin = completed);
+      setState(() {
+        _hasCompletedFirstLogin = completed;
+        _savedMobileLogin = savedMobile;
+      });
     }
   }
 
@@ -242,6 +247,17 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     // A cold start must return registered users to Welcome back even when they
     // did not enable Quick Unlock or their short-lived session was cleared.
     await widget.authRepository.markFirstLoginCompleted();
+    final mobile = _mobileSignupSelection;
+    if (mobile != null) {
+      final saved = SavedMobileLogin(
+        phone: mobile.phone,
+        countryCode: mobile.countryCode,
+        countryName: mobile.countryName,
+        dialCode: mobile.dialCode,
+      );
+      await widget.authRepository.saveMobileLogin(saved);
+      _savedMobileLogin = saved;
+    }
     widget.onAuthenticated();
   }
 
@@ -842,6 +858,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
       case _AuthStep.login:
         return StagedLoginScreen(
           quickUnlockService: widget.quickUnlockService,
+          initialMobileLogin: _savedMobileLogin,
           onBack: _showWelcome,
           onForgotPassword: _showForgotPassword,
           onCreateAccount: _showSignupMethods,

@@ -717,4 +717,14 @@ class AuthRepository
   Future<void> markFirstLoginCompleted() {
     return _sessionStore.markFirstLoginCompleted();
   }
+
+  @override
+  Future<SavedMobileLogin?> readSavedMobileLogin() {
+    return _sessionStore.readSavedMobileLogin();
+  }
+
+  @override
+  Future<void> saveMobileLogin(SavedMobileLogin value) {
+    return _sessionStore.saveMobileLogin(value);
+  }
 }
