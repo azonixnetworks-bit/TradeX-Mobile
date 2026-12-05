@@ -19,6 +19,16 @@ class _ProfileTabState extends State<_ProfileTab> {
     final response = await widget.apiClient.getJson('/api/v1/profile/settings');
     final raw = response['data'];
     if (raw is! Map) throw StateError('TradeX profile data is unavailable.');
+    var completionPercent = 0;
+    try {
+      final completion = await widget.apiClient.getJson(
+        '/api/v1/profile/completion',
+      );
+      final value = _asMap(completion['data'])['completion_percent'];
+      completionPercent = value is num ? value.toInt().clamp(0, 100) : 0;
+    } catch (_) {
+      // The settings screen still works if the optional reminder status fails.
+    }
     var premiumAccess = false;
     try {
       final dashboard = await widget.apiClient.getJson('/api/v1/dashboard');
@@ -31,6 +41,7 @@ class _ProfileTabState extends State<_ProfileTab> {
     final profile = _CustomerProfile.fromJson(
       Map<String, dynamic>.from(raw),
       premiumAccess: premiumAccess,
+      completionPercent: completionPercent,
     );
     _profileEmail = profile.email;
     await _syncProfilePhoto(profile);
@@ -464,6 +475,9 @@ class _ProfileTabState extends State<_ProfileTab> {
           );
         }
         final profile = snapshot.requireData;
+        final needsProfileCompletion = !profile.profileComplete;
+        final needsTotpSetup =
+            profile.profileComplete && !profile.totpConfirmed;
         return _TabScrollView(
           title: 'My Profile',
           subtitle: 'Your account, security and payment preferences.',
@@ -482,7 +496,10 @@ class _ProfileTabState extends State<_ProfileTab> {
                   key: const ValueKey('profile-main-account'),
                   icon: Icons.person_outline_rounded,
                   title: 'Account',
-                  subtitle: 'Email, mobile number, language and appearance',
+                  subtitle: needsProfileCompletion
+                      ? 'Complete your profile'
+                      : 'Email, mobile number, language and appearance',
+                  attention: needsProfileCompletion,
                   children: _accountItems(profile),
                 ),
                 _ProfileAccordionSection(
@@ -498,7 +515,8 @@ class _ProfileTabState extends State<_ProfileTab> {
                   key: const ValueKey('profile-main-security'),
                   icon: Icons.verified_user_rounded,
                   title: 'Security centre',
-                  subtitle: 'Authenticator, trusted devices, fingerprint and passcode',
+                  subtitle: needsTotpSetup ? 'Set up 2FA' : 'Authenticator, trusted devices, fingerprint and passcode',
+                  attention: needsTotpSetup,
                   children: _securityItems(profile),
                 ),
                 _ProfileAccordionSection(

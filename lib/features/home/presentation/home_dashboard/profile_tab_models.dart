@@ -9,6 +9,7 @@ class _ProfileAccordionSection {
     required this.subtitle,
     this.children = const [],
     this.action,
+    this.attention = false,
   });
 
   final _ProfileSection section;
@@ -18,6 +19,7 @@ class _ProfileAccordionSection {
   final String subtitle;
   final List<Widget> children;
   final VoidCallback? action;
+  final bool attention;
 }
 
 class _ProfileAccordionPanel extends StatelessWidget {
@@ -71,13 +73,23 @@ class _ProfileAccordionTile extends StatelessWidget {
     final expandable = section.action == null;
     return Column(
       children: [
-        _MenuRow(
-          key: section.key,
-          icon: section.icon,
-          title: section.title,
-          subtitle: section.subtitle,
-          expanded: expandable ? expanded : null,
-          onTap: onTap,
+        Stack(
+          children: [
+            _MenuRow(
+              key: section.key,
+              icon: section.icon,
+              title: section.title,
+              subtitle: section.subtitle,
+              expanded: expandable ? expanded : null,
+              onTap: onTap,
+            ),
+            if (section.attention)
+              const Positioned(
+                top: 7,
+                right: 7,
+                child: _BlinkingAttentionDot(),
+              ),
+          ],
         ),
         if (expandable)
           AnimatedSize(
@@ -134,11 +146,13 @@ class _CustomerProfile {
     required this.photoAvailable,
     required this.photoVersion,
     required this.photoEndpoint,
+    required this.completionPercent,
   });
 
   factory _CustomerProfile.fromJson(
     Map<String, dynamic> json, {
     required bool premiumAccess,
+    required int completionPercent,
   }) {
     final profile = _asMap(json['profile']);
     final identity = _asMap(profile['identity']);
@@ -206,6 +220,7 @@ class _CustomerProfile {
           : 0,
       photoEndpoint:
           photo['endpoint']?.toString() ?? '/api/v1/profile/settings/photo',
+      completionPercent: completionPercent,
     );
   }
 
@@ -224,6 +239,55 @@ class _CustomerProfile {
   final bool photoAvailable;
   final int photoVersion;
   final String photoEndpoint;
+  final int completionPercent;
+
+  bool get profileComplete => completionPercent >= 100;
+}
+
+class _BlinkingAttentionDot extends StatefulWidget {
+  const _BlinkingAttentionDot();
+
+  @override
+  State<_BlinkingAttentionDot> createState() => _BlinkingAttentionDotState();
+}
+
+class _BlinkingAttentionDotState extends State<_BlinkingAttentionDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 850),
+      lowerBound: .25,
+      upperBound: 1,
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Action required',
+    child: FadeTransition(
+      opacity: _controller,
+      child: Container(
+        key: const ValueKey('profile-attention-dot'),
+        width: 6,
+        height: 6,
+        decoration: const BoxDecoration(
+          color: Color(0xFFE53935),
+          shape: BoxShape.circle,
+        ),
+      ),
+    ),
+  );
 }
 
 Map<String, dynamic> _asMap(Object? value) =>

@@ -160,6 +160,68 @@ void main() {
     expect(find.text('Profile picture removed.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('profile reminders appear in profile then 2FA order', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+    await AppPreferences.instance.load();
+    await AppPreferences.instance.setDashboardTab(5);
+
+    Future<void> showProfile(_ProfileMenuApiClient api) async {
+      final store = api.testSessionStore;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: HomeDashboardScreen(
+            key: ValueKey(
+              'profile-${api.completionPercent}-${api.totpConfirmed}',
+            ),
+            onLogout: () async {},
+            onForgetDevice: () async {},
+            onLogoutAll: () async {},
+            dependencies: HomeDependencies(
+              api,
+              AuthRepository(api, store, api.testDeviceIdentity),
+              profilePhotoStore: _MemoryProfilePhotoStore(),
+            ),
+          ),
+        ),
+      );
+      await _pumpUntilFound(
+        tester,
+        find.byKey(const ValueKey('profile-main-account')),
+      );
+    }
+
+    final firstStore = SecureSessionStore();
+    final firstApi = _ProfileMenuApiClient(
+      firstStore,
+      DeviceIdentity(firstStore),
+      completionPercent: 75,
+      totpConfirmed: false,
+    );
+    await showProfile(firstApi);
+    expect(find.text('Complete your profile'), findsOneWidget);
+    expect(find.text('Set up 2FA'), findsNothing);
+    expect(find.byKey(const ValueKey('profile-attention-dot')), findsOneWidget);
+
+    final secondStore = SecureSessionStore();
+    final secondApi = _ProfileMenuApiClient(
+      secondStore,
+      DeviceIdentity(secondStore),
+      completionPercent: 100,
+      totpConfirmed: false,
+    );
+    await showProfile(secondApi);
+    expect(find.text('Complete your profile'), findsNothing);
+    expect(find.text('Set up 2FA'), findsOneWidget);
+    expect(find.byKey(const ValueKey('profile-attention-dot')), findsOneWidget);
+  });
 }
 
 Future<void> _openAndVerify(
@@ -210,12 +272,18 @@ Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
 
 class _ProfileMenuApiClient extends TradeXApiClient {
   _ProfileMenuApiClient(
-    super.sessionStore,
-    super.deviceIdentity, {
+    this.testSessionStore,
+    this.testDeviceIdentity, {
     this.withPhoto = false,
-  });
+    this.completionPercent = 100,
+    this.totpConfirmed = true,
+  }) : super(testSessionStore, testDeviceIdentity);
 
   final bool withPhoto;
+  final int completionPercent;
+  final bool totpConfirmed;
+  final SecureSessionStore testSessionStore;
+  final DeviceIdentity testDeviceIdentity;
   bool photoRemoved = false;
   final bytePaths = <String>[];
   final deletedPaths = <String>[];
@@ -245,6 +313,11 @@ class _ProfileMenuApiClient extends TradeXApiClient {
 
   @override
   Future<Map<String, dynamic>> getJson(String path) async {
+    if (path == '/api/v1/profile/completion') {
+      return <String, dynamic>{
+        'data': <String, dynamic>{'completion_percent': completionPercent},
+      };
+    }
     if (path == '/api/v1/dashboard') {
       return <String, dynamic>{
         'data': <String, dynamic>{
@@ -276,7 +349,7 @@ class _ProfileMenuApiClient extends TradeXApiClient {
                   ? '/api/v1/profile/settings/photo'
                   : null,
             },
-            'security': <String, dynamic>{'totp_confirmed': true},
+            'security': <String, dynamic>{'totp_confirmed': totpConfirmed},
             'financial': <String, dynamic>{
               'paypal': <String, dynamic>{
                 'configured': false,
