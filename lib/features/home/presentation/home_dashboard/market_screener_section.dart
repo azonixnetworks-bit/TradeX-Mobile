@@ -28,11 +28,13 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
   String _market = 'CRYPTO';
   String _stockRegion = 'INTERNATIONAL';
   List<_HomeScreenerQuote> _quotes = const [];
+  final ScrollController _marketTabsController = ScrollController();
   Timer? _timer;
   bool _loading = true;
   int _requestVersion = 0;
   String? _error;
   DateTime? _updatedAt;
+  double _horizontalDragDistance = 0;
 
   @override
   void initState() {
@@ -90,7 +92,6 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
       final rows = _screenerRows(data['results'])
           .map(_HomeScreenerQuote.fromJson)
           .where((quote) => quote.symbol.isNotEmpty)
-          .take(5)
           .toList(growable: false);
       if (!mounted ||
           requestVersion != _requestVersion ||
@@ -128,7 +129,31 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
       _loading = true;
       _error = null;
     });
+    _revealSelectedMarket(market);
     _load();
+  }
+
+  void _revealSelectedMarket(String market) {
+    final index = _markets.indexWhere((item) => item.$1 == market);
+    if (index < 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_marketTabsController.hasClients) return;
+      final target = (index * 86.0).clamp(
+        0.0,
+        _marketTabsController.position.maxScrollExtent,
+      );
+      _marketTabsController.animateTo(
+        target,
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
+
+  void _moveMarket(int direction) {
+    final current = _markets.indexWhere((item) => item.$1 == _market);
+    final next = (current + direction).clamp(0, _markets.length - 1);
+    if (next != current) _selectMarket(_markets[next].$1);
   }
 
   void _selectStockRegion(String region) {
@@ -164,6 +189,7 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
+    _marketTabsController.dispose();
     super.dispose();
   }
 
@@ -215,6 +241,7 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
           SizedBox(
             height: 40,
             child: ListView.separated(
+              controller: _marketTabsController,
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
               itemCount: _markets.length,
@@ -279,51 +306,87 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
             ),
           ],
           const SizedBox(height: 12),
-          if (_loading && _quotes.isEmpty)
-            const SizedBox(
-              height: 150,
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (_error != null && _quotes.isEmpty)
-            _HomeScreenerMessage(message: _error!, onRetry: _load)
-          else if (_quotes.isEmpty)
-            const _HomeScreenerMessage(
-              message: 'No live instruments are available for this market.',
-            )
-          else ...[
-            Row(
-              children: [
-                Text(
-                  'Latest ${_quotes.length}',
-                  style: TextStyle(
-                    color: palette.secondaryText,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const Spacer(),
-                if (_updatedAt != null)
-                  Text(
-                    'Updated ${_screenerTime(_updatedAt!)}',
-                    style: TextStyle(
-                      color: palette.secondaryText,
-                      fontSize: 10,
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 7),
-            for (var index = 0; index < _quotes.length; index++) ...[
-              _HomeScreenerRow(
-                quote: _quotes[index],
-                onTap: () => _openChart(_quotes[index]),
-              ),
-              if (index != _quotes.length - 1)
-                Divider(height: 1, color: palette.border),
-            ],
-          ],
+          GestureDetector(
+            key: const ValueKey('home-screener-swipe-area'),
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragStart: (_) => _horizontalDragDistance = 0,
+            onHorizontalDragUpdate: (details) {
+              _horizontalDragDistance += details.delta.dx;
+            },
+            onHorizontalDragEnd: (details) {
+              final velocity = details.primaryVelocity ?? 0;
+              if (velocity < -180 || _horizontalDragDistance < -48) {
+                _moveMarket(1);
+              } else if (velocity > 180 || _horizontalDragDistance > 48) {
+                _moveMarket(-1);
+              }
+            },
+            child: _buildMarketBody(palette),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildMarketBody(TradeXPalette palette) {
+    if (_loading && _quotes.isEmpty) {
+      return const SizedBox(
+        height: 150,
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (_error != null && _quotes.isEmpty) {
+      return _HomeScreenerMessage(message: _error!, onRetry: _load);
+    }
+    if (_quotes.isEmpty) {
+      return const _HomeScreenerMessage(
+        message: 'No live instruments are available for this market.',
+      );
+    }
+
+    final visibleRows = math.min(5, _quotes.length);
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Latest $visibleRows · ${_quotes.length} instruments',
+                key: const ValueKey('home-screener-count'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: palette.secondaryText,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            if (_updatedAt != null)
+              Text(
+                'Updated ${_screenerTime(_updatedAt!)}',
+                style: TextStyle(color: palette.secondaryText, fontSize: 10),
+              ),
+          ],
+        ),
+        const SizedBox(height: 7),
+        SizedBox(
+          key: const ValueKey('home-screener-results-viewport'),
+          height: visibleRows * 53.0,
+          child: ListView.separated(
+            key: ValueKey('home-screener-results-${_market.toLowerCase()}'),
+            physics: const BouncingScrollPhysics(),
+            itemCount: _quotes.length,
+            separatorBuilder: (_, _) =>
+                Divider(height: 1, color: palette.border),
+            itemBuilder: (context, index) => _HomeScreenerRow(
+              quote: _quotes[index],
+              onTap: () => _openChart(_quotes[index]),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

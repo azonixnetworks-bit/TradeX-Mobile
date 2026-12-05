@@ -122,7 +122,25 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Latest 5'), findsOneWidget);
+    expect(find.text('Latest 5 · 7 instruments'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('home-screener-results-crypto')),
+      findsOneWidget,
+    );
+    await tester.drag(
+      find.byKey(const ValueKey('home-screener-results-crypto')),
+      const Offset(0, -180),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('home-screener-quote-CRYPTO6')),
+      findsOneWidget,
+    );
+    await tester.drag(
+      find.byKey(const ValueKey('home-screener-results-crypto')),
+      const Offset(0, 180),
+    );
+    await tester.pumpAndSettle();
     observer.routes.clear();
     final cryptoQuote = find.byKey(
       const ValueKey('home-screener-quote-CRYPTO0'),
@@ -139,6 +157,16 @@ void main() {
     );
     Navigator.of(tester.element(cryptoQuote)).pop();
     await tester.pumpAndSettle();
+
+    await tester.drag(
+      find.byKey(const ValueKey('home-screener-swipe-area')),
+      const Offset(-280, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      api.requestedPaths.any((path) => path.contains('market=FOREX')),
+      isTrue,
+    );
 
     await tester.tap(find.byKey(const ValueKey('home-screener-stocks')));
     await tester.pumpAndSettle();
@@ -278,8 +306,9 @@ class _HomeMarketApiClient extends TradeXApiClient {
   Future<Map<String, dynamic>> getJson(String path) async {
     requestedPaths.add(path);
     if (path.startsWith('/api/v1/screener/results')) {
-      final region = Uri.parse('https://local$path').queryParameters['region'];
-      final prefix = region ?? 'CRYPTO';
+      final query = Uri.parse('https://local$path').queryParameters;
+      final region = query['region'];
+      final prefix = region ?? query['market'] ?? 'CRYPTO';
       return <String, dynamic>{
         'data': <String, dynamic>{
           'results': List<Map<String, dynamic>>.generate(
