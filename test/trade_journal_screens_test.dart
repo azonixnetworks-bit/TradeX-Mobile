@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:tradex_mobile/core/theme/tradex_palette.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -872,6 +873,21 @@ void main() {
 
     expect(find.byType(StrategyReasonSection), findsOneWidget);
     expect(find.byType(ConfirmationFindingCard), findsNWidgets(5));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.light,
+        home: TradeJournalPlanScreen(repository: repository),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final heading = find.text('Strategy & Reason');
+    final theme = Theme.of(tester.element(heading));
+    expect(
+      tester.widget<Text>(heading).style?.color,
+      theme.extension<TradeXPalette>()!.primaryText,
+    );
+    expect(theme.brightness, Brightness.light);
     expect(tester.takeException(), isNull);
   });
 

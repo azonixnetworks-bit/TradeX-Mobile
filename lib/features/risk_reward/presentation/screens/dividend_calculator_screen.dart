@@ -135,11 +135,11 @@ class _DividendCalculatorScreenState extends State<DividendCalculatorScreen> {
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     value: _repeatAssumption,
-                    activeTrackColor: TradeXColors.goldBright,
+                    activeTrackColor: context.palette.gold,
                     title: const Text('Repeat DPS for selected frequency'),
-                    subtitle: const Text(
+                    subtitle: Text(
                       'Turn on only when you intentionally want a projected annual assumption.',
-                      style: TextStyle(color: TradeXColors.secondaryText),
+                      style: TextStyle(color: context.palette.secondaryText),
                     ),
                     onChanged: (value) =>
                         setState(() => _repeatAssumption = value),

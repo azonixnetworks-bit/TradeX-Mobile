@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tradex_mobile/core/theme/tradex_palette.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tradex_mobile/core/theme/tradex_theme.dart';
@@ -71,12 +72,43 @@ void main() {
     for (final screen in screens) {
       await tester.pumpWidget(
         MaterialApp(
-          theme: TradeXTheme.dark,
+          theme:
+              screen.$1 is DividendCalculatorScreen ||
+                  screen.$1 is DividendHistoryScreen ||
+                  screen.$1 is CalculationResultScreen
+              ? TradeXTheme.light
+              : TradeXTheme.dark,
           home: BlocProvider.value(value: cubit, child: screen.$1),
         ),
       );
       await tester.pumpAndSettle();
       expect(find.text(screen.$2), findsWidgets);
+      if (screen.$1 is DividendHistoryScreen) {
+        final message = find.text(
+          'No approved dividend provider is connected.',
+        );
+        final palette = Theme.of(tester.element(message))
+            .extension<TradeXPalette>()!;
+        expect(
+          tester.widget<Text>(message).style?.color,
+          palette.secondaryText,
+        );
+      }
+      if (screen.$1 is DividendCalculatorScreen) {
+        final dropdowns = find.byType(DropdownButtonFormField<String>);
+        expect(dropdowns, findsAtLeastNWidgets(1));
+        for (final element in dropdowns.evaluate()) {
+          final palette = Theme.of(element).extension<TradeXPalette>()!;
+          final dropdown = find.descendant(
+            of: find.byWidget(element.widget),
+            matching: find.byType(DropdownButton<String>),
+          );
+          expect(
+            tester.widget<DropdownButton<String>>(dropdown).dropdownColor,
+            palette.surfaceRaised,
+          );
+        }
+      }
       expect(find.byType(AppBar), findsNothing);
       expect(find.byType(BottomNavigationBar), findsNothing);
       expect(tester.takeException(), isNull);
@@ -127,7 +159,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: TradeXTheme.dark,
+        theme: TradeXTheme.light,
         home: BlocProvider.value(
           value: cubit,
           child: const ForexDerivCalculatorScreen(),
@@ -136,10 +168,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.enterText(
-      find.byKey(const ValueKey('forex-deriv-symbol-search')),
-      'GBP',
+    final search = find.byKey(const ValueKey('forex-deriv-symbol-search'));
+    final palette = Theme.of(tester.element(search))
+        .extension<TradeXPalette>()!;
+    expect(
+      tester.widget<TextField>(search).decoration?.fillColor,
+      palette.surfaceRaised,
     );
+    expect(
+      tester.widget<Text>(find.text('SELL')).style?.color,
+      palette.primaryText,
+    );
+    await tester.enterText(search, 'GBP');
     await tester.pump();
     expect(find.text('GBPUSD'), findsOneWidget);
 
@@ -151,6 +191,44 @@ void main() {
     );
     expect(entry.controller?.text, '1.23456');
     expect(find.textContaining('Entry price remains editable'), findsOneWidget);
+  });
+
+  testWidgets('all stock regions use the light palette for inputs and side', (
+    tester,
+  ) async {
+    final cubit = RiskRewardCubit(_FakeRiskRewardDataSource());
+    await cubit.initialize();
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.light,
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StockRiskCalculatorScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (final region in ['Sri Lanka', 'India', 'International']) {
+      await tester.tap(find.text(region));
+      await tester.pumpAndSettle();
+      final field = find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            (widget.decoration?.labelText?.startsWith('Entry Price (') ??
+                false),
+      );
+      final palette = Theme.of(tester.element(field))
+          .extension<TradeXPalette>()!;
+      final entry = tester.widget<TextField>(field);
+      expect(entry.decoration?.fillColor, palette.surfaceRaised);
+      expect(entry.style?.color, palette.primaryText);
+      expect(
+        tester.widget<Text>(find.text('SELL')).style?.color,
+        palette.primaryText,
+      );
+    }
   });
 
   testWidgets('both crypto modes search coins and fill editable live entry', (

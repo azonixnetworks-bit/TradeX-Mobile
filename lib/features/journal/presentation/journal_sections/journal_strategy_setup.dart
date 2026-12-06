@@ -292,14 +292,14 @@ class TrendZoneSelector extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
             Icon(Icons.gps_fixed_rounded, color: _strategyGold, size: 19),
             SizedBox(width: 7),
             Text(
               'Zone',
               style: TextStyle(
-                color: _strategyText,
+                color: context.palette.primaryText,
                 fontSize: 13,
                 fontWeight: FontWeight.w900,
               ),
@@ -382,8 +382,8 @@ class _MultipleChoiceCard extends StatelessWidget {
             const SizedBox(width: 7),
             Text(
               timeframe,
-              style: const TextStyle(
-                color: _strategyText,
+              style: TextStyle(
+                color: context.palette.primaryText,
                 fontSize: 13,
                 fontWeight: FontWeight.w900,
               ),
@@ -440,7 +440,7 @@ class PremiumCheckboxTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? accent.withValues(alpha: .18)
-              : _strategySurfaceRaised.withValues(alpha: .68),
+              : context.palette.surfaceRaised,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: selected ? accent : _strategyBlue.withValues(alpha: .27),
@@ -455,8 +455,8 @@ class PremiumCheckboxTile extends StatelessWidget {
                 label,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: _strategyText,
+                style: TextStyle(
+                  color: context.palette.primaryText,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
                 ),
@@ -655,9 +655,9 @@ class _SelectorTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? accent.withValues(alpha: .18)
-              : _strategySurfaceRaised,
+              : context.palette.surfaceRaised,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: selected ? accent : _strategyBorder),
+          border: Border.all(color: selected ? accent : context.palette.border),
         ),
         child: Row(
           children: [
@@ -667,8 +667,8 @@ class _SelectorTile extends StatelessWidget {
               child: Text(
                 label,
                 maxLines: 2,
-                style: const TextStyle(
-                  color: _strategyText,
+                style: TextStyle(
+                  color: context.palette.primaryText,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -714,9 +714,9 @@ class _EntryTypeTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? accent.withValues(alpha: .17)
-              : _strategySurfaceRaised,
+              : context.palette.surfaceRaised,
           borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: selected ? accent : _strategyBorder),
+          border: Border.all(color: selected ? accent : context.palette.border),
           boxShadow: selected
               ? [BoxShadow(color: accent.withValues(alpha: .13), blurRadius: 9)]
               : null,
@@ -734,8 +734,8 @@ class _EntryTypeTile extends StatelessWidget {
                     label,
                     maxLines: 2,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: _strategyText,
+                    style: TextStyle(
+                      color: context.palette.primaryText,
                       fontSize: 11,
                       fontWeight: FontWeight.w900,
                     ),
@@ -772,7 +772,7 @@ class StrategySetupTextArea extends StatelessWidget {
       keyboardType: TextInputType.multiline,
       textCapitalization: TextCapitalization.sentences,
       scrollPadding: const EdgeInsets.only(bottom: 120),
-      style: const TextStyle(color: _strategyText, height: 1.35),
+      style: TextStyle(color: context.palette.primaryText, height: 1.35),
       buildCounter:
           (
             context, {
@@ -782,7 +782,7 @@ class StrategySetupTextArea extends StatelessWidget {
           }) => Text(
             '$currentLength / $maxLength',
             style: TextStyle(
-              color: isFocused ? _strategyGold : _strategyMuted,
+              color: isFocused ? _strategyGold : context.palette.secondaryText,
               fontSize: 10,
               fontWeight: FontWeight.w700,
             ),
@@ -792,15 +792,15 @@ class StrategySetupTextArea extends StatelessWidget {
             'e.g. Order Block, FVG, Liquidity Sweep, Break & Retest, '
             'Kill Zone, Entry Model, etc...',
         hintStyle: TextStyle(
-          color: _strategyMuted.withValues(alpha: .8),
+          color: context.palette.secondaryText.withValues(alpha: .8),
           fontSize: 11,
         ),
         filled: true,
-        fillColor: _strategyBackground.withValues(alpha: .72),
+        fillColor: context.palette.surfaceMuted,
         contentPadding: const EdgeInsets.all(13),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: _strategyBorder),
+          borderSide: BorderSide(color: context.palette.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),

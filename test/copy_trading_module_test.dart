@@ -201,10 +201,23 @@ void main() {
 
     for (final item in screens) {
       await tester.pumpWidget(
-        MaterialApp(theme: TradeXTheme.dark, home: item.$1),
+        MaterialApp(
+          theme: item.$1 is CopyTradingBrokerDirectoryScreen
+              ? TradeXTheme.light
+              : TradeXTheme.dark,
+          home: item.$1,
+        ),
       );
       await pumpNetworkFrame(tester);
       expect(find.text(item.$2), findsWidgets);
+      if (item.$1 is CopyTradingBrokerDirectoryScreen) {
+        expect(find.byIcon(Icons.currency_exchange_rounded), findsOneWidget);
+        expect(find.byIcon(Icons.currency_bitcoin_rounded), findsOneWidget);
+        expect(find.byIcon(Icons.show_chart_rounded), findsOneWidget);
+        await tester.tap(find.text('Deriv'));
+        await tester.pumpAndSettle();
+        expect(find.text('Available DERIV brokers'), findsOneWidget);
+      }
       expect(find.byType(AppBar), findsNothing);
       expect(find.byType(BottomNavigationBar), findsNothing);
       // Rendering exceptions are surfaced automatically by the test binding.

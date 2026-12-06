@@ -45,41 +45,105 @@ class UnlockPremiumCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.transparent,
-    child: InkWell(
-      key: const ValueKey('learn-unlock-premium-card'),
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Ink(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          gradient: const LinearGradient(
-            colors: [Color(0xFF33270C), Color(0xFF171A15)],
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final radius = BorderRadius.circular(22);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: const ValueKey('learn-unlock-premium-card'),
+        onTap: onTap,
+        borderRadius: radius,
+        child: Ink(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: palette.surfaceRaised,
+            borderRadius: radius,
+            border: Border.all(
+              color: palette.gold.withValues(alpha: .72),
+              width: 1.1,
+            ),
+            boxShadow: TradeXElevation.surface(
+              brightness: Theme.of(context).brightness,
+              palette: palette,
+            ),
           ),
-          border: Border.all(color: learnGold.withValues(alpha: .55)),
-        ),
-        child: const Row(
-          children: [
-            Icon(Icons.workspace_premium_rounded, color: learnGold),
-            SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'Unlock Premium',
-                style: TextStyle(
-                  color: learnText,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
+          child: Row(
+            children: [
+              Container(
+                width: 50,
+                height: 50,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [palette.goldSoft, palette.gold],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: palette.gold.withValues(alpha: .22),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.workspace_premium_rounded,
+                  color: Colors.black,
+                  size: 27,
                 ),
               ),
-            ),
-            Icon(Icons.arrow_forward_rounded, color: learnGold),
-          ],
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Unlock Premium',
+                      style: TextStyle(
+                        color: palette.primaryText,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Explore premium courses and lessons.',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: palette.secondaryText,
+                        fontSize: 10.5,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: palette.gold,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Colors.black,
+                  size: 21,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class LearningSectionHeader extends StatelessWidget {

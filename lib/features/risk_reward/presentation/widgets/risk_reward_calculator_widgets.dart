@@ -89,6 +89,7 @@ class _InstrumentSearchFieldState extends State<_InstrumentSearchField> {
           },
           decoration:
               _inputDecoration(
+                context,
                 'Type symbol or market name',
                 Icons.search_rounded,
               ).copyWith(
@@ -184,10 +185,10 @@ class _LivePriceStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = error != null
-        ? TradeXColors.error
+        ? context.palette.error
         : quote != null
-        ? TradeXColors.success
-        : TradeXColors.secondaryText;
+        ? context.palette.success
+        : context.palette.secondaryText;
     final message = loading
         ? 'Loading current market price…'
         : error ??
@@ -258,8 +259,9 @@ class _StockDropdown extends StatelessWidget {
   Widget build(BuildContext context) => DropdownButtonFormField<String>(
     initialValue: stocks.any((item) => item.symbol == value) ? value : null,
     isExpanded: true,
-    dropdownColor: TradeXColors.surfaceRaised,
+    dropdownColor: context.palette.surfaceRaised,
     decoration: _inputDecoration(
+      context,
       compact ? 'Stock' : 'Stock / Symbol',
       Icons.business_rounded,
     ),
@@ -312,7 +314,9 @@ class _StockSearchField extends StatelessWidget {
           focusNode: focusNode,
           textInputAction: TextInputAction.search,
           onSubmitted: (_) => onSubmitted(),
+          style: TextStyle(color: context.palette.primaryText),
           decoration: _inputDecoration(
+            context,
             'Search symbol or company',
             Icons.search_rounded,
           ),
@@ -320,7 +324,7 @@ class _StockSearchField extends StatelessWidget {
     optionsViewBuilder: (context, select, options) => Align(
       alignment: Alignment.topLeft,
       child: Material(
-        color: TradeXColors.surfaceRaised,
+        color: context.palette.surfaceRaised,
         elevation: 10,
         borderRadius: BorderRadius.circular(14),
         child: ConstrainedBox(
@@ -333,8 +337,14 @@ class _StockSearchField extends StatelessWidget {
               final item = options.elementAt(index);
               return ListTile(
                 dense: true,
-                title: Text(item.symbol),
-                subtitle: Text(item.name),
+                title: Text(
+                  item.symbol,
+                  style: TextStyle(color: context.palette.primaryText),
+                ),
+                subtitle: Text(
+                  item.name,
+                  style: TextStyle(color: context.palette.secondaryText),
+                ),
                 onTap: () => select(item),
               );
             },
@@ -354,13 +364,13 @@ class _TradeSideControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Expanded(child: _sideButton('BUY', TradeXColors.success)),
+      Expanded(child: _sideButton(context, 'BUY', context.palette.success)),
       const SizedBox(width: 10),
-      Expanded(child: _sideButton('SELL', TradeXColors.error)),
+      Expanded(child: _sideButton(context, 'SELL', context.palette.error)),
     ],
   );
 
-  Widget _sideButton(String value, Color color) {
+  Widget _sideButton(BuildContext context, String value, Color color) {
     final active = selected == value;
     final enabled = onSelected != null || active;
     return AnimatedContainer(
@@ -368,9 +378,11 @@ class _TradeSideControl extends StatelessWidget {
       decoration: BoxDecoration(
         color: active
             ? color.withValues(alpha: .15)
-            : TradeXColors.surfaceRaised,
+            : context.palette.surfaceRaised,
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: active ? color : TradeXColors.borderStrong),
+        border: Border.all(
+          color: active ? color : context.palette.borderStrong,
+        ),
       ),
       child: InkWell(
         onTap: enabled && onSelected != null ? () => onSelected!(value) : null,
@@ -381,7 +393,7 @@ class _TradeSideControl extends StatelessWidget {
             value,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: active ? color : TradeXColors.tertiaryText,
+              color: context.palette.primaryText,
               fontWeight: FontWeight.w900,
             ),
           ),
@@ -417,11 +429,11 @@ class _CalculatorField extends StatelessWidget {
       textInputAction: TextInputAction.next,
       autocorrect: false,
       onChanged: onChanged,
-      style: const TextStyle(
-        color: TradeXColors.primaryText,
+      style: TextStyle(
+        color: context.palette.primaryText,
         fontWeight: FontWeight.w700,
       ),
-      decoration: _inputDecoration(label, icon),
+      decoration: _inputDecoration(context, label, icon),
     ),
   );
 }
@@ -527,8 +539,9 @@ class _FrequencySelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DropdownButtonFormField<int>(
     initialValue: value,
-    dropdownColor: TradeXColors.surfaceRaised,
+    dropdownColor: context.palette.surfaceRaised,
     decoration: _inputDecoration(
+      context,
       'Payments per Year',
       Icons.calendar_month_rounded,
     ),
@@ -657,7 +670,7 @@ class _RetryState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: TradeXColors.secondaryText),
+            style: TextStyle(color: context.palette.secondaryText),
           ),
           const SizedBox(height: 16),
           FilledButton.icon(
@@ -706,10 +719,7 @@ class _EmptyProviderState extends StatelessWidget {
         Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: TradeXColors.secondaryText,
-            height: 1.4,
-          ),
+          style: TextStyle(color: context.palette.secondaryText, height: 1.4),
         ),
       ],
     ),
@@ -741,9 +751,7 @@ class _JsonDetailCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         _labelize(entry.key),
-                        style: const TextStyle(
-                          color: TradeXColors.secondaryText,
-                        ),
+                        style: TextStyle(color: context.palette.secondaryText),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -858,27 +866,27 @@ class _SavedCalculationTile extends StatelessWidget {
   );
 }
 
-InputDecoration _inputDecoration(String label, IconData icon) =>
-    InputDecoration(
-      labelText: label,
-      labelStyle: const TextStyle(color: TradeXColors.secondaryText),
-      prefixIcon: Icon(icon, color: TradeXColors.goldBright),
-      filled: true,
-      fillColor: TradeXColors.surfaceRaised,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: TradeXColors.borderStrong),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: TradeXColors.goldBright,
-          width: 1.4,
-        ),
-      ),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-    );
+InputDecoration _inputDecoration(
+  BuildContext context,
+  String label,
+  IconData icon,
+) => InputDecoration(
+  labelText: label,
+  labelStyle: TextStyle(color: context.palette.secondaryText),
+  prefixIcon: Icon(icon, color: context.palette.goldText),
+  filled: true,
+  fillColor: context.palette.surfaceRaised,
+  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(14),
+    borderSide: BorderSide(color: context.palette.borderStrong),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(14),
+    borderSide: BorderSide(color: context.palette.goldText, width: 1.4),
+  ),
+  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+);
 
 Future<void> _open(BuildContext context, Widget screen) {
   final cubit = context.read<RiskRewardCubit>();

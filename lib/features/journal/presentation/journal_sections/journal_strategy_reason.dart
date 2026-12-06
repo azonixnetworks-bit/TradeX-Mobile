@@ -257,7 +257,7 @@ class _StrategyHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      const identity = Row(
+      final identity = Row(
         children: [
           _TargetIcon(),
           SizedBox(width: 12),
@@ -268,7 +268,7 @@ class _StrategyHeader extends StatelessWidget {
                 Text(
                   'Strategy & Reason',
                   style: TextStyle(
-                    color: _strategyText,
+                    color: context.palette.primaryText,
                     fontSize: 21,
                     fontWeight: FontWeight.w900,
                   ),
@@ -276,7 +276,10 @@ class _StrategyHeader extends StatelessWidget {
                 SizedBox(height: 2),
                 Text(
                   'Define your analysis and setup clearly',
-                  style: TextStyle(color: _strategyMuted, fontSize: 12),
+                  style: TextStyle(
+                    color: context.palette.secondaryText,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -284,20 +287,23 @@ class _StrategyHeader extends StatelessWidget {
         ],
       );
       if (constraints.maxWidth < 410) {
-        return const Column(
+        return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             identity,
-            SizedBox(height: 10),
-            Align(alignment: Alignment.centerRight, child: _TemplateLabel()),
+            const SizedBox(height: 10),
+            const Align(
+              alignment: Alignment.centerRight,
+              child: _TemplateLabel(),
+            ),
           ],
         );
       }
-      return const Row(
+      return Row(
         children: [
           Expanded(child: identity),
-          SizedBox(width: 8),
-          _TemplateLabel(),
+          const SizedBox(width: 8),
+          const _TemplateLabel(),
         ],
       );
     },
@@ -333,11 +339,11 @@ class _TemplateLabel extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
       decoration: BoxDecoration(
-        color: _strategySurface.withValues(alpha: .7),
+        color: context.palette.surfaceMuted,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: _strategyGold.withValues(alpha: .45)),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.description_outlined, color: _strategyGold, size: 18),
@@ -345,7 +351,7 @@ class _TemplateLabel extends StatelessWidget {
           Text(
             'Template',
             style: TextStyle(
-              color: _strategyText,
+              color: context.palette.primaryText,
               fontSize: 11,
               fontWeight: FontWeight.w800,
             ),

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../../../core/domain/app_platform.dart';
 
 import '../../../core/theme/tradex_colors.dart';
+import '../../../core/theme/tradex_design_system.dart';
 import '../../../shared/widgets/no_trade_zone_warning.dart';
 import '../../home/domain/no_trade_zone_warning.dart';
 import '../domain/entities/funded_advisor_entities.dart';

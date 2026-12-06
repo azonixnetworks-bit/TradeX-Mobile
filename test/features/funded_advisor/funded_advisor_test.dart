@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tradex_mobile/core/theme/tradex_palette.dart';
+import 'package:tradex_mobile/core/theme/tradex_theme.dart';
 import 'package:tradex_mobile/features/funded_advisor/data/models/funded_advisor_models.dart';
 import 'package:tradex_mobile/features/funded_advisor/domain/entities/funded_advisor_entities.dart';
 import 'package:tradex_mobile/features/funded_advisor/domain/repositories/funded_advisor_repository.dart';
@@ -48,7 +50,7 @@ void main() {
     final repository = _FakeFundedRepository(catalog: _catalog());
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData.dark(),
+        theme: TradeXTheme.light,
         home: FundedAdvisorScreen(
           useCases: FundedAdvisorUseCases(repository),
           warningSource: const _ActiveWarningSource(),
@@ -77,7 +79,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Account Options'), findsOneWidget);
+    final reviewButton = find.ancestor(
+      of: find.text('Review No Trade Zone Rules'),
+      matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+    );
+    await tester.ensureVisible(reviewButton);
+    final button = tester.widget<FilledButton>(reviewButton);
+    final palette = Theme.of(tester.element(reviewButton))
+        .extension<TradeXPalette>()!;
+    expect(button.onPressed, isNull);
+    expect(
+      button.style!.backgroundColor!.resolve({WidgetState.disabled}),
+      palette.surfaceMuted,
+    );
+    expect(
+      button.style!.foregroundColor!.resolve({WidgetState.disabled}),
+      palette.secondaryText,
+    );
+    await tester.ensureVisible(find.text('Two Step').first);
     await tester.tap(find.text('Two Step').first);
+    await tester.ensureVisible(find.text('25000').first);
     await tester.tap(find.text('25000').first);
     await tester.pump();
     await tester.drag(find.byType(ListView).last, const Offset(0, -500));
@@ -87,7 +108,20 @@ void main() {
 
     expect(find.text('No Trade Zone Rules'), findsOneWidget);
     expect(find.text("Don't Trade in Funded Accounts"), findsOneWidget);
+    await tester.drag(find.byType(ListView).last, const Offset(0, -200));
+    await tester.pumpAndSettle();
     expect(find.text('Two Step'), findsWidgets);
+    final phaseFilter = find.text('Challenge').first;
+    final phaseTile = tester.widget<AnimatedContainer>(
+      find
+          .ancestor(of: phaseFilter, matching: find.byType(AnimatedContainer))
+          .first,
+    );
+    expect(
+      (phaseTile.decoration! as BoxDecoration).color,
+      palette.surfaceMuted,
+    );
+    expect(tester.widget<Text>(phaseFilter).style?.color, palette.primaryText);
     await tester.drag(find.byType(ListView).last, const Offset(0, -450));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Do not open around CPI.'));

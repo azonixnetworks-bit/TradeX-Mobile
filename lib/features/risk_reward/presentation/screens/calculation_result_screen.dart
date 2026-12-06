@@ -50,8 +50,8 @@ class CalculationResultScreen extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: const TextStyle(
-                      color: TradeXColors.primaryText,
+                    style: TextStyle(
+                      color: context.palette.primaryText,
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
                     ),
@@ -395,7 +395,7 @@ class _HighlightMetric extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(color: TradeXColors.secondaryText),
+                style: TextStyle(color: context.palette.secondaryText),
               ),
               Text(
                 value,
@@ -418,14 +418,14 @@ class _MetricTile extends StatelessWidget {
     required this.asset,
     required this.label,
     required this.value,
-    this.color = TradeXColors.goldBright,
+    this.color,
   });
 
   final double width;
   final String asset;
   final String label;
   final String value;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -434,7 +434,9 @@ class _MetricTile extends StatelessWidget {
     decoration: BoxDecoration(
       color: context.palette.surfaceMuted,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: color.withValues(alpha: .45)),
+      border: Border.all(
+        color: (color ?? context.palette.gold).withValues(alpha: .45),
+      ),
     ),
     child: Row(
       children: [
@@ -447,8 +449,8 @@ class _MetricTile extends StatelessWidget {
               Text(
                 label,
                 maxLines: 2,
-                style: const TextStyle(
-                  color: TradeXColors.secondaryText,
+                style: TextStyle(
+                  color: context.palette.secondaryText,
                   fontSize: 11,
                 ),
               ),
@@ -456,7 +458,10 @@ class _MetricTile extends StatelessWidget {
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: color, fontWeight: FontWeight.w900),
+                style: TextStyle(
+                  color: color ?? context.palette.goldText,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
             ],
           ),
@@ -483,18 +488,18 @@ class _RatioBar extends StatelessWidget {
       children: [
         const _AssetImage('14_risk_reward_balance.png', size: 36),
         const SizedBox(width: 10),
-        const Expanded(
+        Expanded(
           child: Text(
             'Risk : Reward Ratio',
-            style: TextStyle(color: TradeXColors.secondaryText),
+            style: TextStyle(color: context.palette.secondaryText),
           ),
         ),
         Text(
           value == null ? 'Not set' : '1 : ${value!.toStringAsFixed(2)}',
           style: TextStyle(
             color: value == null
-                ? TradeXColors.secondaryText
-                : TradeXColors.success,
+                ? context.palette.secondaryText
+                : context.palette.success,
             fontWeight: FontWeight.w900,
             fontSize: 20,
           ),

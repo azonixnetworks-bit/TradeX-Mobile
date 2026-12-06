@@ -27,6 +27,34 @@ void main() {
     await AppPreferences.instance.load();
   });
 
+  testWidgets('unlock premium uses the global responsive card design', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    var tapped = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.light,
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: UnlockPremiumCard(onTap: () => tapped = true),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Unlock Premium'), findsOneWidget);
+    expect(find.text('Explore premium courses and lessons.'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('learn-unlock-premium-card')));
+    expect(tapped, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
   test('player exposes only backend-provided video qualities', () {
     final sources = playbackSources(const <String, dynamic>{
       'playback_url': 'https://video.test/master.m3u8',

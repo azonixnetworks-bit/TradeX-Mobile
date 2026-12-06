@@ -173,7 +173,24 @@ class _MarketSelector extends StatelessWidget {
                       ),
                       child: Column(
                         children: [
-                          CopyMarketIcon(market: market, size: 36),
+                          Container(
+                            width: 36,
+                            height: 36,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: context.palette.goldSoft,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              switch (market) {
+                                'FOREX' => Icons.currency_exchange_rounded,
+                                'CRYPTO' => Icons.currency_bitcoin_rounded,
+                                _ => Icons.show_chart_rounded,
+                              },
+                              color: context.palette.goldText,
+                              size: 21,
+                            ),
+                          ),
                           const SizedBox(height: 5),
                           Text(
                             market[0] + market.substring(1).toLowerCase(),

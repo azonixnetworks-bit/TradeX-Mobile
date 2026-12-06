@@ -65,7 +65,7 @@ class FundedCompanyDetailsScreen extends StatelessWidget {
           FundedCard(
             gold: true,
             onTap: () => _open(context, const FundedNoTradeRulesScreen()),
-            child: const Row(
+            child: Row(
               children: [
                 Icon(Icons.shield_outlined, color: fundedGold, size: 28),
                 SizedBox(width: 12),
@@ -81,7 +81,7 @@ class FundedCompanyDetailsScreen extends StatelessWidget {
                       Text(
                         'View live high-impact news warnings and this company\'s official restrictions.',
                         style: TextStyle(
-                          color: fundedMuted,
+                          color: context.palette.secondaryText,
                           fontSize: 12,
                           height: 1.35,
                         ),
@@ -152,7 +152,10 @@ class FundedCompanyDetailsScreen extends StatelessWidget {
                   Expanded(
                     child: Text(
                       partner.disclosure!,
-                      style: const TextStyle(color: fundedMuted, height: 1.45),
+                      style: TextStyle(
+                        color: context.palette.secondaryText,
+                        height: 1.45,
+                      ),
                     ),
                   ),
                 ],
@@ -287,7 +290,10 @@ class _ValueSection extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         if (values.isEmpty)
-          Text(emptyText, style: const TextStyle(color: fundedMuted))
+          Text(
+            emptyText,
+            style: TextStyle(color: context.palette.secondaryText),
+          )
         else
           Wrap(
             spacing: 7,

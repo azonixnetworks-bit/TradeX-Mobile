@@ -178,7 +178,8 @@ class FundedPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = color ?? fundedGold;
+    final palette = context.palette;
+    final accent = color ?? palette.goldText;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
@@ -188,16 +189,16 @@ class FundedPill extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? accent.withValues(alpha: .18)
-              : TradeXColors.surfaceMuted,
+              : palette.surfaceMuted,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected ? accent : TradeXColors.borderStrong,
+            color: selected ? accent : palette.borderStrong,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? accent : TradeXColors.secondaryText,
+            color: selected ? accent : palette.primaryText,
             fontWeight: FontWeight.w800,
             fontSize: 12,
           ),
@@ -226,10 +227,10 @@ class FundedPrimaryButton extends StatelessWidget {
     child: FilledButton.icon(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
-        backgroundColor: TradeXColors.gold,
+        backgroundColor: context.palette.gold,
         foregroundColor: const Color(0xFF11151B),
-        disabledBackgroundColor: TradeXColors.surfaceMuted,
-        disabledForegroundColor: TradeXColors.tertiaryText,
+        disabledBackgroundColor: context.palette.surfaceMuted,
+        disabledForegroundColor: context.palette.secondaryText,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       icon: Icon(icon),
