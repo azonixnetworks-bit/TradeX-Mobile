@@ -145,7 +145,8 @@ class _TradeXVideoPlayerState extends State<TradeXVideoPlayer>
   bool loading = true, started = false, muted = false, foreground = true;
   double speed = 1;
   int? lastSavedPosition;
-  late String quality = widget.sources.keys.first;
+  late Map<String, String> sources = widget.sources;
+  late String quality = sources.keys.first;
 
   @override
   void initState() {
@@ -159,9 +160,14 @@ class _TradeXVideoPlayerState extends State<TradeXVideoPlayer>
     required bool autoplay,
     Duration? resumeAt,
   }) async {
-    final url = widget.sources[label];
+    final url = sources[label];
     if (url == null || url.trim().isEmpty) {
-      if (mounted) setState(() => error = StateError('Video unavailable'));
+      if (mounted) {
+        setState(() {
+          loading = false;
+          error = StateError('Video unavailable');
+        });
+      }
       return;
     }
     if (mounted) {
@@ -173,6 +179,10 @@ class _TradeXVideoPlayerState extends State<TradeXVideoPlayer>
     final next = VideoPlayerController.networkUrl(Uri.parse(url));
     try {
       await next.initialize();
+      if (!mounted) {
+        await next.dispose();
+        return;
+      }
       final requested = resumeAt ?? Duration(seconds: widget.resumeSeconds);
       final bounded = boundedVideoPosition(requested, next.value.duration);
       if (bounded > Duration.zero) await next.seekTo(bounded);
@@ -206,6 +216,32 @@ class _TradeXVideoPlayerState extends State<TradeXVideoPlayer>
 
   void _refresh() {
     if (mounted) setState(() {});
+  }
+
+  Future<void> _retryPlayback() async {
+    if (loading) return;
+    final position =
+        controller?.value.position ??
+        Duration(seconds: lastSavedPosition ?? widget.resumeSeconds);
+    setState(() {
+      loading = true;
+      error = null;
+    });
+    try {
+      final token = await widget.repository.playbackToken(widget.videoUuid);
+      if (!mounted) return;
+      final refreshed = playbackSources(token);
+      if (refreshed.isEmpty) throw StateError('Video unavailable');
+      sources = refreshed;
+      if (!sources.containsKey(quality)) quality = sources.keys.first;
+      await _initialize(quality, autoplay: true, resumeAt: position);
+    } catch (caught) {
+      if (!mounted) return;
+      setState(() {
+        loading = false;
+        error = caught;
+      });
+    }
   }
 
   @override
@@ -300,11 +336,9 @@ class _TradeXVideoPlayerState extends State<TradeXVideoPlayer>
                     color: TradeXColors.goldBright,
                   ),
                 ),
-              if (error != null)
-                PlayerError(
-                  onRetry: () => _initialize(quality, autoplay: true),
-                ),
-              if (ready && error == null) ...[
+              if (!loading && (error != null || value?.hasError == true))
+                PlayerError(onRetry: _retryPlayback),
+              if (ready && error == null && value?.hasError != true) ...[
                 if (!started)
                   Center(
                     child: IconButton.filled(
@@ -327,7 +361,7 @@ class _TradeXVideoPlayerState extends State<TradeXVideoPlayer>
                   child: PlayerControls(
                     controller: player!,
                     quality: quality,
-                    qualities: widget.sources.keys.toList(growable: false),
+                    qualities: sources.keys.toList(growable: false),
                     speed: speed,
                     muted: muted,
                     fullscreen: widget.fullscreen,
