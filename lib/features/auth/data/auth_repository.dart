@@ -134,6 +134,7 @@ class AuthRepository
     }
     final session = _sessionFrom(data);
     await _sessionStore.writeSession(session);
+    await markFirstLoginCompleted();
     return PhoneLoginResult.session(session);
   }
 
@@ -157,6 +158,7 @@ class AuthRepository
     final data = Map<String, dynamic>.from(response['data'] as Map);
     final session = _sessionFrom(data);
     await _sessionStore.writeSession(session);
+    await markFirstLoginCompleted();
     return session;
   }
 

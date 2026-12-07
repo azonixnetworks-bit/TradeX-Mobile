@@ -232,6 +232,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
             ? null
             : _now.difference(backgroundedAt);
         final mayResumeWithoutUnlock =
+            !quickUnlock.hasBiometric &&
             elapsed != null &&
             !elapsed.isNegative &&
             elapsed < _backgroundLockDuration;

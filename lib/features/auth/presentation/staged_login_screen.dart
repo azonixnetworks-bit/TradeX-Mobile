@@ -9,6 +9,7 @@ import '../../../core/theme/tradex_design_system.dart';
 import '../domain/repositories/auth_repositories.dart';
 import '../domain/services/google_identity_service.dart';
 import '../domain/services/quick_unlock_service.dart';
+import 'quick_unlock_screen.dart';
 
 enum _LoginStage { method, credentials, totp, quickSetup }
 
@@ -90,6 +91,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
   bool _useRecoveryCode = false;
   bool _enableFingerprint = false;
   bool _enablePin = false;
+  bool _showRememberedUnlock = true;
   String? _error;
   String _countryCode = 'LK';
   String _dialCode = '94';
@@ -111,6 +113,13 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
 
   String get _internationalPhoneNumber => '+$_dialCode$_nationalPhoneNumber';
 
+  bool get _rememberedUnlockAvailable {
+    final config = widget.quickUnlockConfig;
+    return widget.onQuickUnlock != null &&
+        config != null &&
+        (config.hasBiometric || config.hasPasscode);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -120,9 +129,11 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
         overlays: const [SystemUiOverlay.bottom],
       ),
     );
-    if (widget.quickUnlockConfig?.hasBiometric == true &&
-        widget.onQuickUnlock != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _quickUnlock());
+    if (_rememberedUnlockAvailable &&
+        widget.quickUnlockConfig?.hasBiometric == true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _quickUnlock();
+      });
     }
     final saved = widget.initialMobileLogin;
     if (saved != null) {
@@ -184,7 +195,26 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
     setState(() => _busy = true);
     try {
       final config = widget.quickUnlockConfig;
-      if (config?.hasBiometric == true) {
+      if (config == null || (!config.hasPasscode && !config.hasBiometric)) {
+        return;
+      }
+      if (config.hasPasscode) {
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (routeContext) => QuickUnlockScreen(
+              config: config,
+              quickUnlockService: widget.quickUnlockService,
+              onUnlocked: () async {
+                await widget.onQuickUnlock!();
+                if (routeContext.mounted) Navigator.of(routeContext).pop();
+              },
+              onSignOut: () async => Navigator.of(routeContext).pop(),
+            ),
+          ),
+        );
+        return;
+      }
+      if (config.hasBiometric) {
         final ok = await widget.quickUnlockService.authenticate(
           'Confirm your fingerprint to unlock TradeX.',
         );
@@ -515,7 +545,22 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
         label: const Text('Continue with Mobile'),
         style: _methodOutlinedButtonStyle,
       ),
-      if (widget.quickUnlockConfig != null && widget.onQuickUnlock != null) ...[
+      const SizedBox(height: 12),
+      SwitchListTile.adaptive(
+        key: const ValueKey('welcome-remember-device'),
+        contentPadding: EdgeInsets.zero,
+        title: const Text('Remember this device'),
+        subtitle: Text(
+          _rememberedUnlockAvailable
+              ? 'Use fingerprint or passcode for Quick Unlock.'
+              : 'Set up Quick Unlock in Profile → Security centre after signing in.',
+        ),
+        value: _rememberedUnlockAvailable && _showRememberedUnlock,
+        onChanged: !_rememberedUnlockAvailable || _busy
+            ? null
+            : (value) => setState(() => _showRememberedUnlock = value),
+      ),
+      if (_rememberedUnlockAvailable && _showRememberedUnlock) ...[
         const SizedBox(height: 14),
         TextButton.icon(
           onPressed: _busy ? null : _quickUnlock,

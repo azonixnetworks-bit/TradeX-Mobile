@@ -94,6 +94,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
   RegistrationRecoveryCodes? _registrationRecoveryCodes;
   _RegistrationDraft? _registrationDraft;
   Future<void>? _pendingLoadFuture;
+  late final Future<void> _loginHistoryFuture;
   GoogleSocialCredential? _googleSignupCredential;
   MobileSignupSelection? _mobileSignupSelection;
   PhoneAuthChallenge? _phoneAuthChallenge;
@@ -128,7 +129,7 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
     super.initState();
     // Show the same branded splash on cold start, including quick unlock.
     _step = _AuthStep.splash;
-    _loadLoginHistory();
+    _loginHistoryFuture = _loadLoginHistory();
     _pendingLoadFuture = _restorePendingRegistration();
   }
 
@@ -145,8 +146,12 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
   }
 
   Future<void> _loadLoginHistory() async {
-    final completed = await widget.authRepository.hasCompletedFirstLogin();
-    final savedMobile = await widget.authRepository.readSavedMobileLogin();
+    final completed = await widget.authRepository
+        .hasCompletedFirstLogin()
+        .catchError((Object _) => false);
+    final savedMobile = await widget.authRepository
+        .readSavedMobileLogin()
+        .catchError((Object _) => null);
     if (mounted) {
       setState(() {
         _hasCompletedFirstLogin = completed;
@@ -168,17 +173,19 @@ class _AuthFlowScreenState extends State<AuthFlowScreen> {
   void _showWelcome() => _setStep(_AuthStep.welcome);
 
   Future<void> _continueAfterSplash() async {
-    await _pendingLoadFuture;
+    await Future.wait([_pendingLoadFuture!, _loginHistoryFuture]);
     if (!mounted) return;
     if (_registrationSession != null) {
       _setStep(_AuthStep.pendingRegistrationDashboard);
       return;
     }
-    final completed =
-        _hasCompletedFirstLogin ??
-        await widget.authRepository.hasCompletedFirstLogin();
-    if (!mounted) return;
-    _setStep(completed ? _AuthStep.login : _AuthStep.welcome);
+    if (_hasCompletedFirstLogin == true ||
+        _savedMobileLogin != null ||
+        widget.quickUnlockConfig != null) {
+      _setStep(_AuthStep.login);
+      return;
+    }
+    _setStep(_AuthStep.welcome);
   }
 
   void _showLogin() {

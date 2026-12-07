@@ -234,6 +234,55 @@ void main() {
 
     expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('New TradeX'), findsNothing);
+    final remember = tester.widget<SwitchListTile>(
+      find.byKey(const ValueKey('welcome-remember-device')),
+    );
+    expect(remember.value, isFalse);
+    expect(remember.onChanged, isNull);
+  });
+
+  testWidgets('returning PIN user can open Quick Unlock from Welcome back', (
+    tester,
+  ) async {
+    usePhone(tester);
+    var unlocks = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.light,
+        home: AuthFlowScreen(
+          authRepository: _UnauthenticatedRepository(),
+          registrationRepository: _LanguageCaptureRegistrationRepository(),
+          passwordRecoveryRepository: _UnusedRecoveryRepository(),
+          quickUnlockService: _UnusedQuickUnlockService(),
+          pendingRegistrationRepository: _MemoryPendingRegistrationRepository(),
+          quickUnlockConfig: const QuickUnlockConfig(
+            method: 'PIN',
+            email: '',
+            credentialId: 'test-credential',
+            pinSalt: 'test-salt',
+            pinHash: 'test-hash',
+          ),
+          onQuickUnlock: () async {
+            unlocks++;
+          },
+          onAuthenticated: () {},
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+    final remember = find.byKey(const ValueKey('welcome-remember-device'));
+    expect(tester.widget<SwitchListTile>(remember).value, isTrue);
+    await tester.tap(remember);
+    await tester.pumpAndSettle();
+    expect(find.text('Use Quick Unlock'), findsNothing);
+    await tester.tap(remember);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use Quick Unlock'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsWidgets);
+    expect(unlocks, 0);
   });
 }
 
