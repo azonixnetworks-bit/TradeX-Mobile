@@ -539,10 +539,19 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
           order['payment_order_uuid']?.toString() ?? order['uuid']?.toString();
       final action = _deepMap(response, 'approval_url');
       final url = action?['approval_url']?.toString();
-      if (url == null ||
-          !await SecureWorkflowPlatformRegistry.current.launchExternal(url)) {
-        throw const UserFacingFailure(
-          message: 'The payment provider could not be opened.',
+      if (!mounted) return;
+      final platform = SecureWorkflowPlatformRegistry.current;
+      final openInApp = code == 'stripe' || code == 'nowpayments';
+      final opened =
+          url != null &&
+          (openInApp
+              ? await platform.launchInAppCheckout(url)
+              : await platform.launchExternal(url));
+      if (!opened) {
+        throw UserFacingFailure(
+          message: openInApp
+              ? 'The payment provider could not be opened in the app.'
+              : 'The payment provider could not be opened.',
         );
       }
       _message(

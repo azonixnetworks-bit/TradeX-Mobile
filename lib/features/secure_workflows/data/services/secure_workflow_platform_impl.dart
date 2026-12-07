@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -27,6 +28,25 @@ class SecureWorkflowPlatformImpl implements SecureWorkflowPlatform {
   @override
   Future<bool> launchExternal(String url) =>
       launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+
+  @override
+  Future<bool> launchInAppCheckout(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty) {
+      return false;
+    }
+
+    const mode = LaunchMode.inAppBrowserView;
+    try {
+      if (!await supportsLaunchMode(mode)) return false;
+      return await launchUrl(uri, mode: mode);
+    } on PlatformException {
+      return false;
+    }
+  }
 
   @override
   Future<String> timezoneId() async =>

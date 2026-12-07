@@ -6,6 +6,7 @@ abstract interface class SecureWorkflowPlatform {
     double? maxHeight,
   });
   Future<bool> launchExternal(String url);
+  Future<bool> launchInAppCheckout(String url);
   Future<String> timezoneId();
   String newUuid();
 }
