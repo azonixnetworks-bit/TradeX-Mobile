@@ -160,12 +160,11 @@ void main() {
     tester,
   ) async {
     const productUuid = '123e4567-e89b-42d3-a456-426614174000';
+    final api = _PremiumProductsLearnApiClient();
     await tester.pumpWidget(
       MaterialApp(
         theme: TradeXTheme.dark,
-        home: PremiumAccessScreen(
-          repository: LearnRepository(_PremiumProductsLearnApiClient()),
-        ),
+        home: PremiumAccessScreen(repository: LearnRepository(api)),
       ),
     );
     await tester.pumpAndSettle();
@@ -182,6 +181,14 @@ void main() {
       find.byKey(const ValueKey('education-premium-product-card')),
     );
     await tester.pumpAndSettle();
+    expect(find.text('Choose Your Language'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('Tamil'), findsOneWidget);
+    expect(find.text('Sinhala'), findsNothing);
+    await tester.tap(find.text('Tamil'));
+    await tester.tap(find.text('Continue to Checkout'));
+    await tester.pumpAndSettle();
+    expect(api.savedLanguage, 'ta');
     expect(find.byType(PaymentCheckoutScreen), findsOneWidget);
     expect(find.text(productUuid), findsNothing);
   });
@@ -912,8 +919,33 @@ class _LessonCompletionApiClient extends _LearnApiClient {
 }
 
 class _PremiumProductsLearnApiClient extends _LearnApiClient {
+  String? savedLanguage;
+
+  @override
+  Future<Map<String, dynamic>> patchJson(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    if (path == '/api/v1/profile/preferences') {
+      savedLanguage = body['language_code'] as String?;
+    }
+    return const {'data': <String, dynamic>{}};
+  }
+
   @override
   Future<Map<String, dynamic>> getJson(String path) async {
+    final uri = Uri.parse(path);
+    if (uri.path == '/api/v1/education/courses' &&
+        uri.queryParameters['access_level'] == 'PREMIUM') {
+      return {
+        'data': {
+          'items': [
+            {'language_code': uri.queryParameters['page'] == '2' ? 'ta' : 'en'},
+          ],
+          'pagination': {'last_page': 2},
+        },
+      };
+    }
     if (path == '/api/v1/products') {
       return const {
         'data': {

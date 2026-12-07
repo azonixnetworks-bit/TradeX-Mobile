@@ -241,7 +241,7 @@ void main() {
     expect(remember.onChanged, isNull);
   });
 
-  testWidgets('returning PIN user can open Quick Unlock from Welcome back', (
+  testWidgets('returning PIN user gets a passcode popup automatically', (
     tester,
   ) async {
     usePhone(tester);
@@ -270,19 +270,67 @@ void main() {
       ),
     );
     await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final popup = find.byType(AlertDialog);
+    expect(
+      find.descendant(of: popup, matching: find.byType(TextField)),
+      findsOneWidget,
+    );
+    expect(unlocks, 0);
+    await tester.tap(find.text('Sign in another way'));
     await tester.pumpAndSettle();
+    expect(popup, findsNothing);
     expect(find.text('Welcome back'), findsOneWidget);
     final remember = find.byKey(const ValueKey('welcome-remember-device'));
     expect(tester.widget<SwitchListTile>(remember).value, isTrue);
     await tester.tap(remember);
     await tester.pumpAndSettle();
-    expect(find.text('Use Quick Unlock'), findsNothing);
+    expect(find.text('Enter passcode'), findsNothing);
     await tester.tap(remember);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Use Quick Unlock'));
-    await tester.pumpAndSettle();
-    expect(find.byType(TextField), findsWidgets);
+    await tester.tap(find.text('Enter passcode'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(popup, findsOneWidget);
     expect(unlocks, 0);
+  });
+
+  testWidgets('returning fingerprint user is prompted once without a tap', (
+    tester,
+  ) async {
+    usePhone(tester);
+    final quickUnlock = _CancelledFingerprintService();
+    var unlocks = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.light,
+        home: AuthFlowScreen(
+          authRepository: _UnauthenticatedRepository(),
+          registrationRepository: _LanguageCaptureRegistrationRepository(),
+          passwordRecoveryRepository: _UnusedRecoveryRepository(),
+          quickUnlockService: quickUnlock,
+          pendingRegistrationRepository: _MemoryPendingRegistrationRepository(),
+          quickUnlockConfig: const QuickUnlockConfig(
+            method: 'BIOMETRIC',
+            email: '',
+            credentialId: 'test-credential',
+          ),
+          onQuickUnlock: () async {
+            unlocks++;
+          },
+          onAuthenticated: () {},
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(quickUnlock.prompts, 1);
+    expect(unlocks, 0);
+    expect(find.text('Continue with Mobile'), findsOneWidget);
+    await tester.tap(find.text('Use fingerprint'));
+    await tester.pumpAndSettle();
+    expect(quickUnlock.prompts, 2);
   });
 }
 
@@ -344,6 +392,16 @@ class _UnusedRecoveryRepository implements PasswordRecoveryRepositoryContract {
 class _UnusedQuickUnlockService implements QuickUnlockService {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _CancelledFingerprintService extends _UnusedQuickUnlockService {
+  int prompts = 0;
+
+  @override
+  Future<bool> authenticate(String reason) async {
+    prompts++;
+    return false;
+  }
 }
 
 class _MemoryPendingRegistrationRepository

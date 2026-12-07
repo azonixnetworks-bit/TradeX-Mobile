@@ -15,12 +15,14 @@ class QuickUnlockScreen extends StatefulWidget {
     required this.quickUnlockService,
     required this.onUnlocked,
     required this.onSignOut,
+    this.showAsDialog = false,
   });
 
   final QuickUnlockConfig config;
   final QuickUnlockService quickUnlockService;
   final Future<void> Function() onUnlocked;
   final Future<void> Function() onSignOut;
+  final bool showAsDialog;
 
   @override
   State<QuickUnlockScreen> createState() => _QuickUnlockScreenState();
@@ -137,6 +139,137 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
   Widget build(BuildContext context) {
     final biometric = _method == 'BIOMETRIC';
     final hasBoth = widget.config.hasBiometric && widget.config.hasPasscode;
+    final form = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 82,
+          height: 82,
+          decoration: BoxDecoration(
+            color: context.palette.goldSoft,
+            shape: BoxShape.circle,
+            border: Border.all(color: context.palette.gold),
+          ),
+          child: Icon(
+            biometric ? Icons.fingerprint_rounded : Icons.lock_outline_rounded,
+            color: context.palette.goldText,
+            size: 44,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          biometric ? 'Unlock with $_biometricLabel' : 'Enter Passcode',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: context.palette.primaryText,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 18),
+        if (hasBoth) ...[
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(
+                  value: 'BIOMETRIC',
+                  icon: Icon(Icons.fingerprint_rounded),
+                  label: Text('Fingerprint'),
+                ),
+                ButtonSegment(
+                  value: 'PIN',
+                  icon: Icon(Icons.pin_rounded),
+                  label: Text('Passcode'),
+                ),
+              ],
+              selected: {_method},
+              onSelectionChanged: _busy
+                  ? null
+                  : (selection) => setState(() {
+                      _method = selection.first;
+                      _pinController.clear();
+                      _error = null;
+                    }),
+            ),
+          ),
+          const SizedBox(height: 18),
+        ],
+        if (biometric)
+          TradeXGoldButton(
+            label: _busy ? 'Verifying…' : 'Use $_biometricLabel',
+            onPressed: _unlockWithBiometrics,
+            loading: _busy,
+            icon: Icons.fingerprint_rounded,
+          )
+        else ...[
+          TextField(
+            controller: _pinController,
+            autofocus: true,
+            obscureText: true,
+            keyboardType: TextInputType.number,
+            maxLength: 4,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: context.palette.primaryText,
+              fontSize: 25,
+              letterSpacing: 12,
+            ),
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onSubmitted: (_) => _unlockWithPin(),
+            decoration: const InputDecoration(
+              labelText: 'Enter passcode',
+              counterText: '',
+              hintText: '••••',
+              prefixIcon: Icon(Icons.pin_outlined),
+            ),
+          ),
+          const SizedBox(height: 14),
+          TradeXGoldButton(
+            label: _busy ? 'Unlocking…' : 'Unlock TradeX',
+            onPressed: _unlockWithPin,
+            loading: _busy,
+            icon: Icons.lock_open_rounded,
+          ),
+        ],
+        if (_error != null) ...[
+          const SizedBox(height: 14),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: TradeXColors.error.withValues(alpha: .08),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: TradeXColors.error.withValues(alpha: .3),
+              ),
+            ),
+            child: Text(
+              _error!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: TradeXColors.error, fontSize: 12),
+            ),
+          ),
+        ],
+        const SizedBox(height: 12),
+        TextButton.icon(
+          onPressed: _busy ? null : widget.onSignOut,
+          icon: const Icon(Icons.login_rounded, size: 18),
+          label: const Text('Sign in another way'),
+        ),
+        Text(
+          'Your quick-unlock credential stays protected on this device.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: context.palette.secondaryText, fontSize: 11),
+        ),
+      ],
+    );
+    if (widget.showAsDialog) {
+      return AlertDialog(
+        scrollable: true,
+        content: SizedBox(width: 340, child: form),
+      );
+    }
     return TradeXAuthPage(
       title: 'Quick Unlock',
       subtitle: biometric
@@ -144,136 +277,7 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
           : 'Enter your private 4-digit passcode to continue.',
       securityDecor: true,
       keepDecorationFixedOnKeyboard: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 82,
-            height: 82,
-            decoration: BoxDecoration(
-              color: context.palette.goldSoft,
-              shape: BoxShape.circle,
-              border: Border.all(color: context.palette.gold),
-            ),
-            child: Icon(
-              biometric
-                  ? Icons.fingerprint_rounded
-                  : Icons.lock_outline_rounded,
-              color: context.palette.goldText,
-              size: 44,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            biometric ? 'Unlock with $_biometricLabel' : 'Enter Passcode',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: context.palette.primaryText,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 18),
-          if (hasBoth) ...[
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(
-                    value: 'BIOMETRIC',
-                    icon: Icon(Icons.fingerprint_rounded),
-                    label: Text('Fingerprint'),
-                  ),
-                  ButtonSegment(
-                    value: 'PIN',
-                    icon: Icon(Icons.pin_rounded),
-                    label: Text('Passcode'),
-                  ),
-                ],
-                selected: {_method},
-                onSelectionChanged: _busy
-                    ? null
-                    : (selection) => setState(() {
-                        _method = selection.first;
-                        _pinController.clear();
-                        _error = null;
-                      }),
-              ),
-            ),
-            const SizedBox(height: 18),
-          ],
-          if (biometric)
-            TradeXGoldButton(
-              label: _busy ? 'Verifying…' : 'Use $_biometricLabel',
-              onPressed: _unlockWithBiometrics,
-              loading: _busy,
-              icon: Icons.fingerprint_rounded,
-            )
-          else ...[
-            TextField(
-              controller: _pinController,
-              autofocus: true,
-              obscureText: true,
-              keyboardType: TextInputType.number,
-              maxLength: 4,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: context.palette.primaryText,
-                fontSize: 25,
-                letterSpacing: 12,
-              ),
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onSubmitted: (_) => _unlockWithPin(),
-              decoration: const InputDecoration(
-                labelText: 'Enter passcode',
-                counterText: '',
-                hintText: '••••',
-                prefixIcon: Icon(Icons.pin_outlined),
-              ),
-            ),
-            const SizedBox(height: 14),
-            TradeXGoldButton(
-              label: _busy ? 'Unlocking…' : 'Unlock TradeX',
-              onPressed: _unlockWithPin,
-              loading: _busy,
-              icon: Icons.lock_open_rounded,
-            ),
-          ],
-          if (_error != null) ...[
-            const SizedBox(height: 14),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: TradeXColors.error.withValues(alpha: .08),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: TradeXColors.error.withValues(alpha: .3),
-                ),
-              ),
-              child: Text(
-                _error!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: TradeXColors.error, fontSize: 12),
-              ),
-            ),
-          ],
-          const SizedBox(height: 12),
-          TextButton.icon(
-            onPressed: _busy ? null : widget.onSignOut,
-            icon: const Icon(Icons.login_rounded, size: 18),
-            label: const Text('Sign in another way'),
-          ),
-          Text(
-            'Your quick-unlock credential stays protected on this device.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: context.palette.secondaryText,
-              fontSize: 11,
-            ),
-          ),
-        ],
-      ),
+      child: form,
     );
   }
 }

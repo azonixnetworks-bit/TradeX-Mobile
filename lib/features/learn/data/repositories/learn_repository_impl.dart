@@ -91,6 +91,23 @@ class LearnRepositoryImpl implements LearnRepository {
   }
 
   @override
+  Future<Set<String>> availablePremiumCourseLanguages() async {
+    final codes = <String>{};
+    var lastPage = 1;
+    for (var page = 1; page <= lastPage; page++) {
+      final payload = await _data(
+        '/api/v1/education/courses?access_level=PREMIUM&per_page=50&page=$page',
+      );
+      lastPage = number(map(payload['pagination'])['last_page']);
+      for (final item in list(payload['items'])) {
+        final code = text(map(item)['language_code']).trim().toLowerCase();
+        if (code.isNotEmpty) codes.add(code);
+      }
+    }
+    return codes;
+  }
+
+  @override
   Future<JsonMap> course(String uuid) =>
       _data('/api/v1/education/courses/$uuid');
 

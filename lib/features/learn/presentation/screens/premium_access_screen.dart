@@ -11,6 +11,7 @@ class PremiumAccessScreen extends StatefulWidget {
 class _PremiumAccessScreenState extends State<PremiumAccessScreen> {
   late Future<JsonMap> future = widget.repository.premiumAccess();
   String? selectedProductUuid;
+  bool _preparingCheckout = false;
 
   @override
   Widget build(BuildContext context) => _LearnScaffold(
@@ -102,7 +103,9 @@ class _PremiumAccessScreenState extends State<PremiumAccessScreen> {
               const SizedBox(height: 14),
               FilledButton.icon(
                 key: const ValueKey('education-premium-product-card'),
-                onPressed: LearnRepository.text(selected['uuid']).isEmpty
+                onPressed:
+                    _preparingCheckout ||
+                        LearnRepository.text(selected['uuid']).isEmpty
                     ? null
                     : () => _prepareCheckout(
                         LearnRepository.text(selected['uuid']),
@@ -165,24 +168,54 @@ class _PremiumAccessScreenState extends State<PremiumAccessScreen> {
   }
 
   Future<void> _prepareCheckout(String productUuid) async {
-    final language = await _choosePurchaseLanguage();
-    if (language == null || !mounted) return;
-    await widget.repository.updateLanguage(language);
-    if (!mounted) return;
-    await _openCheckout(productUuid);
+    if (_preparingCheckout) return;
+    setState(() => _preparingCheckout = true);
+    try {
+      final available = await widget.repository
+          .availablePremiumCourseLanguages();
+      if (!mounted) return;
+      if (available.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'No Premium course languages are currently available.',
+            ),
+          ),
+        );
+        return;
+      }
+      final language = await _choosePurchaseLanguage(available);
+      if (language == null || !mounted) return;
+      await widget.repository.updateLanguage(language);
+      if (!mounted) return;
+      await _openCheckout(productUuid);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not prepare checkout. Please try again.'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _preparingCheckout = false);
+    }
   }
 
-  Future<String?> _choosePurchaseLanguage() async {
-    var selected = 'en';
-    const languages = <(String, String)>[
-      ('en', 'English'),
-      ('ta', 'Tamil'),
-      ('si', 'Sinhala'),
-      ('hi', 'Hindi'),
-      ('ml', 'Malayalam'),
-      ('te', 'Telugu'),
-      ('ur', 'Urdu'),
+  Future<String?> _choosePurchaseLanguage(Set<String> available) {
+    const labels = {
+      'en': 'English',
+      'ta': 'Tamil',
+      'si': 'Sinhala',
+      'hi': 'Hindi',
+      'ml': 'Malayalam',
+      'te': 'Telugu',
+      'ur': 'Urdu',
+    };
+    final languages = [
+      for (final code in available) (code, labels[code] ?? code.toUpperCase()),
     ];
+    final current = widget.repository.courseLanguage.trim().toLowerCase();
+    var selected = available.contains(current) ? current : languages.first.$1;
     return showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,

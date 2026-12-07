@@ -5,6 +5,7 @@ abstract interface class LearnRepository {
   Future<JsonMap> languages();
   Future<void> updateLanguage(String languageCode);
   Future<JsonMap> courses({String search = '', String access = ''});
+  Future<Set<String>> availablePremiumCourseLanguages();
   Future<JsonMap> course(String uuid);
   Future<JsonMap> module(String uuid);
   Future<JsonMap> lesson(String uuid);

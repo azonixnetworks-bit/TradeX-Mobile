@@ -129,10 +129,11 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
         overlays: const [SystemUiOverlay.bottom],
       ),
     );
-    if (_rememberedUnlockAvailable &&
-        widget.quickUnlockConfig?.hasBiometric == true) {
+    if (_rememberedUnlockAvailable) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _quickUnlock();
+        if (mounted && _stage == _LoginStage.method) {
+          unawaited(_quickUnlock());
+        }
       });
     }
     final saved = widget.initialMobileLogin;
@@ -199,17 +200,18 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
         return;
       }
       if (config.hasPasscode) {
-        await Navigator.of(context).push<void>(
-          MaterialPageRoute(
-            builder: (routeContext) => QuickUnlockScreen(
-              config: config,
-              quickUnlockService: widget.quickUnlockService,
-              onUnlocked: () async {
-                await widget.onQuickUnlock!();
-                if (routeContext.mounted) Navigator.of(routeContext).pop();
-              },
-              onSignOut: () async => Navigator.of(routeContext).pop(),
-            ),
+        await showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder: (routeContext) => QuickUnlockScreen(
+            config: config,
+            quickUnlockService: widget.quickUnlockService,
+            showAsDialog: true,
+            onUnlocked: () async {
+              await widget.onQuickUnlock!();
+              if (routeContext.mounted) Navigator.of(routeContext).pop();
+            },
+            onSignOut: () async => Navigator.of(routeContext).pop(),
           ),
         );
         return;
@@ -569,7 +571,11 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
                 ? Icons.fingerprint_rounded
                 : Icons.pin_rounded,
           ),
-          label: const Text('Use Quick Unlock'),
+          label: Text(
+            widget.quickUnlockConfig!.hasBiometric
+                ? 'Use fingerprint'
+                : 'Enter passcode',
+          ),
         ),
       ],
       if (_busy)
