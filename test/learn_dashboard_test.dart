@@ -541,6 +541,43 @@ void main() {
     }
   });
 
+  testWidgets(
+    'curriculum banner falls back to the uploaded active lesson image',
+    (tester) async {
+      final repository = LearnRepository(_CourseDetailsApiClient());
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CourseCurriculumScreen(
+            repository: repository,
+            course: const {'title': 'TradeX Course'},
+            modules: const [
+              {
+                'uuid': 'module-one',
+                'lessons': [
+                  {
+                    'uuid': 'lesson-one',
+                    'thumbnail_url': 'https://example.test/uploaded.png',
+                    'progress': {'status': 'IN_PROGRESS'},
+                  },
+                ],
+              },
+            ],
+          ),
+        ),
+      );
+      final banner = find.byWidgetPredicate(
+        (widget) => widget is CourseThumbnail && widget.isCourseBanner,
+      );
+      expect(
+        tester.widget<CourseThumbnail>(banner).thumbnailPath,
+        'https://example.test/uploaded.png',
+      );
+      final size = tester.getSize(banner);
+      expect(size.width / size.height, closeTo(16 / 9, 0.01));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('every subject course card renders its backend thumbnail', (
     tester,
   ) async {

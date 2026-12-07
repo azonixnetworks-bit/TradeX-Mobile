@@ -327,8 +327,11 @@ class ContinueLearningCard extends StatelessWidget {
         percent >= 100 ||
         LearnRepository.text(item['status']).toUpperCase() == 'COMPLETED';
     final thumbnail = LearnRepository.text(
-      course['thumbnail_url'],
-      LearnRepository.text(course['thumbnail_path']),
+      learningThumbnailSource(course),
+      LearnRepository.text(
+        learningThumbnailSource(lesson),
+        learningThumbnailSource(module),
+      ),
     );
     return PremiumLearningCard(
       key: const ValueKey('continue-learning-card'),
@@ -342,6 +345,7 @@ class ContinueLearningCard extends StatelessWidget {
             thumbnailPath: thumbnail,
             height: horizontal ? 150 : 154,
             width: horizontal ? 245 : double.infinity,
+            isCourseBanner: true,
             showPlay: true,
           );
           final details = Padding(

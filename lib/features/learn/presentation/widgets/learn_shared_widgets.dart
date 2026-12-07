@@ -699,10 +699,15 @@ class _CourseModulePreviewCard extends StatelessWidget {
 }
 
 class _CurriculumSummaryCard extends StatelessWidget {
-  const _CurriculumSummaryCard({required this.course, required this.modules});
+  const _CurriculumSummaryCard({
+    required this.course,
+    required this.modules,
+    required this.continueLesson,
+  });
 
   final JsonMap course;
   final List<dynamic> modules;
+  final JsonMap continueLesson;
 
   @override
   Widget build(BuildContext context) {
@@ -710,15 +715,19 @@ class _CurriculumSummaryCard extends StatelessWidget {
     final lessonCount = LearnRepository.number(progress['total_lessons']);
     final percent = LearnRepository.number(progress['percent']).clamp(0, 100);
     final thumbnail = LearnRepository.text(
-      course['thumbnail_url'],
-      LearnRepository.text(course['thumbnail_path']),
+      _thumbnailValue(course),
+      _thumbnailValue(continueLesson),
     );
     return _PremiumCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (thumbnail.isNotEmpty) ...[
-            CourseThumbnail(thumbnailPath: thumbnail, height: 128),
+            CourseThumbnail(
+              thumbnailPath: thumbnail,
+              height: 128,
+              isCourseBanner: true,
+            ),
             const SizedBox(height: 12),
           ],
           Text(

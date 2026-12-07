@@ -1,5 +1,11 @@
 part of '../learn_dashboard_widgets.dart';
 
+String learningThumbnailSource(Map<String, dynamic> item) =>
+    LearnRepository.text(
+      item['thumbnail_url'],
+      LearnRepository.text(item['thumbnail_path']),
+    );
+
 class CourseThumbnail extends StatelessWidget {
   const CourseThumbnail({
     super.key,
@@ -8,6 +14,7 @@ class CourseThumbnail extends StatelessWidget {
     this.width = double.infinity,
     this.showPlay = false,
     this.durationSeconds = 0,
+    this.isCourseBanner = false,
   });
 
   final String thumbnailPath;
@@ -15,16 +22,21 @@ class CourseThumbnail extends StatelessWidget {
   final double width;
   final bool showPlay;
   final int durationSeconds;
+  final bool isCourseBanner;
 
   @override
   Widget build(BuildContext context) {
     final url = _thumbnailUrl(thumbnailPath);
-    final fallback = const _TradingThumbnailFallback();
-    return ClipRRect(
+    final fallback = isCourseBanner
+        ? ColoredBox(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          )
+        : const _TradingThumbnailFallback();
+    final image = ClipRRect(
       borderRadius: BorderRadius.circular(15),
       child: SizedBox(
         width: width,
-        height: height,
+        height: isCourseBanner ? null : height,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -35,23 +47,32 @@ class CourseThumbnail extends StatelessWidget {
                 url,
                 fit: BoxFit.cover,
                 cacheWidth: 900,
-                gaplessPlayback: true,
+                gaplessPlayback: !isCourseBanner,
                 errorBuilder: (_, _, _) => fallback,
-                loadingBuilder: (context, child, progress) =>
-                    progress == null ? child : fallback,
+                frameBuilder: isCourseBanner
+                    ? (context, child, frame, synchronouslyLoaded) =>
+                          synchronouslyLoaded || frame != null
+                          ? child
+                          : fallback
+                    : null,
+                loadingBuilder: isCourseBanner
+                    ? null
+                    : (context, child, progress) =>
+                          progress == null ? child : fallback,
               ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: .48),
-                  ],
+            if (!isCourseBanner)
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: .48),
+                    ],
+                  ),
                 ),
               ),
-            ),
             if (showPlay)
               Center(
                 child: Container(
@@ -98,6 +119,12 @@ class CourseThumbnail extends StatelessWidget {
         ),
       ),
     );
+    return isCourseBanner
+        ? SizedBox(
+            width: width,
+            child: AspectRatio(aspectRatio: 16 / 9, child: image),
+          )
+        : image;
   }
 }
 

@@ -206,6 +206,7 @@ class _CourseCurriculumScreenState extends State<CourseCurriculumScreen> {
           _CurriculumSummaryCard(
             course: widget.course,
             modules: widget.modules,
+            continueLesson: continueLesson,
           ),
           const SizedBox(height: 14),
           if (modules.isEmpty)
