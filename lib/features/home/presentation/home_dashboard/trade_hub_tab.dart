@@ -1,7 +1,26 @@
 part of '../home_dashboard_screen.dart';
 
 class _TradeHubTab extends StatelessWidget {
-  const _TradeHubTab({super.key});
+  const _TradeHubTab({super.key, required this.cardVisibility});
+
+  final Future<bool> cardVisibility;
+
+  static Future<bool> loadInvestmentCardVisibility(ApiGateway api) async {
+    try {
+      final response = await api.getJson('/api/v1/investments/card-visibility');
+      final data = response['data'];
+      return data is Map && data['visible'] == true;
+    } on UserFacingException {
+      return false;
+    }
+  }
+
+  static const _investment = _TradeHubItem(
+    'investments',
+    'Investments',
+    'View portfolio and investment records',
+    Icons.diamond_outlined,
+  );
 
   static const _items = <_TradeHubItem>[
     _TradeHubItem(
@@ -10,13 +29,6 @@ class _TradeHubTab extends StatelessWidget {
       'Track plans, trades and performance',
       Icons.menu_book_rounded,
     ),
-    if (investmentsEnabled)
-      _TradeHubItem(
-        'investments',
-        'Investments',
-        'View portfolio and investment records',
-        Icons.diamond_outlined,
-      ),
     _TradeHubItem(
       'funded-advisor',
       'Funded Account Adviser',
@@ -87,27 +99,35 @@ class _TradeHubTab extends StatelessWidget {
             ),
           ),
           const SizedBox(height: TradeXSpacing.lg),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              const gap = TradeXSpacing.sm;
-              final columns = constraints.maxWidth >= 680 ? 3 : 2;
-              final width =
-                  (constraints.maxWidth - gap * (columns - 1)) / columns;
-              return Wrap(
-                spacing: gap,
-                runSpacing: gap,
-                children: [
-                  for (final item in _items)
-                    SizedBox(
-                      width: width,
-                      child: _TradeHubCard(
-                        item: item,
-                        onTap: () => _open(context, item),
+          FutureBuilder<bool>(
+            future: cardVisibility,
+            builder: (context, snapshot) => LayoutBuilder(
+              builder: (context, constraints) {
+                const gap = TradeXSpacing.sm;
+                final columns = constraints.maxWidth >= 680 ? 3 : 2;
+                final width =
+                    (constraints.maxWidth - gap * (columns - 1)) / columns;
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: [
+                    for (final item in [
+                      ..._items,
+                      if (snapshot.connectionState == ConnectionState.done &&
+                          snapshot.data == true)
+                        _investment,
+                    ])
+                      SizedBox(
+                        width: width,
+                        child: _TradeHubCard(
+                          item: item,
+                          onTap: () => _open(context, item),
+                        ),
                       ),
-                    ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -119,7 +139,9 @@ class _TradeHubTab extends StatelessWidget {
     openTradeXFeature(
       context,
       CatalogDependenciesRegistry.current,
-      featureById(item.featureId),
+      item.featureId == investmentFeatureSpec.id
+          ? investmentFeatureSpec
+          : featureById(item.featureId),
     );
   }
 }

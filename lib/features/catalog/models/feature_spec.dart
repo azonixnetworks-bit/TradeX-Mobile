@@ -4,10 +4,6 @@ import '../../../core/theme/tradex_icons.dart';
 
 enum FeatureKind { collection, detail, action, local }
 
-// Temporary release gate. Keep the investment module source intact so it can
-// be enabled in a future build without rebuilding the feature from scratch.
-const investmentsEnabled = false;
-
 @immutable
 class FeatureSpec {
   const FeatureSpec({
@@ -29,16 +25,20 @@ class FeatureSpec {
   final FeatureKind kind;
 }
 
+const investmentFeatureSpec = FeatureSpec(
+  id: 'investments',
+  group: 'Investments',
+  title: 'Investments',
+  subtitle: 'View portfolio and investment records',
+  icon: Icons.diamond_outlined,
+  kind: FeatureKind.local,
+);
+
+// The general catalog keeps its own release gate. The Trade card uses the server setting.
+const investmentsEnabled = false;
+
 const tradeXFeatureSpecs = <FeatureSpec>[
-  if (investmentsEnabled)
-    FeatureSpec(
-      id: 'investments',
-      group: 'Investments',
-      title: 'Investments',
-      subtitle: 'Read-only portfolio, records, performance and agreements',
-      icon: Icons.diamond_outlined,
-      kind: FeatureKind.local,
-    ),
+  if (investmentsEnabled) investmentFeatureSpec,
   FeatureSpec(
     id: 'economic-news',
     group: 'Home & Market',

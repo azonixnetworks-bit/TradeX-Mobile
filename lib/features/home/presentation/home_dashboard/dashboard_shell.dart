@@ -98,7 +98,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
   void _selectTab(int index) {
     if (index == _navigationCubit.state) return;
     setState(() {
-      _tabPages[index] ??= _buildTab(index);
+      if (index == 4 || _tabPages[index] == null) {
+        _tabPages[index] = _buildTab(index);
+      }
     });
     _navigationCubit.select(index);
     const modules = <String>[
@@ -179,7 +181,12 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       learnRepository: widget.dependencies.learnRepository,
       withdrawalDraftStore: widget.dependencies.withdrawalDraftStore,
     ),
-    4 => const _TradeHubTab(key: PageStorageKey('trade-tab')),
+    4 => _TradeHubTab(
+      key: const PageStorageKey('trade-tab'),
+      cardVisibility: _TradeHubTab.loadInvestmentCardVisibility(
+        widget.dependencies.apiGateway,
+      ),
+    ),
     _ => _ProfileTab(
       key: const PageStorageKey('profile-tab'),
       onActionTap: _openAction,
