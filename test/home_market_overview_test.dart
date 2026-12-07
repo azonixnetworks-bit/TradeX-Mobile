@@ -122,7 +122,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Latest 5 · 7 instruments'), findsOneWidget);
+    expect(find.text('Showing 10 · 13 loaded'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('home-screener-results-crypto')),
       findsOneWidget,
@@ -305,6 +305,22 @@ class _HomeMarketApiClient extends TradeXApiClient {
   @override
   Future<Map<String, dynamic>> getJson(String path) async {
     requestedPaths.add(path);
+    if (path.startsWith('/api/v1/screener/symbols')) {
+      final query = Uri.parse('https://local$path').queryParameters;
+      final crypto = query['market'] == 'CRYPTO';
+      final futures = query['segment'] == 'FUTURES';
+      return {
+        'data': {
+          'symbols': [
+            if (crypto && !futures)
+              for (var index = 0; index < 12; index++)
+                {'symbol': 'CRYPTO$index'},
+            if (crypto && futures) {'symbol': 'CRYPTO0'},
+          ],
+          'pagination': {'has_more': false},
+        },
+      };
+    }
     if (path.startsWith('/api/v1/screener/results')) {
       final query = Uri.parse('https://local$path').queryParameters;
       final region = query['region'];

@@ -30,6 +30,87 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
   List<_HomeScreenerQuote> _quotes = const [];
   final ScrollController _marketTabsController = ScrollController();
   Timer? _timer;
+  Timer? _searchDebounce;
+  final _searchController = TextEditingController();
+  String _search = '';
+
+  void _changeSearch(String value) {
+    final search = value.trim().toUpperCase();
+    if (search == _search) return;
+    _searchDebounce?.cancel();
+    setState(() {
+      _search = search;
+      _resetCatalog();
+    });
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      _searchDebounce = null;
+      _fetchCatalog();
+    });
+  }
+
+  final _catalog = <String, _HomeScreenerQuote>{};
+  int _catalogGeneration = 0;
+  int _page = 1;
+  String _segment = 'SPOT';
+  bool _more = true;
+  bool _fetchingCatalog = false;
+  bool _catalogFailed = false;
+
+  void _resetCatalog() {
+    _catalogGeneration++;
+    _catalog.clear();
+    _page = 1;
+    _segment = 'SPOT';
+    _more = true;
+    _fetchingCatalog = false;
+    _catalogFailed = false;
+    _updatedAt = null;
+  }
+
+  Future<void> _fetchCatalog() async {
+    if (_fetchingCatalog || !_more || _searchDebounce?.isActive == true) return;
+    final generation = _catalogGeneration;
+    final region = _market == 'STOCKS' ? '&region=$_stockRegion' : '';
+    final segment = _market == 'CRYPTO' ? '&segment=$_segment' : '';
+    setState(() {
+      _fetchingCatalog = true;
+      _catalogFailed = false;
+    });
+    try {
+      final response = await widget.apiClient.getJson(
+        '/api/v1/screener/symbols?market=$_market$region$segment'
+        '&page=$_page&per_page=50&search=${Uri.encodeQueryComponent(_search)}',
+      );
+      if (!mounted || generation != _catalogGeneration) return;
+      final data = _screenerMap(response['data']);
+      setState(() {
+        for (final json in _screenerRows(data['symbols'])) {
+          final quote = _HomeScreenerQuote.fromJson({
+            ...json,
+            if (_market == 'CRYPTO') 'segment': _segment,
+          });
+          if (quote.symbol.isNotEmpty) _catalog[quote.identity] = quote;
+        }
+        if (_screenerMap(data['pagination'])['has_more'] == true) {
+          _page++;
+        } else if (_market == 'CRYPTO' && _segment == 'SPOT') {
+          _segment = 'FUTURES';
+          _page = 1;
+        } else {
+          _more = false;
+        }
+        _fetchingCatalog = false;
+      });
+      if (_more && _page == 1) await _fetchCatalog();
+    } catch (_) {
+      if (!mounted || generation != _catalogGeneration) return;
+      setState(() {
+        _fetchingCatalog = false;
+        _catalogFailed = true;
+      });
+    }
+  }
+
   bool _loading = true;
   int _requestVersion = 0;
   String? _error;
@@ -103,7 +184,9 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
         _quotes = rows;
         _loading = false;
         _error = null;
-        _updatedAt = DateTime.now();
+        _updatedAt = DateTime.tryParse(
+          data['generated_at_utc']?.toString() ?? '',
+        )?.toLocal();
       });
     } catch (_) {
       if (!mounted ||
@@ -118,6 +201,10 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
           _error = '$requestedMarket live data is temporarily unavailable.';
         }
       });
+    } finally {
+      if (mounted && requestVersion == _requestVersion && !silent) {
+        await _fetchCatalog();
+      }
     }
   }
 
@@ -125,6 +212,7 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
     if (market == _market) return;
     setState(() {
       _market = market;
+      _resetCatalog();
       _quotes = const [];
       _loading = true;
       _error = null;
@@ -160,6 +248,7 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
     if (region == _stockRegion) return;
     setState(() {
       _stockRegion = region;
+      _resetCatalog();
       _quotes = const [];
       _loading = true;
       _error = null;
@@ -189,6 +278,8 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
+    _searchDebounce?.cancel();
+    _searchController.dispose();
     _marketTabsController.dispose();
     super.dispose();
   }
@@ -227,7 +318,7 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
                   ),
                 ),
                 child: Text(
-                  'LIVE · 15S',
+                  'QUOTES · 15S',
                   style: TextStyle(
                     color: palette.success,
                     fontSize: 9,
@@ -236,6 +327,29 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const ValueKey('home-screener-search'),
+            controller: _searchController,
+            maxLength: 30,
+            textInputAction: TextInputAction.search,
+            onChanged: _changeSearch,
+            decoration: InputDecoration(
+              hintText: 'Search symbol or instrument',
+              counterText: '',
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: _search.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Clear search',
+                      onPressed: () {
+                        _searchController.clear();
+                        _changeSearch('');
+                      },
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+            ),
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -335,23 +449,44 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
         child: Center(child: CircularProgressIndicator()),
       );
     }
-    if (_error != null && _quotes.isEmpty) {
+    if (_search.isEmpty &&
+        _error != null &&
+        _quotes.isEmpty &&
+        _catalog.isEmpty) {
       return _HomeScreenerMessage(message: _error!, onRetry: _load);
     }
-    if (_quotes.isEmpty) {
+    if (_search.isEmpty && _quotes.isEmpty && _catalog.isEmpty) {
       return const _HomeScreenerMessage(
         message: 'No live instruments are available for this market.',
       );
     }
 
-    final visibleRows = math.min(5, _quotes.length);
+    final byIdentity = {for (final quote in _quotes) quote.identity: quote};
+    for (final entry in _catalog.entries) {
+      byIdentity.putIfAbsent(entry.key, () => entry.value);
+    }
+    final rows = byIdentity.values.toList(growable: false);
+    if (_search.isNotEmpty && rows.isEmpty) {
+      if (_catalogFailed) {
+        return _HomeScreenerMessage(
+          message: 'Search is temporarily unavailable.',
+          onRetry: ({bool silent = false}) => _fetchCatalog(),
+        );
+      }
+      return _HomeScreenerMessage(
+        message: _more
+            ? 'Searching instruments...'
+            : 'No matching instruments.',
+      );
+    }
+    final visibleRows = math.min(10, rows.length);
     return Column(
       children: [
         Row(
           children: [
             Expanded(
               child: Text(
-                'Latest $visibleRows · ${_quotes.length} instruments',
+                'Showing $visibleRows · ${rows.length} loaded',
                 key: const ValueKey('home-screener-count'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -374,18 +509,31 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
         SizedBox(
           key: const ValueKey('home-screener-results-viewport'),
           height: visibleRows * 53.0,
-          child: ListView.separated(
-            key: ValueKey('home-screener-results-${_market.toLowerCase()}'),
-            physics: const BouncingScrollPhysics(),
-            itemCount: _quotes.length,
-            separatorBuilder: (_, _) =>
-                Divider(height: 1, color: palette.border),
-            itemBuilder: (context, index) => _HomeScreenerRow(
-              quote: _quotes[index],
-              onTap: () => _openChart(_quotes[index]),
+          child: NotificationListener<ScrollUpdateNotification>(
+            onNotification: (event) {
+              if (event.metrics.extentAfter < 530 && !_catalogFailed) {
+                _fetchCatalog();
+              }
+              return false;
+            },
+            child: ListView.separated(
+              key: ValueKey('home-screener-results-${_market.toLowerCase()}'),
+              physics: const BouncingScrollPhysics(),
+              itemCount: rows.length,
+              separatorBuilder: (_, _) =>
+                  Divider(height: 1, color: palette.border),
+              itemBuilder: (context, index) => _HomeScreenerRow(
+                quote: rows[index],
+                onTap: () => _openChart(rows[index]),
+              ),
             ),
           ),
         ),
+        if (_catalogFailed || (_more && rows.length <= visibleRows))
+          TextButton(
+            onPressed: _fetchingCatalog ? null : _fetchCatalog,
+            child: Text(_catalogFailed ? 'Retry instruments' : 'Load more'),
+          ),
       ],
     );
   }
@@ -401,9 +549,15 @@ class _HomeScreenerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final positive = quote.changePercent >= 0;
-    final movement = positive ? palette.success : palette.error;
+    final movement = !quote.hasQuote
+        ? palette.secondaryText
+        : positive
+        ? palette.success
+        : palette.error;
     return InkWell(
-      key: ValueKey('home-screener-quote-${quote.symbol}'),
+      key: ValueKey(
+        'home-screener-quote-${quote.segment == 'FUTURES' ? quote.identity : quote.symbol}',
+      ),
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: SizedBox(
@@ -469,7 +623,9 @@ class _HomeScreenerRow extends StatelessWidget {
             SizedBox(
               width: 62,
               child: Text(
-                '${positive ? '+' : ''}${quote.changePercent.toStringAsFixed(2)}%',
+                quote.hasQuote
+                    ? '${positive ? '+' : ''}${quote.changePercent.toStringAsFixed(2)}%'
+                    : '—',
                 textAlign: TextAlign.right,
                 style: TextStyle(
                   color: movement,
@@ -529,6 +685,8 @@ class _HomeScreenerQuote {
     required this.price,
     required this.changePercent,
     required this.trend,
+    required this.segment,
+    required this.hasQuote,
     required this.exchange,
     required this.tradingViewSymbol,
   });
@@ -538,7 +696,11 @@ class _HomeScreenerQuote {
         symbol: json['symbol']?.toString().trim().toUpperCase() ?? '',
         price: _screenerNumber(json['close'] ?? json['price']),
         changePercent: _screenerNumber(json['change_percent']),
-        trend: json['trend']?.toString().trim().toUpperCase() ?? 'LIVE',
+        segment: json['segment']?.toString() ?? '',
+        hasQuote: json['change_percent'] != null,
+        trend:
+            json['trend']?.toString().trim().toUpperCase() ??
+            (json['segment']?.toString() ?? 'QUOTE UNAVAILABLE'),
         exchange: json['exchange']?.toString().trim().toUpperCase() ?? '',
         tradingViewSymbol:
             json['tradingview_symbol']?.toString().trim().toUpperCase() ?? '',
@@ -548,6 +710,9 @@ class _HomeScreenerQuote {
   final double price;
   final double changePercent;
   final String trend;
+  final String segment;
+  final bool hasQuote;
+  String get identity => '${segment == 'FUTURES' ? segment : ''}:$symbol';
   final String exchange;
   final String tradingViewSymbol;
 }
@@ -556,6 +721,9 @@ String _screenerTradingViewSymbol({
   required String market,
   required _HomeScreenerQuote quote,
 }) {
+  if (market == 'CRYPTO' && quote.segment == 'FUTURES') {
+    return 'BINANCE:${quote.symbol}.P';
+  }
   if (quote.tradingViewSymbol.contains(':')) return quote.tradingViewSymbol;
   final symbol = quote.symbol.replaceAll(RegExp(r'[^A-Z0-9._-]'), '');
   final resolved = const TradeIdeaTradingViewSymbolResolver().resolve(
