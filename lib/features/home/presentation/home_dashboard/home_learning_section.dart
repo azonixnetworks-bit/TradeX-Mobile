@@ -155,7 +155,12 @@ class _PremiumLockedLearningCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 11),
-              _GoldButton(label: 'Unlock Premium', onTap: onUnlock),
+              FilledButton.icon(
+                onPressed: onUnlock,
+                label: const Text('Unlock Premium'),
+                icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+                iconAlignment: IconAlignment.end,
+              ),
             ],
           ),
         ),

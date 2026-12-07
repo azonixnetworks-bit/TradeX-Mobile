@@ -322,6 +322,10 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final backgroundBrightness = ThemeData.estimateBrightnessForColor(
+      theme.scaffoldBackgroundColor,
+    );
     return BlocProvider.value(
       value: _navigationCubit,
       child: BlocBuilder<HomeNavigationCubit, int>(
@@ -330,80 +334,95 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) unawaited(AppBackgroundService.moveToBackground());
           },
-          child: Scaffold(
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-            body: SafeArea(
-              child: Column(
-                children: [
-                  _DashboardTopBar(
-                    onNotifications: () => _openAction('notifications'),
-                  ),
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.translucent,
-                      onHorizontalDragStart: _beginHorizontalSwipe,
-                      onHorizontalDragUpdate: _updateHorizontalSwipe,
-                      onHorizontalDragEnd: _finishHorizontalSwipe,
-                      onHorizontalDragCancel: () => _horizontalDragDistance = 0,
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: _SmoothIndexedStack(
-                              key: const ValueKey('main-menu-page-view'),
-                              index: selectedTab,
-                              children: List<Widget>.generate(
-                                6,
-                                (index) => TickerMode(
-                                  enabled: index == selectedTab,
-                                  child:
-                                      _tabPages[index] ??
-                                      const SizedBox.shrink(),
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarBrightness: backgroundBrightness,
+              statusBarIconBrightness: backgroundBrightness == Brightness.light
+                  ? Brightness.dark
+                  : Brightness.light,
+            ),
+            child: Scaffold(
+              backgroundColor: theme.scaffoldBackgroundColor,
+              body: SafeArea(
+                child: Column(
+                  children: [
+                    if (selectedTab == 0)
+                      _DashboardTopBar(
+                        onNotifications: () => _openAction('notifications'),
+                      ),
+                    Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onHorizontalDragStart: _beginHorizontalSwipe,
+                        onHorizontalDragUpdate: _updateHorizontalSwipe,
+                        onHorizontalDragEnd: _finishHorizontalSwipe,
+                        onHorizontalDragCancel: () =>
+                            _horizontalDragDistance = 0,
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: _SmoothIndexedStack(
+                                key: const ValueKey('main-menu-page-view'),
+                                index: selectedTab,
+                                children: List<Widget>.generate(
+                                  6,
+                                  (index) => TickerMode(
+                                    enabled: index == selectedTab,
+                                    child:
+                                        _tabPages[index] ??
+                                        const SizedBox.shrink(),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          if (selectedTab > 0)
-                            Positioned(
-                              left: 0,
-                              top: 0,
-                              bottom: 0,
-                              width: 24,
-                              child: GestureDetector(
-                                key: const ValueKey('dashboard-swipe-previous'),
-                                behavior: HitTestBehavior.translucent,
-                                onHorizontalDragStart: _beginHorizontalSwipe,
-                                onHorizontalDragUpdate: _updateHorizontalSwipe,
-                                onHorizontalDragEnd: _finishHorizontalSwipe,
-                                onHorizontalDragCancel: () =>
-                                    _horizontalDragDistance = 0,
+                            if (selectedTab > 0)
+                              Positioned(
+                                left: 0,
+                                top: 0,
+                                bottom: 0,
+                                width: 24,
+                                child: GestureDetector(
+                                  key: const ValueKey(
+                                    'dashboard-swipe-previous',
+                                  ),
+                                  behavior: HitTestBehavior.translucent,
+                                  onHorizontalDragStart: _beginHorizontalSwipe,
+                                  onHorizontalDragUpdate:
+                                      _updateHorizontalSwipe,
+                                  onHorizontalDragEnd: _finishHorizontalSwipe,
+                                  onHorizontalDragCancel: () =>
+                                      _horizontalDragDistance = 0,
+                                ),
                               ),
-                            ),
-                          if (selectedTab < 5)
-                            Positioned(
-                              right: 0,
-                              top: 0,
-                              bottom: 0,
-                              width: 24,
-                              child: GestureDetector(
-                                key: const ValueKey('dashboard-swipe-next'),
-                                behavior: HitTestBehavior.translucent,
-                                onHorizontalDragStart: _beginHorizontalSwipe,
-                                onHorizontalDragUpdate: _updateHorizontalSwipe,
-                                onHorizontalDragEnd: _finishHorizontalSwipe,
-                                onHorizontalDragCancel: () =>
-                                    _horizontalDragDistance = 0,
+                            if (selectedTab < 5)
+                              Positioned(
+                                right: 0,
+                                top: 0,
+                                bottom: 0,
+                                width: 24,
+                                child: GestureDetector(
+                                  key: const ValueKey('dashboard-swipe-next'),
+                                  behavior: HitTestBehavior.translucent,
+                                  onHorizontalDragStart: _beginHorizontalSwipe,
+                                  onHorizontalDragUpdate:
+                                      _updateHorizontalSwipe,
+                                  onHorizontalDragEnd: _finishHorizontalSwipe,
+                                  onHorizontalDragCancel: () =>
+                                      _horizontalDragDistance = 0,
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            bottomNavigationBar: _DashboardNavBar(
-              selectedIndex: selectedTab,
-              onChanged: _selectTab,
+              bottomNavigationBar: _DashboardNavBar(
+                selectedIndex: selectedTab,
+                onChanged: _selectTab,
+              ),
             ),
           ),
         ),

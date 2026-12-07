@@ -351,6 +351,10 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
                     ),
             ),
           ),
+          if (_search.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _buildMarketBody(palette),
+          ],
           const SizedBox(height: 12),
           SizedBox(
             height: 40,
@@ -419,31 +423,33 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
               ),
             ),
           ],
-          const SizedBox(height: 12),
-          GestureDetector(
-            key: const ValueKey('home-screener-swipe-area'),
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragStart: (_) => _horizontalDragDistance = 0,
-            onHorizontalDragUpdate: (details) {
-              _horizontalDragDistance += details.delta.dx;
-            },
-            onHorizontalDragEnd: (details) {
-              final velocity = details.primaryVelocity ?? 0;
-              if (velocity < -180 || _horizontalDragDistance < -48) {
-                _moveMarket(1);
-              } else if (velocity > 180 || _horizontalDragDistance > 48) {
-                _moveMarket(-1);
-              }
-            },
-            child: _buildMarketBody(palette),
-          ),
+          if (_search.isEmpty) ...[
+            const SizedBox(height: 12),
+            GestureDetector(
+              key: const ValueKey('home-screener-swipe-area'),
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: (_) => _horizontalDragDistance = 0,
+              onHorizontalDragUpdate: (details) {
+                _horizontalDragDistance += details.delta.dx;
+              },
+              onHorizontalDragEnd: (details) {
+                final velocity = details.primaryVelocity ?? 0;
+                if (velocity < -180 || _horizontalDragDistance < -48) {
+                  _moveMarket(1);
+                } else if (velocity > 180 || _horizontalDragDistance > 48) {
+                  _moveMarket(-1);
+                }
+              },
+              child: _buildMarketBody(palette),
+            ),
+          ],
         ],
       ),
     );
   }
 
   Widget _buildMarketBody(TradeXPalette palette) {
-    if (_loading && _quotes.isEmpty) {
+    if (_search.isEmpty && _loading && _quotes.isEmpty) {
       return const SizedBox(
         height: 150,
         child: Center(child: CircularProgressIndicator()),
@@ -461,7 +467,12 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
       );
     }
 
-    final byIdentity = {for (final quote in _quotes) quote.identity: quote};
+    final byIdentity = {
+      for (final quote in _quotes)
+        if (quote.symbol.contains(_search) ||
+            _catalog.containsKey(quote.identity))
+          quote.identity: quote,
+    };
     for (final entry in _catalog.entries) {
       byIdentity.putIfAbsent(entry.key, () => entry.value);
     }
@@ -479,14 +490,16 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
             : 'No matching instruments.',
       );
     }
-    final visibleRows = math.min(10, rows.length);
+    final visibleRows = math.min(_search.isEmpty ? 8 : 4, rows.length);
     return Column(
       children: [
         Row(
           children: [
             Expanded(
               child: Text(
-                'Showing $visibleRows · ${rows.length} loaded',
+                _search.isEmpty
+                    ? 'Showing $visibleRows · ${rows.length} loaded'
+                    : 'Matching instruments',
                 key: const ValueKey('home-screener-count'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -498,7 +511,7 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
               ),
             ),
             const SizedBox(width: 8),
-            if (_updatedAt != null)
+            if (_search.isEmpty && _updatedAt != null)
               Text(
                 'Updated ${_screenerTime(_updatedAt!)}',
                 style: TextStyle(color: palette.secondaryText, fontSize: 10),

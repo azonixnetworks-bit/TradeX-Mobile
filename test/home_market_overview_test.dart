@@ -51,6 +51,23 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 200));
 
+    final header = find.byKey(const ValueKey('dashboard-top-bar'));
+    final notifications = find.byKey(
+      const ValueKey('dashboard-notifications-button'),
+    );
+    expect(header, findsOneWidget);
+    expect(notifications, findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('dashboard-nav-item-5')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(header, findsNothing);
+    expect(notifications, findsNothing);
+    await tester.tap(find.byKey(const ValueKey('dashboard-nav-item-0')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(header, findsOneWidget);
+    expect(notifications, findsOneWidget);
+
     expect(find.byKey(const ValueKey('home-services-grid')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('home-service-trade-journal')),
@@ -122,11 +139,28 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Showing 10 · 13 loaded'), findsOneWidget);
+    expect(find.text('Showing 8 · 13 loaded'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('home-screener-results-crypto')),
       findsOneWidget,
     );
+    final search = find.byKey(const ValueKey('home-screener-search'));
+    await tester.ensureVisible(search);
+    await tester.enterText(search, 'crypto11');
+    await tester.pumpAndSettle(const Duration(milliseconds: 350));
+    expect(find.text('Matching instruments'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('home-screener-quote-CRYPTO11')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('home-screener-quote-CRYPTO0')),
+      findsNothing,
+    );
+    await tester.tap(find.byTooltip('Clear search'));
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle(const Duration(milliseconds: 350));
+    expect(find.text('Showing 8 · 13 loaded'), findsOneWidget);
     await tester.drag(
       find.byKey(const ValueKey('home-screener-results-crypto')),
       const Offset(0, -180),
@@ -136,10 +170,13 @@ void main() {
       find.byKey(const ValueKey('home-screener-quote-CRYPTO6')),
       findsOneWidget,
     );
-    await tester.drag(
-      find.byKey(const ValueKey('home-screener-results-crypto')),
-      const Offset(0, 180),
+    final screenerScroll = find.descendant(
+      of: find.byKey(const ValueKey('home-screener-results-crypto')),
+      matching: find.byType(Scrollable),
     );
+    final position = tester.state<ScrollableState>(screenerScroll).position;
+    expect(position.pixels, greaterThan(0));
+    position.jumpTo(0);
     await tester.pumpAndSettle();
     observer.routes.clear();
     final cryptoQuote = find.byKey(
@@ -309,13 +346,15 @@ class _HomeMarketApiClient extends TradeXApiClient {
       final query = Uri.parse('https://local$path').queryParameters;
       final crypto = query['market'] == 'CRYPTO';
       final futures = query['segment'] == 'FUTURES';
+      final search = query['search'] ?? '';
       return {
         'data': {
           'symbols': [
             if (crypto && !futures)
               for (var index = 0; index < 12; index++)
-                {'symbol': 'CRYPTO$index'},
-            if (crypto && futures) {'symbol': 'CRYPTO0'},
+                if ('CRYPTO$index'.contains(search)) {'symbol': 'CRYPTO$index'},
+            if (crypto && futures && 'CRYPTO0'.contains(search))
+              {'symbol': 'CRYPTO0'},
           ],
           'pagination': {'has_more': false},
         },

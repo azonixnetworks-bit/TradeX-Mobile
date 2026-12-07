@@ -71,10 +71,6 @@ class _PaymentProofScreenState extends State<PaymentProofScreen> {
             title: 'Payment Evidence',
             message: 'Submit your transfer details and receipt for secure backend verification.',
           ),
-          const SizedBox(height: 18),
-          const _SecurityNotice(
-            'Complete the transfer and submit proof before the backend expiry time. Proof submission never activates access by itself.',
-          ),
           if (widget.preparedOrder.isNotEmpty) ...[
             const SizedBox(height: 14),
             _ManualPaymentInstructions(order: widget.preparedOrder),
