@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../../core/domain/api_gateway.dart';
 import '../../../core/domain/user_facing_exception.dart';
 import '../../../core/theme/tradex_colors.dart';
+import '../../../core/theme/tradex_design_system.dart';
 
 class ProfileCompletionScreen extends StatefulWidget {
   const ProfileCompletionScreen({super.key, required this.apiClient});
@@ -522,6 +523,13 @@ class _PasswordDialogState extends State<_PasswordDialog> {
   final confirmation = TextEditingController();
   final otp = TextEditingController();
 
+  InputDecoration _field(String label, IconData icon) => InputDecoration(
+    labelText: label,
+    prefixIcon: Icon(icon, color: context.palette.goldText),
+    filled: true,
+    fillColor: context.palette.surfaceMuted,
+  );
+
   @override
   void dispose() {
     current.dispose();
@@ -533,28 +541,80 @@ class _PasswordDialogState extends State<_PasswordDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(
-      widget.hasCurrentPassword ? 'Change Password' : 'Create Password',
+    backgroundColor: context.palette.surfaceRaised,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(24),
+      side: BorderSide(color: context.palette.border),
+    ),
+    title: Row(
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: context.palette.goldSoft,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            Icons.lock_outline_rounded,
+            color: context.palette.goldText,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            widget.hasCurrentPassword ? 'Change Password' : 'Create Password',
+            style: TextStyle(
+              color: context.palette.primaryText,
+              fontSize: 21,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ],
     ),
     content: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (widget.hasCurrentPassword)
+          if (widget.hasCurrentPassword) ...[
             TextField(
               controller: current,
               obscureText: true,
-              decoration: const InputDecoration(labelText: 'Current password'),
+              decoration: _field(
+                'Current password',
+                Icons.lock_outline_rounded,
+              ),
             ),
+            const SizedBox(height: 12),
+          ],
           TextField(
             controller: password,
             obscureText: true,
-            decoration: const InputDecoration(labelText: 'New password'),
+            decoration: _field('New password', Icons.key_outlined),
           ),
+          const SizedBox(height: 12),
           TextField(
             controller: confirmation,
             obscureText: true,
-            decoration: const InputDecoration(labelText: 'Confirm password'),
+            decoration: _field(
+              'Confirm password',
+              Icons.check_circle_outline_rounded,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Divider(color: context.palette.border),
+          Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 10),
+            child: Text(
+              'Enter the 6-digit code sent to your email.',
+              style: TextStyle(
+                color: context.palette.secondaryText,
+                fontSize: 13,
+              ),
+            ),
           ),
           TextField(
             controller: otp,
@@ -564,13 +624,14 @@ class _PasswordDialogState extends State<_PasswordDialog> {
               FilteringTextInputFormatter.digitsOnly,
               LengthLimitingTextInputFormatter(6),
             ],
-            decoration: const InputDecoration(labelText: 'Email OTP'),
+            decoration: _field('Email OTP', Icons.mail_outline_rounded),
           ),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton.icon(
               onPressed: () async {
                 final data = await Clipboard.getData(Clipboard.kTextPlain);
+                if (!mounted) return;
                 final digits = (data?.text ?? '').replaceAll(RegExp(r'\D'), '');
                 otp.text = digits.length > 6 ? digits.substring(0, 6) : digits;
               },
