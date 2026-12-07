@@ -84,8 +84,8 @@ class _TradeJournalDetailsScreenState extends State<TradeJournalDetailsScreen> {
                       Text(
                         entry.symbol,
                         style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
+                          fontSize: TradeXTypography.headlineSmall,
+                          fontWeight: TradeXTypography.black,
                         ),
                       ),
                       Text(
@@ -278,7 +278,7 @@ class _TradeJournalDetailsScreenState extends State<TradeJournalDetailsScreen> {
               onPressed: _working ? null : () => _close(entry),
               icon: const Icon(Icons.stop_circle_outlined),
               label: const Text('Close Trade'),
-              style: FilledButton.styleFrom(backgroundColor: journalRed),
+              style: context.dangerButton,
             ),
           OutlinedButton.icon(
             onPressed: _working ? null : () => _screenshots(entry),

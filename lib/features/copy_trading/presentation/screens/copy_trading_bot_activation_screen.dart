@@ -75,8 +75,8 @@ class _CopyTradingBotActivationScreenState
                       child: Text(
                         ready ? 'Verified & Ready' : state.replaceAll('_', ' '),
                         style: const TextStyle(
-                          fontSize: 25,
-                          fontWeight: FontWeight.w900,
+                          fontSize: 25 * TradeXTypography.scale,
+                          fontWeight: TradeXTypography.black,
                         ),
                       ),
                     ),
@@ -100,8 +100,8 @@ class _CopyTradingBotActivationScreenState
                           Text(
                             'cTrader Copy Bot',
                             style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
+                              fontSize: 18 * TradeXTypography.scale,
+                              fontWeight: TradeXTypography.black,
                             ),
                           ),
                           Text(

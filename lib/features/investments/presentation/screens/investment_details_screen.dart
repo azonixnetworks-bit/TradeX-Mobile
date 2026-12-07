@@ -66,8 +66,8 @@ class InvestmentDetailsScreen extends StatelessWidget {
                           record.code,
                           style: const TextStyle(
                             color: _investmentText,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 18 * TradeXTypography.scale,
+                            fontWeight: TradeXTypography.black,
                           ),
                         ),
                         Text(
@@ -254,7 +254,7 @@ class InvestmentDetailsScreen extends StatelessWidget {
                                 ? _investmentGreen
                                 : step.current
                                 ? TradeXColors.goldBright
-                                : const Color(0xFF3B3D42),
+                                : TradeXColorTones.neutral750,
                             child: Icon(
                               step.completed
                                   ? Icons.check_rounded
@@ -271,7 +271,7 @@ class InvestmentDetailsScreen extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               color: _investmentMuted,
-                              fontSize: 11,
+                              fontSize: TradeXTypography.caption,
                             ),
                           ),
                         ],

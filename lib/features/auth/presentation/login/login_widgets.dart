@@ -37,8 +37,8 @@ class _LoginHeader extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: context.palette.secondaryText,
-            fontSize: 9,
-            fontWeight: FontWeight.w700,
+            fontSize: 9 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.bold,
             letterSpacing: 1.75,
           ),
         ),
@@ -116,20 +116,7 @@ class _LoginCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 21, 20, 23),
-      decoration: BoxDecoration(
-        color: context.palette.surface,
-        borderRadius: BorderRadius.circular(23),
-        border: Border.all(color: context.palette.border, width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).brightness == Brightness.dark
-                ? const Color(0x66000000)
-                : const Color(0x160E1B32),
-            blurRadius: 28,
-            offset: Offset(0, 14),
-          ),
-        ],
-      ),
+      decoration: context.cardDecoration(),
       child: Form(
         key: formKey,
         child: Column(
@@ -139,8 +126,8 @@ class _LoginCard extends StatelessWidget {
               'Welcome Back',
               style: TextStyle(
                 color: context.palette.primaryText,
-                fontSize: 29,
-                fontWeight: FontWeight.w800,
+                fontSize: 29 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.extraBold,
                 letterSpacing: -0.7,
               ),
             ),
@@ -149,8 +136,8 @@ class _LoginCard extends StatelessWidget {
               width: 60,
               height: 3,
               decoration: BoxDecoration(
-                color: const Color(0xFFE9A400),
-                borderRadius: BorderRadius.circular(4),
+                color: TradeXColorTones.amber540Variant3,
+                borderRadius: BorderRadius.circular(4 * TradeXRadii.scale),
               ),
             ),
             const SizedBox(height: 10),
@@ -158,7 +145,7 @@ class _LoginCard extends StatelessWidget {
               'Sign in securely to continue your trading journey.',
               style: TextStyle(
                 color: context.palette.secondaryText,
-                fontSize: 13,
+                fontSize: 13 * TradeXTypography.scale,
                 height: 1.4,
               ),
             ),
@@ -174,8 +161,8 @@ class _LoginCard extends StatelessWidget {
                         'Remember this device',
                         style: TextStyle(
                           color: context.palette.primaryText,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
+                          fontSize: TradeXTypography.bodyMedium,
+                          fontWeight: TradeXTypography.extraBold,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -185,7 +172,7 @@ class _LoginCard extends StatelessWidget {
                             : 'Stay signed in for faster and more secure access.',
                         style: TextStyle(
                           color: context.palette.secondaryText,
-                          fontSize: 11,
+                          fontSize: TradeXTypography.caption,
                           height: 1.3,
                         ),
                       ),
@@ -196,7 +183,7 @@ class _LoginCard extends StatelessWidget {
                 Switch(
                   value: rememberDevice,
                   onChanged: submitting ? null : onRememberDeviceChanged,
-                  activeTrackColor: const Color(0xFFF6BD2C),
+                  activeTrackColor: TradeXColorTones.amber430,
                   activeThumbColor: Colors.white,
                   inactiveTrackColor: context.palette.surfaceMuted,
                   inactiveThumbColor: context.palette.secondaryText,
@@ -239,7 +226,7 @@ class _LoginCard extends StatelessWidget {
                     obscurePassword
                         ? Icons.visibility_outlined
                         : Icons.visibility_off_outlined,
-                    color: const Color(0xFF8B96A6),
+                    color: TradeXColorTones.slate400,
                   ),
                 ),
               ),
@@ -278,7 +265,7 @@ class _LoginCard extends StatelessWidget {
                   Expanded(
                     child: InkWell(
                       onTap: onRecoveryModeChanged,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(TradeXRadii.xs),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Row(
@@ -287,7 +274,9 @@ class _LoginCard extends StatelessWidget {
                               width: 20,
                               height: 20,
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(5),
+                                borderRadius: BorderRadius.circular(
+                                  5 * TradeXRadii.scale,
+                                ),
                                 border: Border.all(
                                   color: useRecoveryCode
                                       ? TradeXColors.goldBright
@@ -313,7 +302,7 @@ class _LoginCard extends StatelessWidget {
                                 'Use recovery code instead',
                                 style: TextStyle(
                                   color: context.palette.secondaryText,
-                                  fontSize: 12,
+                                  fontSize: TradeXTypography.bodySmall,
                                 ),
                               ),
                             ),
@@ -327,15 +316,12 @@ class _LoginCard extends StatelessWidget {
 
                   TextButton(
                     onPressed: onForgotPassword,
-                    style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFFB77D00),
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                    ),
+                    style: context.compactLink,
                     child: const Text(
                       'Forgot Password?',
                       style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                        fontSize: TradeXTypography.bodySmall,
+                        fontWeight: TradeXTypography.bold,
                       ),
                     ),
                   ),
@@ -404,7 +390,7 @@ class _LoginCard extends StatelessWidget {
                           color: biometricConfirmed
                               ? TradeXColors.success
                               : TradeXColors.secondaryText,
-                          fontSize: 11,
+                          fontSize: TradeXTypography.caption,
                           height: 1.35,
                         ),
                       ),
@@ -417,7 +403,7 @@ class _LoginCard extends StatelessWidget {
                 'Your passcode and biometric data stay only on this device.',
                 style: TextStyle(
                   color: TradeXColors.secondaryText,
-                  fontSize: 10,
+                  fontSize: 10 * TradeXTypography.scale,
                 ),
               ),
               if (!quickLoginAvailable) ...[
@@ -426,7 +412,7 @@ class _LoginCard extends StatelessWidget {
                   'Sign in normally, then set up fingerprint or passcode from Profile.',
                   style: TextStyle(
                     color: TradeXColors.goldBright,
-                    fontSize: 10,
+                    fontSize: 10 * TradeXTypography.scale,
                   ),
                 ),
               ],
@@ -463,8 +449,8 @@ class _LoginCard extends StatelessWidget {
                       'OR',
                       style: TextStyle(
                         color: context.palette.tertiaryText,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 10 * TradeXTypography.scale,
+                        fontWeight: TradeXTypography.extraBold,
                       ),
                     ),
                   ),
@@ -479,9 +465,9 @@ class _LoginCard extends StatelessWidget {
                   icon: const Text(
                     'G',
                     style: TextStyle(
-                      color: Color(0xFF4285F4),
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
+                      color: TradeXColorTones.blue390,
+                      fontSize: 18 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                   label: const Text('Continue with Google'),
@@ -493,7 +479,7 @@ class _LoginCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: context.palette.tertiaryText,
-                  fontSize: 10,
+                  fontSize: 10 * TradeXTypography.scale,
                   height: 1.35,
                 ),
               ),
@@ -554,7 +540,10 @@ class _LoginField extends StatelessWidget {
       maxLength: maxLength,
       onFieldSubmitted: onFieldSubmitted,
       validator: validator,
-      style: TextStyle(color: context.palette.primaryText, fontSize: 14),
+      style: TextStyle(
+        color: context.palette.primaryText,
+        fontSize: TradeXTypography.bodyMedium,
+      ),
       cursorColor: context.palette.gold,
       decoration: InputDecoration(
         counterText: '',
@@ -570,29 +559,35 @@ class _LoginField extends StatelessWidget {
           vertical: 19,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(15 * TradeXRadii.scale),
           borderSide: BorderSide(color: context.palette.borderStrong),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(15 * TradeXRadii.scale),
           borderSide: BorderSide(
             color: context.palette.borderStrong,
             width: 1.1,
           ),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: Color(0xFFD7A11C), width: 1.5),
+          borderRadius: BorderRadius.circular(15 * TradeXRadii.scale),
+          borderSide: const BorderSide(
+            color: TradeXColorTones.amber520Variant5,
+            width: 1.5,
+          ),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(15 * TradeXRadii.scale),
           borderSide: const BorderSide(color: TradeXColors.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(15 * TradeXRadii.scale),
           borderSide: const BorderSide(color: TradeXColors.error, width: 1.3),
         ),
-        errorStyle: const TextStyle(color: TradeXColors.error, fontSize: 11),
+        errorStyle: const TextStyle(
+          color: TradeXColors.error,
+          fontSize: TradeXTypography.caption,
+        ),
       ),
     );
   }
@@ -615,13 +610,13 @@ class _QuickUnlockMethodButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(TradeXRadii.sm),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 10),
         decoration: BoxDecoration(
           color: selected ? context.palette.goldSoft : context.palette.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(TradeXRadii.sm),
           border: Border.all(
             color: selected ? context.palette.gold : context.palette.border,
           ),
@@ -645,8 +640,8 @@ class _QuickUnlockMethodButton extends StatelessWidget {
                   color: selected
                       ? context.palette.goldText
                       : context.palette.primaryText,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontSize: TradeXTypography.caption,
+                  fontWeight: TradeXTypography.bold,
                 ),
               ),
             ),
@@ -671,12 +666,16 @@ class _SignInButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFFFFE26B), Color(0xFFF7BE37), Color(0xFFD79500)],
+            colors: [
+              TradeXColorTones.yellow290,
+              TradeXColorTones.amber410Variant2,
+              TradeXColorTones.amber580Variant4,
+            ],
           ),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(TradeXRadii.md),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFDDA726).withValues(alpha: 0.19),
+              color: TradeXColorTones.amber490.withValues(alpha: 0.19),
               blurRadius: 18,
               offset: const Offset(0, 6),
             ),
@@ -686,7 +685,7 @@ class _SignInButton extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             onTap: submitting ? null : onPressed,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(TradeXRadii.md),
             child: Center(
               child: submitting
                   ? const SizedBox(
@@ -704,8 +703,8 @@ class _SignInButton extends StatelessWidget {
                           'Sign In',
                           style: TextStyle(
                             color: Colors.black,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 17 * TradeXTypography.scale,
+                            fontWeight: TradeXTypography.extraBold,
                           ),
                         ),
                         SizedBox(width: 9),
@@ -737,7 +736,10 @@ class _CreateAccountSection extends StatelessWidget {
       children: [
         Text(
           'Don\'t have an account? ',
-          style: TextStyle(color: context.palette.secondaryText, fontSize: 14),
+          style: TextStyle(
+            color: context.palette.secondaryText,
+            fontSize: TradeXTypography.bodyMedium,
+          ),
         ),
         GestureDetector(
           onTap: onCreateAccount,
@@ -745,8 +747,8 @@ class _CreateAccountSection extends StatelessWidget {
             'Create Account',
             style: TextStyle(
               color: context.palette.goldText,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
+              fontSize: TradeXTypography.bodyMedium,
+              fontWeight: TradeXTypography.bold,
             ),
           ),
         ),
@@ -764,7 +766,7 @@ class _SecurityNote extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
       decoration: BoxDecoration(
         color: context.palette.surfaceRaised,
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
         border: Border.all(color: context.palette.borderStrong),
       ),
       child: Row(
@@ -782,7 +784,7 @@ class _SecurityNote extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: context.palette.primaryText,
-                fontSize: 11,
+                fontSize: TradeXTypography.caption,
               ),
             ),
           ),
@@ -804,7 +806,7 @@ class _ErrorMessage extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: TradeXColors.error.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(10 * TradeXRadii.scale),
         border: Border.all(color: TradeXColors.error.withValues(alpha: 0.35)),
       ),
       child: Row(
@@ -818,7 +820,10 @@ class _ErrorMessage extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(color: TradeXColors.error, fontSize: 12),
+              style: const TextStyle(
+                color: TradeXColors.error,
+                fontSize: TradeXTypography.bodySmall,
+              ),
             ),
           ),
         ],

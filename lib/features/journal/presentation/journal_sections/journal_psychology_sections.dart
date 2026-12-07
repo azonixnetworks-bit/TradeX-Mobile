@@ -135,8 +135,8 @@ class PremiumPlanSection extends StatelessWidget {
                     title,
                     style: TextStyle(
                       color: context.palette.primaryText,
-                      fontSize: 21,
-                      fontWeight: FontWeight.w900,
+                      fontSize: 21 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -144,7 +144,7 @@ class PremiumPlanSection extends StatelessWidget {
                     subtitle,
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 12,
+                      fontSize: TradeXTypography.bodySmall,
                       height: 1.25,
                     ),
                   ),
@@ -228,8 +228,8 @@ class PremiumRiskField extends StatelessWidget {
               : null),
       style: TextStyle(
         color: context.palette.primaryText,
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
+        fontSize: TradeXTypography.titleMedium,
+        fontWeight: TradeXTypography.semibold,
       ),
       decoration: _inputDecoration(context, hint).copyWith(
         suffixIcon: step == null
@@ -274,7 +274,7 @@ class _NumberStepper extends StatelessWidget {
             offset: controller.text.length,
           );
         },
-        borderRadius: BorderRadius.circular(5),
+        borderRadius: BorderRadius.circular(5 * TradeXRadii.scale),
         child: Icon(icon, color: context.palette.primaryText, size: 18),
       );
 }
@@ -305,7 +305,7 @@ class PremiumCurrencyField extends StatelessWidget {
       key: const ValueKey('risk-currency'),
       label: 'Currency',
       icon: Icons.currency_exchange_rounded,
-      accent: const Color(0xFF437BFF),
+      accent: TradeXColorTones.blue370,
       child: DropdownButtonFormField<String>(
         key: ValueKey('risk-currency-$selected'),
         initialValue: selected,
@@ -317,8 +317,8 @@ class PremiumCurrencyField extends StatelessWidget {
         ),
         style: TextStyle(
           color: context.palette.primaryText,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
+          fontSize: TradeXTypography.titleMedium,
+          fontWeight: TradeXTypography.semibold,
         ),
         decoration: _inputDecoration(context, 'Currency'),
         items: [
@@ -395,7 +395,7 @@ class PremiumEmotionField extends StatelessWidget {
                       HapticFeedback.selectionClick();
                       onChanged(selected ? null : emotion);
                     },
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(TradeXRadii.sm),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 170),
                       padding: const EdgeInsets.symmetric(
@@ -409,16 +409,17 @@ class PremiumEmotionField extends StatelessWidget {
                                 end: Alignment.bottomRight,
                                 colors: [
                                   _planPurple.withValues(alpha: .34),
-                                  const Color(0xFF7624FF)
-                                      .withValues(alpha: .18),
+                                  TradeXColorTones.violet430.withValues(
+                                    alpha: .18,
+                                  ),
                                 ],
                               )
                             : null,
                         color: selected ? null : context.palette.surfaceMuted,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(TradeXRadii.sm),
                         border: Border.all(
                           color: selected
-                              ? const Color(0xFFE186FF)
+                              ? TradeXColorTones.violet240
                               : context.palette.border,
                           width: selected ? 1.3 : 1,
                         ),
@@ -437,7 +438,10 @@ class PremiumEmotionField extends StatelessWidget {
                         children: [
                           Text(
                             _emotionEmoji(emotion),
-                            style: const TextStyle(fontSize: 26, height: 1),
+                            style: const TextStyle(
+                              fontSize: TradeXTypography.headlineMedium,
+                              height: 1,
+                            ),
                           ),
                           const SizedBox(height: 5),
                           Text(
@@ -449,7 +453,7 @@ class PremiumEmotionField extends StatelessWidget {
                               color: selected
                                   ? context.palette.primaryText
                                   : context.palette.secondaryText,
-                              fontSize: 9.5,
+                              fontSize: 9.5 * TradeXTypography.scale,
                               height: 1,
                               fontWeight: selected
                                   ? FontWeight.w900
@@ -525,7 +529,7 @@ class ConfidenceSelector extends StatelessWidget {
                   HapticFeedback.selectionClick();
                   onChanged(score);
                 },
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: BorderRadius.circular(9 * TradeXRadii.scale),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 170),
                   height: 46,
@@ -533,14 +537,17 @@ class ConfidenceSelector extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: value == score
                         ? const LinearGradient(
-                            colors: [Color(0xFFC34DFF), Color(0xFF7624FF)],
+                            colors: [
+                              TradeXColorTones.violet350Variant2,
+                              TradeXColorTones.violet430,
+                            ],
                           )
                         : null,
                     color: value == score ? null : context.palette.surfaceMuted,
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(9 * TradeXRadii.scale),
                     border: Border.all(
                       color: value == score
-                          ? const Color(0xFFE186FF)
+                          ? TradeXColorTones.violet240
                           : context.palette.border,
                     ),
                     boxShadow: value == score
@@ -556,8 +563,8 @@ class ConfidenceSelector extends StatelessWidget {
                     '$score',
                     style: TextStyle(
                       color: context.palette.primaryText,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 15 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.extraBold,
                     ),
                   ),
                 ),
@@ -602,7 +609,7 @@ class PremiumMentalStateField extends StatelessWidget {
             '$currentLength / $maxLength',
             style: TextStyle(
               color: context.palette.secondaryText,
-              fontSize: 10,
+              fontSize: 10 * TradeXTypography.scale,
             ),
           ),
       decoration: _inputDecoration(
@@ -623,14 +630,7 @@ class _ChecklistCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     key: const ValueKey('premium-trade-checklist'),
     padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: context.palette.surface,
-      borderRadius: BorderRadius.circular(17),
-      border: Border.all(color: _planPurple),
-      boxShadow: [
-        BoxShadow(color: _planPurple.withValues(alpha: .08), blurRadius: 16),
-      ],
-    ),
+    decoration: context.cardDecoration(accent: _planPurple),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -642,8 +642,8 @@ class _ChecklistCard extends StatelessWidget {
               'Checklist',
               style: TextStyle(
                 color: context.palette.primaryText,
-                fontSize: 15,
-                fontWeight: FontWeight.w900,
+                fontSize: 15 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
               ),
             ),
             SizedBox(width: 7),
@@ -701,7 +701,7 @@ class PremiumChecklistTile extends StatelessWidget {
     padding: const EdgeInsets.only(left: 10, right: 5),
     decoration: BoxDecoration(
       color: context.palette.surfaceRaised,
-      borderRadius: BorderRadius.circular(11),
+      borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
       border: Border.all(color: context.palette.border),
     ),
     child: Row(
@@ -714,8 +714,8 @@ class PremiumChecklistTile extends StatelessWidget {
             maxLines: 2,
             style: TextStyle(
               color: context.palette.primaryText,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+              fontSize: TradeXTypography.caption,
+              fontWeight: TradeXTypography.semibold,
             ),
           ),
         ),
@@ -725,8 +725,8 @@ class PremiumChecklistTile extends StatelessWidget {
             HapticFeedback.selectionClick();
             onChanged(value);
           },
-          activeThumbColor: const Color(0xFF8CFFE1),
-          activeTrackColor: const Color(0xFF00B985),
+          activeThumbColor: TradeXColorTones.teal230,
+          activeTrackColor: TradeXColorTones.teal640,
           inactiveThumbColor: context.palette.secondaryText,
           inactiveTrackColor: context.palette.surfaceMuted,
         ),
@@ -752,11 +752,7 @@ class _FieldCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(11, 10, 11, 11),
-    decoration: BoxDecoration(
-      color: context.palette.surfaceMuted,
-      borderRadius: BorderRadius.circular(15),
-      border: Border.all(color: context.palette.border),
-    ),
+    decoration: context.cardDecoration(muted: true),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -769,8 +765,8 @@ class _FieldCard extends StatelessWidget {
                 label,
                 style: TextStyle(
                   color: context.palette.primaryText,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 13 * TradeXTypography.scale,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
             ),
@@ -789,25 +785,25 @@ InputDecoration _inputDecoration(BuildContext context, String hint) =>
       hintText: hint,
       hintStyle: TextStyle(
         color: context.palette.secondaryText,
-        fontWeight: FontWeight.w500,
+        fontWeight: TradeXTypography.medium,
       ),
       filled: true,
       fillColor: context.palette.surfaceMuted,
       contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
         borderSide: BorderSide(color: context.palette.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
         borderSide: const BorderSide(color: _planBlue, width: 1.25),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
         borderSide: const BorderSide(color: _planRed),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
         borderSide: const BorderSide(color: _planRed, width: 1.25),
       ),
     );

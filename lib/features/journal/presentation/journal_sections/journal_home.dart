@@ -111,7 +111,12 @@ class _TradeJournalHomeScreenState extends State<TradeJournalHomeScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [context.palette.background, context.palette.surfaceMuted],
+            colors: [
+              context.palette.background,
+              context.isDarkMode
+                  ? context.palette.surfaceMuted
+                  : context.palette.background,
+            ],
           ),
         ),
         child: ListView(
@@ -197,7 +202,7 @@ class _TradeJournalHomeScreenState extends State<TradeJournalHomeScreen> {
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: gold ? TradeXColors.goldBright : context.palette.surfaceRaised,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(TradeXRadii.sm),
         border: Border.all(
           color: gold ? TradeXColors.goldBright : context.palette.border,
         ),

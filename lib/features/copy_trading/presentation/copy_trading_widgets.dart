@@ -8,9 +8,9 @@ import '../domain/entities/copy_trading_entities.dart';
 import '../domain/usecases/copy_trading_use_cases.dart';
 
 const copyGold = TradeXColors.goldBright;
-const copyMuted = Color(0xFFAAB6CA);
-const copyGreen = Color(0xFF08E493);
-const copyRed = Color(0xFFFF4D58);
+const copyMuted = TradeXColorTones.slate270;
+const copyGreen = TradeXColorTones.teal540;
+const copyRed = TradeXColorTones.red350;
 
 class CopyTradingPage extends StatelessWidget {
   const CopyTradingPage({
@@ -82,25 +82,8 @@ class CopySectionCard extends StatelessWidget {
     final palette = context.palette;
     final content = Container(
       padding: padding,
-      decoration: BoxDecoration(
-        color: palette.surface,
-        gradient: context.isDarkMode
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: highlight
-                    ? [palette.goldSoft, palette.surface]
-                    : [palette.surfaceRaised, palette.surface],
-              )
-            : null,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: highlight ? copyGold.withValues(alpha: .88) : palette.border,
-        ),
-        boxShadow: TradeXElevation.surface(
-          brightness: Theme.of(context).brightness,
-          palette: palette,
-        ),
+      decoration: context.cardDecoration(
+        accent: highlight ? palette.gold : null,
       ),
       child: child,
     );
@@ -108,7 +91,7 @@ class CopySectionCard extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(TradeXRadii.lg),
         onTap: onTap,
         child: content,
       ),
@@ -128,7 +111,7 @@ class CopyHeroCard extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       color: Colors.black,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(TradeXRadii.xl),
       border: Border.all(color: copyGold.withValues(alpha: .9)),
     ),
     child: Stack(
@@ -195,30 +178,17 @@ class CopyPageHeading extends StatelessWidget {
               spacing: 7,
               runSpacing: 0,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 27,
-                    height: 1.08,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
+                Text(title, style: context.pageHeading),
                 Text(
                   goldTitle,
-                  style: const TextStyle(
-                    color: copyGold,
-                    fontSize: 27,
-                    height: 1.08,
-                    fontWeight: FontWeight.w900,
+                  style: context.pageHeading?.copyWith(
+                    color: context.palette.goldText,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 6),
-            Text(
-              subtitle,
-              style: const TextStyle(color: copyMuted, fontSize: 14),
-            ),
+            Text(subtitle, style: context.pageSubheading),
           ],
         ),
       ),
@@ -250,13 +220,19 @@ class CopySectionHeading extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900),
+              style: const TextStyle(
+                fontSize: 21 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
+              ),
             ),
             if (subtitle != null) ...[
               const SizedBox(height: 3),
               Text(
                 subtitle!,
-                style: const TextStyle(color: copyMuted, fontSize: 12),
+                style: const TextStyle(
+                  color: copyMuted,
+                  fontSize: TradeXTypography.bodySmall,
+                ),
               ),
             ],
           ],
@@ -316,7 +292,7 @@ class CopyStatusPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .10),
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(30 * TradeXRadii.scale),
         border: Border.all(color: color.withValues(alpha: .65)),
       ),
       child: Row(
@@ -335,8 +311,8 @@ class CopyStatusPill extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: color,
-                fontSize: 10,
-                fontWeight: FontWeight.w900,
+                fontSize: 10 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
               ),
             ),
           ),
@@ -383,7 +359,7 @@ class _CopyBrokerLogoState extends State<CopyBrokerLogo> {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       color: Colors.black,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(TradeXRadii.md),
       border: Border.all(color: copyGold.withValues(alpha: .45)),
     ),
     child: _logo == null
@@ -420,8 +396,8 @@ class _CopyBrokerLogoState extends State<CopyBrokerLogo> {
       letters.isEmpty ? 'TX' : letters,
       style: const TextStyle(
         color: copyGold,
-        fontSize: 17,
-        fontWeight: FontWeight.w900,
+        fontSize: 17 * TradeXTypography.scale,
+        fontWeight: TradeXTypography.black,
       ),
     );
   }
@@ -450,7 +426,7 @@ class CopyMarketIcon extends StatelessWidget {
       padding: const EdgeInsets.all(7),
       decoration: BoxDecoration(
         color: Colors.black,
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
         border: Border.all(color: copyGold.withValues(alpha: .5)),
       ),
       child: Image.asset(asset, fit: BoxFit.contain),
@@ -475,34 +451,15 @@ class CopyPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
-    height: 52,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFFDE67), Color(0xFFFFB913)],
-        ),
-        borderRadius: BorderRadius.circular(15),
-      ),
-      child: FilledButton.icon(
-        onPressed: busy ? null : onPressed,
-        style: FilledButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          disabledBackgroundColor: Colors.black38,
-          foregroundColor: Colors.black,
-          shadowColor: Colors.transparent,
-        ),
-        icon: busy
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.black,
-                ),
-              )
-            : Icon(icon),
-        label: Text(label, style: const TextStyle(fontWeight: FontWeight.w900)),
-      ),
+    child: FilledButton.icon(
+      onPressed: busy ? null : onPressed,
+      icon: busy
+          ? const SizedBox.square(
+              dimension: 17,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Icon(icon),
+      label: Text(label),
     ),
   );
 }
@@ -532,7 +489,10 @@ class CopyEmptyState extends StatelessWidget {
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+          style: const TextStyle(
+            fontSize: 17 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.black,
+          ),
         ),
         const SizedBox(height: 6),
         Text(

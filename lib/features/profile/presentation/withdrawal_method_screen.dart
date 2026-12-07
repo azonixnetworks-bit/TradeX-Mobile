@@ -430,7 +430,7 @@ class _WithdrawalMethodScreenState extends State<WithdrawalMethodScreen>
         surfaceTintColor: Colors.transparent,
         title: Text(
           _title,
-          style: const TextStyle(fontWeight: FontWeight.w800),
+          style: const TextStyle(fontWeight: TradeXTypography.extraBold),
         ),
       ),
       body: BlocFutureBuilder<_WithdrawalState>(
@@ -453,9 +453,14 @@ class _WithdrawalMethodScreenState extends State<WithdrawalMethodScreen>
             return _TotpSetupRequired(
               onSetup: () async {
                 final enabled = await Navigator.of(context).push<bool>(
-                  MaterialPageRoute<bool>(builder: (_) => ProfileTotpSetupScreen(apiClient: widget.apiClient)),
+                  MaterialPageRoute<bool>(
+                    builder: (_) =>
+                        ProfileTotpSetupScreen(apiClient: widget.apiClient),
+                  ),
                 );
-                if (enabled == true && mounted) setState(() => _state = _load());
+                if (enabled == true && mounted) {
+                  setState(() => _state = _load());
+                }
               },
             );
           }
@@ -502,7 +507,7 @@ class _WithdrawalMethodScreenState extends State<WithdrawalMethodScreen>
                 const SizedBox(height: 12),
                 const Text(
                   'The backend does not support verifying the previous value. Your current destination remains masked, and the update is authorized with server-verified TOTP.',
-                  style: TextStyle(fontSize: 12),
+                  style: TextStyle(fontSize: TradeXTypography.bodySmall),
                 ),
               ] else ...[
                 Form(
@@ -543,7 +548,10 @@ class _WithdrawalMethodScreenState extends State<WithdrawalMethodScreen>
                           padding: EdgeInsets.only(bottom: 12),
                           child: Text(
                             'Suggestions are a non-exhaustive offline reference. You can enter any valid Sri Lankan bank and branch manually.',
-                            style: TextStyle(fontSize: 11, height: 1.4),
+                            style: TextStyle(
+                              fontSize: TradeXTypography.caption,
+                              height: 1.4,
+                            ),
                           ),
                         ),
                       ],
@@ -646,7 +654,7 @@ class _WithdrawalMethodScreenState extends State<WithdrawalMethodScreen>
         alignment: Alignment.topLeft,
         child: Material(
           elevation: 8,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
           clipBehavior: Clip.antiAlias,
           child: ConstrainedBox(
             constraints: BoxConstraints(
@@ -754,7 +762,7 @@ class _MethodHeader extends StatelessWidget {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: context.palette.surface,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
       border: Border.all(color: context.palette.gold.withValues(alpha: .42)),
       boxShadow: TradeXElevation.surface(
         brightness: Theme.of(context).brightness,
@@ -851,15 +859,35 @@ class _TotpSetupRequired extends StatelessWidget {
   Widget build(BuildContext context) => Center(
     child: Padding(
       padding: const EdgeInsets.all(28),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.security_rounded, size: 54, color: TradeXColors.gold),
-        const SizedBox(height: 16),
-        const Text('Authenticator Required', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 10),
-        const Text('Set up TOTP before adding or changing bank and payment details. Fingerprint or app PIN cannot replace this security check.', textAlign: TextAlign.center),
-        const SizedBox(height: 20),
-        FilledButton.icon(onPressed: onSetup, icon: const Icon(Icons.qr_code_rounded), label: const Text('Set Up Authenticator')),
-      ]),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.security_rounded,
+            size: 54,
+            color: TradeXColors.gold,
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Authenticator Required',
+            style: TextStyle(
+              fontSize: TradeXTypography.headlineSmall,
+              fontWeight: TradeXTypography.extraBold,
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Set up TOTP before adding or changing bank and payment details. Fingerprint or app PIN cannot replace this security check.',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            onPressed: onSetup,
+            icon: const Icon(Icons.qr_code_rounded),
+            label: const Text('Set Up Authenticator'),
+          ),
+        ],
+      ),
     ),
   );
 }

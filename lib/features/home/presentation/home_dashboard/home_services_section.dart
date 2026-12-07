@@ -224,30 +224,7 @@ class _CompactServiceCard extends StatelessWidget {
         borderRadius: TradeXRadii.control,
         child: Ink(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [accent.withValues(alpha: .09), palette.surfaceRaised],
-            ),
-            image: DecorationImage(
-              image: const AssetImage(
-                'assets/home_ui/complex_png/soft_ivory_wave_footer.png',
-              ),
-              alignment: Alignment.bottomCenter,
-              fit: BoxFit.fitWidth,
-              opacity: context.isDarkMode ? .06 : .34,
-            ),
-            borderRadius: TradeXRadii.control,
-            border: Border.all(
-              color: palette.gold.withValues(alpha: .72),
-              width: 1.15,
-            ),
-            boxShadow: TradeXElevation.surface(
-              brightness: Theme.of(context).brightness,
-              palette: palette,
-            ),
-          ),
+          decoration: context.cardDecoration(accent: accent),
           child: Row(
             children: [
               Container(
@@ -255,7 +232,7 @@ class _CompactServiceCard extends StatelessWidget {
                 height: 34,
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: .15),
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
                 ),
                 child: Icon(service.icon, color: accent, size: 19),
               ),
@@ -273,9 +250,9 @@ class _CompactServiceCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: palette.primaryText,
-                        fontSize: 11,
+                        fontSize: TradeXTypography.caption,
                         height: 1.12,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: TradeXTypography.extraBold,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -285,8 +262,8 @@ class _CompactServiceCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: palette.secondaryText,
-                        fontSize: 8,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 8 * TradeXTypography.scale,
+                        fontWeight: TradeXTypography.semibold,
                       ),
                     ),
                   ],

@@ -65,7 +65,7 @@ class FundedAccountOptionsScreen extends StatelessWidget {
                     children: [
                       const Text(
                         'Selected Account Configuration',
-                        style: TextStyle(fontWeight: FontWeight.w900),
+                        style: TextStyle(fontWeight: TradeXTypography.black),
                       ),
                       const SizedBox(height: 12),
                       _KeyValue('Program', state.selectedChallengeType!),
@@ -112,7 +112,7 @@ class _SelectionCard extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(fontWeight: FontWeight.w900),
+            style: const TextStyle(fontWeight: TradeXTypography.black),
           ),
         ),
         Icon(

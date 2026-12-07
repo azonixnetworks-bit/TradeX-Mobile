@@ -239,7 +239,7 @@ class _OfflineCacheNotice extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
       ),
       child: Row(
         children: [
@@ -253,7 +253,7 @@ class _OfflineCacheNotice extends StatelessWidget {
               'Saved data from $timestamp. Market and news values may be stale.',
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSecondaryContainer,
-                fontWeight: FontWeight.w700,
+                fontWeight: TradeXTypography.bold,
               ),
             ),
           ),
@@ -314,9 +314,7 @@ class _RecordDetailsScreenState extends State<_RecordDetailsScreen> {
               onPressed: _working ? null : _deleteJournalEntry,
               icon: const Icon(Icons.delete_outline_rounded),
               label: const Text('Delete entry'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: TradeXColors.error,
-              ),
+              style: context.dangerOutline,
             ),
           ],
         ],

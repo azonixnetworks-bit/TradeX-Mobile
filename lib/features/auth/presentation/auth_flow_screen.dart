@@ -26,6 +26,8 @@ import 'splash_screen.dart';
 import 'welcome_screen.dart';
 import 'widgets/otp_verification_screen.dart';
 
+import 'package:tradex_mobile/core/theme/tradex_design_system.dart';
+
 enum _AuthStep {
   splash,
   welcome,
@@ -1241,7 +1243,10 @@ class _DeviceReplacementSelector extends StatelessWidget {
     children: [
       const Text(
         'Choose the old device to replace',
-        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+        style: TextStyle(
+          fontSize: 15 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.extraBold,
+        ),
       ),
       const SizedBox(height: 8),
       for (final device in devices)
@@ -1257,7 +1262,7 @@ class _DeviceReplacementSelector extends StatelessWidget {
             ),
             title: Text(
               device.deviceName ?? device.deviceModel ?? 'Mobile device',
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: const TextStyle(fontWeight: TradeXTypography.bold),
             ),
             subtitle: Text(
               '${device.deviceModel ?? 'Unknown model'} • App ${device.appVersion ?? 'Unknown'}\n'
@@ -1276,12 +1281,10 @@ class _MissingFlowState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      backgroundColor: Color(0xFF050706),
       body: Center(
         child: Text(
           'This security flow has expired. Please start again.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white),
         ),
       ),
     );

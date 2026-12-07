@@ -62,7 +62,7 @@ class _ReplayTerminalScreenState extends State<ReplayTerminalScreen>
 
       final controller = WebViewController()
         ..setJavaScriptMode(JavaScriptMode.unrestricted)
-        ..setBackgroundColor(const Color(0xFF050706))
+        ..setBackgroundColor(TradeXColorTones.teal980Variant2)
         ..addJavaScriptChannel(
           'TradeXReplayChannel',
           onMessageReceived: (message) {
@@ -202,27 +202,24 @@ class _ReplayTerminalScreenState extends State<ReplayTerminalScreen>
         final isLandscape =
             MediaQuery.orientationOf(context) == Orientation.landscape;
         return Scaffold(
-          backgroundColor: const Color(0xFF050706),
           appBar: isLandscape
               ? null
               : AppBar(
-                  backgroundColor: const Color(0xFF0D1110),
-                  foregroundColor: TradeXColors.primaryText,
                   title: const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'TradeX Replay',
                         style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 17 * TradeXTypography.scale,
+                          fontWeight: TradeXTypography.bold,
                         ),
                       ),
                       Text(
                         'XAUUSD · Visual-only demo',
                         style: TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFFD4AF37),
+                          fontSize: TradeXTypography.caption,
+                          color: TradeXColorTones.amber480,
                         ),
                       ),
                     ],
@@ -251,7 +248,9 @@ class _ReplayTerminalScreenState extends State<ReplayTerminalScreen>
                   WebViewWidget(controller: _controller!),
                 if (state.phase == ReplayTerminalPhase.loading)
                   const Center(
-                    child: CircularProgressIndicator(color: Color(0xFFD4AF37)),
+                    child: CircularProgressIndicator(
+                      color: TradeXColorTones.amber480,
+                    ),
                   ),
                 if (state.phase == ReplayTerminalPhase.unavailable ||
                     state.phase == ReplayTerminalPhase.error)
@@ -262,11 +261,12 @@ class _ReplayTerminalScreenState extends State<ReplayTerminalScreen>
                         margin: const EdgeInsets.all(24),
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF111614),
+                          color: TradeXColorTones.slate920Variant2,
                           borderRadius: TradeXRadii.card,
                           border: Border.all(
-                            color: const Color(0xFFD4AF37)
-                                .withValues(alpha: .35),
+                            color: TradeXColorTones.amber480.withValues(
+                              alpha: .35,
+                            ),
                           ),
                           boxShadow: TradeXElevation.surface(
                             brightness: Brightness.dark,
@@ -278,7 +278,7 @@ class _ReplayTerminalScreenState extends State<ReplayTerminalScreen>
                           children: [
                             const Icon(
                               Icons.layers_clear_rounded,
-                              color: Color(0xFFD4AF37),
+                              color: TradeXColorTones.amber480,
                               size: 46,
                             ),
                             const SizedBox(height: 16),
@@ -286,8 +286,8 @@ class _ReplayTerminalScreenState extends State<ReplayTerminalScreen>
                               'Replay Terminal Unavailable',
                               style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 19,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 19 * TradeXTypography.scale,
+                                fontWeight: TradeXTypography.bold,
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -295,8 +295,8 @@ class _ReplayTerminalScreenState extends State<ReplayTerminalScreen>
                               state.message ?? 'Chart assets are unavailable.',
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                color: Color(0xFFBDC4B9),
-                                fontSize: 13,
+                                color: TradeXColorTones.neutral250,
+                                fontSize: 13 * TradeXTypography.scale,
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -304,8 +304,8 @@ class _ReplayTerminalScreenState extends State<ReplayTerminalScreen>
                               'No broker trades or virtual positions were changed.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: Color(0xFFE0BA59),
-                                fontSize: 12,
+                                color: TradeXColorTones.amber390,
+                                fontSize: TradeXTypography.bodySmall,
                               ),
                             ),
                           ],
@@ -319,8 +319,8 @@ class _ReplayTerminalScreenState extends State<ReplayTerminalScreen>
                     right: 4,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: const Color(0xDD111614),
-                        borderRadius: BorderRadius.circular(24),
+                        color: TradeXColorTones.slate920Alpha87,
+                        borderRadius: BorderRadius.circular(TradeXRadii.xl),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -329,7 +329,7 @@ class _ReplayTerminalScreenState extends State<ReplayTerminalScreen>
                             tooltip: 'Pause replay',
                             icon: const Icon(
                               Icons.pause_rounded,
-                              color: Color(0xFFD4AF37),
+                              color: TradeXColorTones.amber480,
                             ),
                             onPressed: state.phase == ReplayTerminalPhase.ready
                                 ? () => _command('PAUSE')
@@ -363,8 +363,10 @@ class _ReplayTerminalScreenState extends State<ReplayTerminalScreen>
               ? null
               : Container(
                   decoration: const BoxDecoration(
-                    color: Color(0xFF0D1110),
-                    border: Border(top: BorderSide(color: Color(0xFF2B332F))),
+                    color: TradeXColorTones.slate940,
+                    border: Border(
+                      top: BorderSide(color: TradeXColorTones.neutral820),
+                    ),
                   ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -376,7 +378,7 @@ class _ReplayTerminalScreenState extends State<ReplayTerminalScreen>
                       children: [
                         const Icon(
                           Icons.science_outlined,
-                          color: Color(0xFFD4AF37),
+                          color: TradeXColorTones.amber480,
                           size: 18,
                         ),
                         const SizedBox(width: 6),
@@ -386,8 +388,8 @@ class _ReplayTerminalScreenState extends State<ReplayTerminalScreen>
                                 ? 'SYNTHETIC DEMO · NO TRADES'
                                 : 'UNVERIFIED DATA · NO TRADES',
                             style: const TextStyle(
-                              color: Color(0xFFE6C878),
-                              fontSize: 10,
+                              color: TradeXColorTones.amber310,
+                              fontSize: 10 * TradeXTypography.scale,
                             ),
                           ),
                         ),
@@ -395,14 +397,14 @@ class _ReplayTerminalScreenState extends State<ReplayTerminalScreen>
                           state.timeframe,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 11,
+                            fontSize: TradeXTypography.caption,
                           ),
                         ),
                         IconButton(
                           tooltip: 'Step next M1 candle',
                           icon: const Icon(
                             Icons.skip_next_rounded,
-                            color: Color(0xFFD4AF37),
+                            color: TradeXColorTones.amber480,
                           ),
                           onPressed: () => _command('STEP'),
                         ),

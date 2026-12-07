@@ -79,8 +79,8 @@ class _CopyTradingHomeScreenState extends State<CopyTradingHomeScreen> {
                                 ? 'No Connected Account'
                                 : '${active.length} Active ${active.length == 1 ? 'Account' : 'Accounts'}',
                             style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
+                              fontSize: TradeXTypography.titleLarge,
+                              fontWeight: TradeXTypography.black,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -90,7 +90,7 @@ class _CopyTradingHomeScreenState extends State<CopyTradingHomeScreen> {
                                 : '${verified.length} verified · ${pending.length} awaiting review',
                             style: const TextStyle(
                               color: copyMuted,
-                              fontSize: 12,
+                              fontSize: TradeXTypography.bodySmall,
                             ),
                           ),
                         ],

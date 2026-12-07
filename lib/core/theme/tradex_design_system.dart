@@ -1,48 +1,15 @@
 import 'package:flutter/material.dart';
 
 import 'tradex_palette.dart';
+import 'tradex_style.dart' show TradeXRadii, TradeXSpacing, TradeXStyle;
 
-/// Shared visual tokens for the TradeX product surface.
-///
-/// Keeping these values in one place prevents feature screens from drifting
-/// into slightly different spacing, corner radius and motion conventions.
-abstract final class TradeXSpacing {
-  static const double xxs = 4;
-  static const double xs = 8;
-  static const double sm = 12;
-  static const double md = 16;
-  static const double lg = 20;
-  static const double xl = 24;
-  static const double xxl = 32;
-  static const double xxxl = 40;
-
-  static const EdgeInsets screen = EdgeInsets.symmetric(horizontal: lg);
-  static const EdgeInsets card = EdgeInsets.all(md);
-}
-
-abstract final class TradeXRadii {
-  static const double xs = 8;
-  static const double sm = 12;
-  static const double md = 16;
-  static const double lg = 20;
-  static const double xl = 24;
-  static const double pill = 999;
-
-  static const BorderRadius card = BorderRadius.all(Radius.circular(lg));
-  static const BorderRadius control = BorderRadius.all(Radius.circular(md));
-  static const BorderRadius sheet = BorderRadius.vertical(
-    top: Radius.circular(xl),
-  );
-}
-
-abstract final class TradeXMotion {
-  static const Duration quick = Duration(milliseconds: 160);
-  static const Duration standard = Duration(milliseconds: 240);
-  static const Duration deliberate = Duration(milliseconds: 360);
-
-  static const Curve enter = Curves.easeOutCubic;
-  static const Curve emphasized = Curves.easeOutBack;
-}
+export 'tradex_style.dart'
+    show
+        TradeXTypography,
+        TradeXSpacing,
+        TradeXRadii,
+        TradeXMotion,
+        TradeXStyle;
 
 abstract final class TradeXElevation {
   static List<BoxShadow> surface({
@@ -50,16 +17,25 @@ abstract final class TradeXElevation {
     required TradeXPalette palette,
   }) {
     final dark = brightness == Brightness.dark;
+    final opacity = dark
+        ? TradeXStyle.darkCardShadowOpacity
+        : TradeXStyle.lightCardShadowOpacity;
     return <BoxShadow>[
+      if (dark)
+        BoxShadow(
+          color: palette.primaryText.withValues(alpha: .06),
+          blurRadius: 5,
+          offset: const Offset(0, -1),
+        ),
       BoxShadow(
-        color: Colors.black.withValues(alpha: dark ? .24 : .07),
-        blurRadius: dark ? 24 : 20,
-        offset: const Offset(0, 8),
+        color: Colors.black.withValues(alpha: opacity),
+        blurRadius: TradeXStyle.cardAmbientShadowBlur,
+        offset: const Offset(0, TradeXStyle.cardAmbientShadowOffset),
       ),
       BoxShadow(
-        color: palette.gold.withValues(alpha: dark ? .025 : .018),
-        blurRadius: 30,
-        offset: const Offset(0, 12),
+        color: Colors.black.withValues(alpha: opacity * .55),
+        blurRadius: TradeXStyle.cardContactShadowBlur,
+        offset: const Offset(0, 2),
       ),
     ];
   }
@@ -88,4 +64,131 @@ extension TradeXThemeContext on BuildContext {
   TradeXPalette get palette => TradeXPalette.of(this);
 
   bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
+
+  TextStyle? get pageHeading => Theme.of(this).textTheme.headlineLarge;
+
+  TextStyle? get pageSubheading => Theme.of(this).textTheme.bodySmall;
+
+  TextStyle? get sectionHeading => Theme.of(this).textTheme.titleMedium;
+
+  ButtonStyle get accentOutline => OutlinedButton.styleFrom(
+    foregroundColor: palette.goldText,
+    side: BorderSide(color: palette.gold),
+  );
+
+  ButtonStyle get dangerOutline => OutlinedButton.styleFrom(
+    foregroundColor: palette.error,
+    side: BorderSide(color: palette.error),
+  );
+
+  ButtonStyle get dangerButton => FilledButton.styleFrom(
+    backgroundColor: palette.error,
+    foregroundColor: Theme.of(this).colorScheme.onError,
+  );
+
+  ButtonStyle get dangerLink =>
+      TextButton.styleFrom(foregroundColor: palette.error);
+
+  ButtonStyle get compactLink => TextButton.styleFrom(
+    foregroundColor: palette.goldText,
+    padding: const EdgeInsets.symmetric(horizontal: TradeXSpacing.xxs),
+    minimumSize: const Size(0, 36),
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+  );
+
+  ButtonStyle get surfaceIcon => IconButton.styleFrom(
+    minimumSize: const Size.square(48),
+    backgroundColor: palette.surfaceRaised,
+    side: BorderSide(color: palette.border),
+    shape: RoundedRectangleBorder(borderRadius: TradeXRadii.control),
+  );
+
+  ButtonStyle get accentIcon => IconButton.styleFrom(
+    backgroundColor: palette.gold,
+    foregroundColor: palette.primaryButtonText,
+  );
+
+  ButtonStyle get compactPrimary => FilledButton.styleFrom(
+    minimumSize: const Size(0, TradeXStyle.compactButtonHeight),
+  );
+
+  ButtonStyle get compactWidePrimary =>
+      FilledButton.styleFrom(minimumSize: const Size(100, 46));
+
+  ButtonStyle get mediaPlayButton => accentIcon.copyWith(
+    minimumSize: const WidgetStatePropertyAll(Size.square(58)),
+  );
+
+  ButtonStyle selectionButton(bool selected, {bool pill = false}) =>
+      OutlinedButton.styleFrom(
+        foregroundColor: selected
+            ? palette.primaryButtonText
+            : palette.primaryText,
+        backgroundColor: selected ? palette.gold : palette.surfaceRaised,
+        disabledForegroundColor: selected
+            ? palette.primaryButtonText
+            : palette.tertiaryText,
+        disabledBackgroundColor: selected ? palette.gold : palette.surfaceMuted,
+        side: BorderSide(color: selected ? palette.gold : palette.borderStrong),
+        shape: pill ? const StadiumBorder() : null,
+        padding: const EdgeInsets.symmetric(horizontal: TradeXSpacing.xs),
+      );
+
+  ButtonStyle get overlayAction => FilledButton.styleFrom(
+    backgroundColor: Colors.transparent,
+    disabledBackgroundColor: Colors.transparent,
+    foregroundColor: palette.primaryButtonText,
+    shadowColor: Colors.transparent,
+  );
+
+  ButtonStyle notificationPermissionButton(bool granted) => granted
+      ? FilledButton.styleFrom(
+          disabledBackgroundColor: palette.success.withValues(alpha: .16),
+          disabledForegroundColor: palette.success,
+        )
+      : const ButtonStyle();
+
+  ButtonStyle authenticationMethod({required bool primary}) => ButtonStyle(
+    minimumSize: const WidgetStatePropertyAll(
+      Size.fromHeight(TradeXStyle.authenticationButtonHeight),
+    ),
+    backgroundColor: WidgetStatePropertyAll(
+      primary ? palette.gold : palette.goldSoft,
+    ),
+    foregroundColor: WidgetStatePropertyAll(
+      primary ? palette.primaryButtonText : palette.goldText,
+    ),
+    side: WidgetStatePropertyAll(BorderSide(color: palette.borderStrong)),
+    textStyle: WidgetStatePropertyAll(Theme.of(this).textTheme.labelLarge),
+    shape: const WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: TradeXRadii.control),
+    ),
+  );
+
+  BoxDecoration cardDecoration({
+    Color? accent,
+    BorderRadius? corners,
+    bool selected = false,
+    bool muted = false,
+  }) {
+    final card = Theme.of(this).cardTheme;
+    final shape = card.shape;
+    final rounded = shape is RoundedRectangleBorder ? shape : null;
+    final side = rounded?.side ?? BorderSide(color: palette.border);
+    return BoxDecoration(
+      color: selected
+          ? palette.goldSoft
+          : muted
+          ? palette.surfaceMuted
+          : card.color ?? palette.surface,
+      borderRadius: corners ?? rounded?.borderRadius ?? TradeXRadii.card,
+      border: Border.fromBorderSide(
+        accent == null ? side : side.copyWith(color: accent),
+      ),
+      boxShadow: TradeXElevation.surface(
+        brightness: Theme.of(this).brightness,
+        palette: palette,
+      ),
+    );
+  }
 }

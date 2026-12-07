@@ -2,15 +2,15 @@ part of '../investment_module.dart';
 
 // This feature remains intentionally self-contained, but now follows the
 // application's default light visual language used by the supplied redesign.
-const _investmentBackground = Color(0xFFF5F7FA);
-const _investmentCard = Color(0xFFFFFFFF);
-const _investmentCardBorder = Color(0xFFE3E7ED);
-const _investmentText = Color(0xFF101828);
-const _investmentMuted = Color(0xFF5D6878);
-const _investmentGreen = Color(0xFF067A55);
-const _investmentWarning = Color(0xFF946200);
-const _investmentNegative = Color(0xFFB42318);
-const _investmentInfo = Color(0xFF175CD3);
+const _investmentBackground = TradeXLightColors.background;
+const _investmentCard = TradeXLightColors.surface;
+const _investmentCardBorder = TradeXLightColors.border;
+const _investmentText = TradeXLightColors.primaryText;
+const _investmentMuted = TradeXLightColors.secondaryText;
+const _investmentGreen = TradeXLightColors.success;
+const _investmentWarning = TradeXLightColors.warning;
+const _investmentNegative = TradeXLightColors.error;
+const _investmentInfo = TradeXColorTones.blue540;
 
 class _InvestmentScaffold extends StatelessWidget {
   const _InvestmentScaffold({required this.title, required this.child});
@@ -20,14 +20,7 @@ class _InvestmentScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Theme(
-    data: Theme.of(context).copyWith(
-      brightness: Brightness.light,
-      scaffoldBackgroundColor: _investmentBackground,
-      colorScheme: const ColorScheme.light(
-        primary: TradeXColors.goldBright,
-        surface: _investmentCard,
-      ),
-    ),
+    data: TradeXTheme.light,
     child: Scaffold(
       backgroundColor: _investmentBackground,
       body: SafeArea(
@@ -47,16 +40,7 @@ class _InvestmentScaffold extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 2),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        color: _investmentText,
-                        fontSize: 27,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
+                  Expanded(child: Text(title, style: context.pageHeading)),
                 ],
               ),
             ),
@@ -92,23 +76,9 @@ class _InvestmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = TradeXPalette.light;
     return Container(
-      decoration: BoxDecoration(
-        color: _investmentCard,
-        gradient: emphasized
-            ? const LinearGradient(
-                colors: [Color(0xFFFFF8E7), Color(0xFFFFFFFF)],
-              )
-            : null,
-        borderRadius: TradeXRadii.card,
-        border: Border.all(
-          color: emphasized ? const Color(0xFF9B681E) : _investmentCardBorder,
-        ),
-        boxShadow: TradeXElevation.surface(
-          brightness: Brightness.light,
-          palette: palette,
-        ),
+      decoration: context.cardDecoration(
+        accent: emphasized ? context.palette.goldText : null,
       ),
       child: Material(
         color: Colors.transparent,
@@ -136,8 +106,8 @@ class _InvestmentSectionTitle extends StatelessWidget {
           title,
           style: const TextStyle(
             color: _investmentText,
-            fontSize: 21,
-            fontWeight: FontWeight.w900,
+            fontSize: 21 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.black,
           ),
         ),
       ),
@@ -171,7 +141,10 @@ class _InvestmentMetric extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(color: _investmentMuted, fontSize: 14),
+                style: const TextStyle(
+                  color: _investmentMuted,
+                  fontSize: TradeXTypography.bodyMedium,
+                ),
               ),
             ),
           ],
@@ -181,8 +154,8 @@ class _InvestmentMetric extends StatelessWidget {
           value,
           style: TextStyle(
             color: positive ? _investmentGreen : _investmentText,
-            fontSize: 22,
-            fontWeight: FontWeight.w900,
+            fontSize: TradeXTypography.headlineSmall,
+            fontWeight: TradeXTypography.black,
           ),
         ),
       ],
@@ -222,8 +195,8 @@ class _InvestmentStatusBadge extends StatelessWidget {
           label.toUpperCase(),
           style: TextStyle(
             color: color,
-            fontSize: 12,
-            fontWeight: FontWeight.w900,
+            fontSize: TradeXTypography.bodySmall,
+            fontWeight: TradeXTypography.black,
           ),
         ),
       ),
@@ -255,7 +228,7 @@ class _InvestmentNavTile extends StatelessWidget {
             title,
             style: const TextStyle(
               color: _investmentText,
-              fontWeight: FontWeight.w800,
+              fontWeight: TradeXTypography.extraBold,
             ),
           ),
         ),
@@ -286,8 +259,8 @@ class _InvestmentUnavailable extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: _investmentText,
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
+            fontSize: 18 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.black,
           ),
         ),
         const SizedBox(height: 7),
@@ -333,8 +306,8 @@ class _InvestmentEmpty extends StatelessWidget {
           textAlign: TextAlign.center,
           style: const TextStyle(
             color: _investmentText,
-            fontSize: 17,
-            fontWeight: FontWeight.w900,
+            fontSize: 17 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.black,
           ),
         ),
         const SizedBox(height: 6),
@@ -368,7 +341,7 @@ class _InvestmentLoading extends StatelessWidget {
         alignment: Alignment.topLeft,
         child: LinearProgressIndicator(
           color: TradeXColors.goldBright,
-          backgroundColor: Color(0xFF303238),
+          backgroundColor: TradeXColorTones.neutral800,
         ),
       ),
     ),
@@ -384,8 +357,8 @@ class _InvestmentRiskNotice extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: const Color(0xFF2A210C),
-      border: Border.all(color: const Color(0xFF9B681E)),
+      color: TradeXColorTones.amber890Variant1,
+      border: Border.all(color: TradeXColorTones.amber640Variant1),
       borderRadius: TradeXRadii.control,
     ),
     child: Row(
@@ -402,7 +375,7 @@ class _InvestmentRiskNotice extends StatelessWidget {
             text,
             style: const TextStyle(
               color: _investmentWarning,
-              fontWeight: FontWeight.w700,
+              fontWeight: TradeXTypography.bold,
               height: 1.35,
             ),
           ),
@@ -434,7 +407,7 @@ class _InvestmentKeyValue extends StatelessWidget {
             textAlign: TextAlign.right,
             style: const TextStyle(
               color: _investmentText,
-              fontWeight: FontWeight.w800,
+              fontWeight: TradeXTypography.extraBold,
             ),
           ),
         ),

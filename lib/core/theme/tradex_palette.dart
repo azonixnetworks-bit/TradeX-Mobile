@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'tradex_colors.dart';
+
 /// Semantic TradeX colors resolved from the active light or dark theme.
 @immutable
 class TradeXPalette extends ThemeExtension<TradeXPalette> {
@@ -42,43 +44,43 @@ class TradeXPalette extends ThemeExtension<TradeXPalette> {
   final Color primaryButtonText;
 
   static const light = TradeXPalette(
-    background: Color(0xFFF5F7FA),
-    surface: Color(0xFFFFFFFF),
-    surfaceRaised: Color(0xFFFFFFFF),
-    surfaceMuted: Color(0xFFEEF1F5),
-    primaryText: Color(0xFF101828),
-    secondaryText: Color(0xFF5D6878),
-    tertiaryText: Color(0xFF7B8493),
-    border: Color(0xFFE3E7ED),
-    borderStrong: Color(0xFFD2D8E1),
-    gold: Color(0xFFD7B24A),
-    goldText: Color(0xFF76550D),
-    goldSoft: Color(0xFFF7EFD8),
-    success: Color(0xFF067A55),
-    error: Color(0xFFB42318),
-    warning: Color(0xFF946200),
-    navBackground: Color(0xFFFFFFFF),
-    primaryButtonText: Color(0xFF12100A),
+    background: TradeXLightColors.background,
+    surface: TradeXLightColors.surface,
+    surfaceRaised: TradeXLightColors.surfaceRaised,
+    surfaceMuted: TradeXLightColors.surfaceMuted,
+    primaryText: TradeXLightColors.primaryText,
+    secondaryText: TradeXLightColors.secondaryText,
+    tertiaryText: TradeXLightColors.tertiaryText,
+    border: TradeXLightColors.border,
+    borderStrong: TradeXLightColors.borderStrong,
+    gold: TradeXColors.gold,
+    goldText: TradeXColors.goldDeep,
+    goldSoft: TradeXLightColors.goldSoft,
+    success: TradeXLightColors.success,
+    error: TradeXLightColors.error,
+    warning: TradeXLightColors.warning,
+    navBackground: TradeXLightColors.navBackground,
+    primaryButtonText: TradeXLightColors.primaryButtonText,
   );
 
   static const dark = TradeXPalette(
-    background: Color(0xFF080D13),
-    surface: Color(0xFF111923),
-    surfaceRaised: Color(0xFF17222E),
-    surfaceMuted: Color(0xFF0D141D),
-    primaryText: Color(0xFFF5F7FA),
-    secondaryText: Color(0xFFADB7C5),
-    tertiaryText: Color(0xFF8793A4),
-    border: Color(0xFF24303F),
-    borderStrong: Color(0xFF38485C),
-    gold: Color(0xFFD7B24A),
-    goldText: Color(0xFFE9C96D),
-    goldSoft: Color(0xFF302815),
-    success: Color(0xFF4AD6A3),
-    error: Color(0xFFFF7B7B),
-    warning: Color(0xFFE8C16A),
-    navBackground: Color(0xFF0E151E),
-    primaryButtonText: Color(0xFF12100A),
+    background: Color(0xFF080909),
+    surface: Color(0xFF121414),
+    surfaceRaised: Color(0xFF1B1E1E),
+    surfaceMuted: Color(0xFF242828),
+    primaryText: Color(0xFFFFFFFF),
+    secondaryText: Color(0xFFE2E4E4),
+    tertiaryText: Color(0xFFAEB3B3),
+    border: Color(0xFF303535),
+    borderStrong: Color(0xFF565D5D),
+    gold: Color(0xFFFFC84B),
+    goldText: Color(0xFFFFD36D),
+    goldSoft: Color(0xFF3D3016),
+    success: TradeXColors.success,
+    error: TradeXColors.error,
+    warning: TradeXColors.warning,
+    navBackground: Color(0xFF111313),
+    primaryButtonText: Colors.black,
   );
 
   static TradeXPalette of(BuildContext context) {

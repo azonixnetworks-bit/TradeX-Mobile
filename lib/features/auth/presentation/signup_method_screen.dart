@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'widgets/auth_form_components.dart';
 
+import 'package:tradex_mobile/core/theme/tradex_colors.dart';
+import 'package:tradex_mobile/core/theme/tradex_design_system.dart';
+
 class SignupMethodScreen extends StatelessWidget {
   const SignupMethodScreen({
     super.key,
@@ -38,8 +41,8 @@ class SignupMethodScreen extends StatelessWidget {
           child: const Text(
             'Sign In',
             style: TextStyle(
-              color: Color(0xFF916100),
-              fontWeight: FontWeight.w700,
+              color: TradeXColorTones.amber720,
+              fontWeight: TradeXTypography.bold,
             ),
           ),
         ),
@@ -58,7 +61,7 @@ class SignupMethodScreen extends StatelessWidget {
                 )
               : const Icon(Icons.g_mobiledata_rounded, size: 30),
           label: const Text('Sign Up with Google'),
-          style: _methodStyle,
+          style: context.authenticationMethod(primary: false),
         ),
         const SizedBox(height: 12),
         FilledButton.icon(
@@ -66,7 +69,7 @@ class SignupMethodScreen extends StatelessWidget {
           onPressed: onEmail,
           icon: const Icon(Icons.mail_outline_rounded),
           label: const Text('Sign Up with Email'),
-          style: _methodStyle,
+          style: context.authenticationMethod(primary: false),
         ),
         const SizedBox(height: 12),
         OutlinedButton.icon(
@@ -74,7 +77,7 @@ class SignupMethodScreen extends StatelessWidget {
           onPressed: onMobile,
           icon: const Icon(Icons.phone_android_rounded),
           label: const Text('Sign Up with Mobile Number'),
-          style: _methodStyle,
+          style: context.authenticationMethod(primary: false),
         ),
         if (errorMessage != null) ...[
           const SizedBox(height: 14),
@@ -82,8 +85,8 @@ class SignupMethodScreen extends StatelessWidget {
             errorMessage!,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: Color(0xFFD32F2F),
-              fontWeight: FontWeight.w600,
+              color: TradeXColorTones.red490,
+              fontWeight: TradeXTypography.semibold,
             ),
           ),
         ],
@@ -91,10 +94,3 @@ class SignupMethodScreen extends StatelessWidget {
     ),
   );
 }
-
-final _methodStyle = ButtonStyle(
-  minimumSize: const WidgetStatePropertyAll(Size.fromHeight(56)),
-  shape: WidgetStatePropertyAll(
-    RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-  ),
-);

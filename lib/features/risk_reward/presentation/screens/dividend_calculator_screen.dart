@@ -250,7 +250,7 @@ class _DividendStockBadge extends StatelessWidget {
         style: TextStyle(
           color: palette.goldText,
           fontSize: size * .27,
-          fontWeight: FontWeight.w900,
+          fontWeight: TradeXTypography.black,
           letterSpacing: .4,
         ),
       ),

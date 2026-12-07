@@ -7,55 +7,12 @@ class _GoldButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final palette = TradeXPalette.of(context);
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: TradeXRadii.control,
-        child: Ink(
-          padding: const EdgeInsets.symmetric(
-            horizontal: TradeXSpacing.md,
-            vertical: TradeXSpacing.sm,
-          ),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [palette.goldText, palette.gold],
-            ),
-            borderRadius: TradeXRadii.control,
-            boxShadow: [
-              BoxShadow(
-                color: palette.gold.withValues(alpha: .18),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  color: palette.primaryButtonText,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Icon(
-                Icons.arrow_forward_rounded,
-                color: palette.primaryButtonText,
-                size: 19,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => FilledButton.icon(
+    onPressed: onTap,
+    label: Text(label),
+    icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+    iconAlignment: IconAlignment.end,
+  );
 }
 
 class _CourseThumbnail extends StatelessWidget {
@@ -71,7 +28,7 @@ class _CourseThumbnail extends StatelessWidget {
       width: width,
       height: compact ? 88 : 102,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
         image: const DecorationImage(
           image: AssetImage(
             'assets/home_ui/complex_png/continue_learning_books_and_cap.png',
@@ -82,11 +39,14 @@ class _CourseThumbnail extends StatelessWidget {
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0x29000000), Color(0xD9000000)],
+            colors: [
+              TradeXColorTones.neutral1000Alpha16,
+              TradeXColorTones.neutral1000Alpha85,
+            ],
           ),
         ),
         child: Padding(
@@ -99,8 +59,8 @@ class _CourseThumbnail extends StatelessWidget {
                 style: const TextStyle(
                   color: TradeXColors.primaryText,
                   height: 1.02,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
+                  fontSize: TradeXTypography.bodySmall,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
               const Spacer(),
@@ -225,21 +185,16 @@ const _tabItems = [
 
 BoxDecoration _panelDecoration(BuildContext context) {
   final palette = TradeXPalette.of(context);
-  return BoxDecoration(
-    color: palette.surface,
-    borderRadius: TradeXRadii.card,
-    border: Border.all(color: palette.gold.withValues(alpha: .72), width: 1.15),
-    image: DecorationImage(
-      image: const AssetImage(
-        'assets/home_ui/complex_png/soft_ivory_wave_footer.png',
-      ),
-      alignment: Alignment.bottomCenter,
-      fit: BoxFit.fitWidth,
-      opacity: context.isDarkMode ? .06 : .34,
-    ),
-    boxShadow: TradeXElevation.surface(
-      brightness: Theme.of(context).brightness,
-      palette: palette,
-    ),
-  );
+  return context
+      .cardDecoration(accent: palette.gold.withValues(alpha: .72))
+      .copyWith(
+        image: DecorationImage(
+          image: const AssetImage(
+            'assets/home_ui/complex_png/soft_ivory_wave_footer.png',
+          ),
+          alignment: Alignment.bottomCenter,
+          fit: BoxFit.fitWidth,
+          opacity: context.isDarkMode ? .06 : .34,
+        ),
+      );
 }

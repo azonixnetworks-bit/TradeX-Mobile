@@ -54,7 +54,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
                         color: status == value
                             ? context.palette.primaryButtonText
                             : context.palette.primaryText,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: TradeXTypography.bold,
                       ),
                       onSelected: (_) => _selectStatus(value),
                     ),
@@ -129,7 +129,7 @@ class _AssignmentCard extends StatelessWidget {
     return _PremiumCard(
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(TradeXRadii.md),
         child: Row(
           children: [
             Container(
@@ -137,7 +137,7 @@ class _AssignmentCard extends StatelessWidget {
               height: 52,
               decoration: BoxDecoration(
                 color: context.palette.goldSoft,
-                borderRadius: BorderRadius.circular(13),
+                borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
               ),
               child: Icon(
                 _assignmentIcon(LearnRepository.text(course['title'])),
@@ -153,7 +153,7 @@ class _AssignmentCard extends StatelessWidget {
                     LearnRepository.text(assignment['title'], 'Assignment'),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w900),
+                    style: const TextStyle(fontWeight: TradeXTypography.black),
                   ),
                   const SizedBox(height: 5),
                   Wrap(
@@ -183,7 +183,7 @@ class _AssignmentCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: context.palette.secondaryText,
-                              fontSize: 11,
+                              fontSize: TradeXTypography.caption,
                             ),
                           ),
                         ),
@@ -251,7 +251,9 @@ class AssignmentDetailsScreen extends StatelessWidget {
                     height: 54,
                     decoration: BoxDecoration(
                       color: context.palette.goldSoft,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(
+                        14 * TradeXRadii.scale,
+                      ),
                     ),
                     child: Icon(
                       _assignmentIcon(LearnRepository.text(course['title'])),
@@ -269,8 +271,8 @@ class AssignmentDetailsScreen extends StatelessWidget {
                             'Assignment',
                           ),
                           style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 17 * TradeXTypography.scale,
+                            fontWeight: TradeXTypography.black,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -386,7 +388,7 @@ class _AssignmentDetailSection extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(fontWeight: FontWeight.w900),
+                style: const TextStyle(fontWeight: TradeXTypography.black),
               ),
             ),
           ],
@@ -420,14 +422,20 @@ class _AssignmentMetric extends StatelessWidget {
         const SizedBox(height: 7),
         Text(
           title,
-          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+          style: const TextStyle(
+            fontWeight: TradeXTypography.extraBold,
+            fontSize: TradeXTypography.bodySmall,
+          ),
         ),
         const SizedBox(height: 3),
         Text(
           value,
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: context.palette.secondaryText, fontSize: 11),
+          style: TextStyle(
+            color: context.palette.secondaryText,
+            fontSize: TradeXTypography.caption,
+          ),
         ),
       ],
     ),
@@ -449,7 +457,7 @@ class _AssignmentAttachments extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               'Attached Files (${attachments.length})',
-              style: const TextStyle(fontWeight: FontWeight.w900),
+              style: const TextStyle(fontWeight: TradeXTypography.black),
             ),
           ],
         ),
@@ -491,7 +499,7 @@ class _AssignmentTag extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
       color: context.palette.goldSoft,
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
     ),
     child: Text(
       label,
@@ -499,8 +507,8 @@ class _AssignmentTag extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
         color: context.palette.goldText,
-        fontSize: 10,
-        fontWeight: FontWeight.w700,
+        fontSize: 10 * TradeXTypography.scale,
+        fontWeight: TradeXTypography.bold,
       ),
     ),
   );
@@ -518,14 +526,14 @@ class _AssignmentStatusBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
       ),
       child: Text(
         _assignmentStatusLabel(state),
         style: TextStyle(
           color: color,
-          fontSize: 10,
-          fontWeight: FontWeight.w800,
+          fontSize: 10 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.extraBold,
         ),
       ),
     );

@@ -137,9 +137,12 @@ class EarningsContent extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFE0B540), Color(0xFFB77805)],
+              colors: [
+                TradeXColorTones.amber440Variant2,
+                TradeXColorTones.amber630Variant2,
+              ],
             ),
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
             boxShadow: [
               BoxShadow(
                 color: context.palette.gold.withValues(alpha: .2),
@@ -162,8 +165,8 @@ class EarningsContent extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 29,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 29 * TradeXTypography.scale,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -224,7 +227,7 @@ class EarningsContent extends StatelessWidget {
                       'Net commission',
                       style: TextStyle(
                         color: context.palette.secondaryText,
-                        fontSize: 11,
+                        fontSize: TradeXTypography.caption,
                       ),
                     ),
                     const Spacer(),
@@ -232,7 +235,7 @@ class EarningsContent extends StatelessWidget {
                       AffiliateRepository.text(points.first['label']),
                       style: TextStyle(
                         color: context.palette.secondaryText,
-                        fontSize: 10,
+                        fontSize: 10 * TradeXTypography.scale,
                       ),
                     ),
                     const Padding(
@@ -243,7 +246,7 @@ class EarningsContent extends StatelessWidget {
                       AffiliateRepository.text(points.last['label']),
                       style: TextStyle(
                         color: context.palette.secondaryText,
-                        fontSize: 10,
+                        fontSize: 10 * TradeXTypography.scale,
                       ),
                     ),
                   ],
@@ -289,11 +292,14 @@ class EarningsContent extends StatelessWidget {
                     children: [
                       Text(
                         'Payout Summary',
-                        style: TextStyle(fontWeight: FontWeight.w900),
+                        style: TextStyle(fontWeight: TradeXTypography.black),
                       ),
                       Text(
                         'Available to payout',
-                        style: TextStyle(color: _muted, fontSize: 11),
+                        style: TextStyle(
+                          color: _muted,
+                          fontSize: TradeXTypography.caption,
+                        ),
                       ),
                     ],
                   ),
@@ -302,7 +308,7 @@ class EarningsContent extends StatelessWidget {
                   AffiliateRepository.moneyText(payout['available']),
                   style: TextStyle(
                     color: context.palette.goldText,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -327,8 +333,8 @@ class EarningsChart extends StatelessWidget {
     if (points.isEmpty) {
       return Container(
         decoration: BoxDecoration(
-          color: const Color(0x80101818),
-          borderRadius: BorderRadius.circular(16),
+          color: TradeXColorTones.slate920Alpha50,
+          borderRadius: BorderRadius.circular(TradeXRadii.md),
           border: Border.all(color: TradeXColors.border),
         ),
         child: const Center(
@@ -346,14 +352,17 @@ class EarningsChart extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.white,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: TradeXTypography.bold,
                 ),
               ),
               SizedBox(height: 4),
               Text(
                 'Your summary cards remain available.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: _muted, fontSize: 12),
+                style: TextStyle(
+                  color: _muted,
+                  fontSize: TradeXTypography.bodySmall,
+                ),
               ),
             ],
           ),
@@ -461,12 +470,15 @@ class CommissionTile extends StatelessWidget {
               children: [
                 Text(
                   'Commission #${AffiliateRepository.integer(data['qualified_ordinal'])}',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontWeight: TradeXTypography.bold),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   _date(data['earned_at']),
-                  style: const TextStyle(color: _muted, fontSize: 12),
+                  style: const TextStyle(
+                    color: _muted,
+                    fontSize: TradeXTypography.bodySmall,
+                  ),
                 ),
               ],
             ),
@@ -478,13 +490,16 @@ class CommissionTile extends StatelessWidget {
                 '+${AffiliateRepository.moneyText(data['net_commission'])}',
                 style: const TextStyle(
                   color: TradeXColors.success,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: TradeXTypography.extraBold,
                 ),
               ),
               const SizedBox(height: 3),
               Text(
                 '${AffiliateRepository.text(data['rate_percent'], '0.00')}% · $status',
-                style: const TextStyle(color: _muted, fontSize: 11),
+                style: const TextStyle(
+                  color: _muted,
+                  fontSize: TradeXTypography.caption,
+                ),
               ),
             ],
           ),

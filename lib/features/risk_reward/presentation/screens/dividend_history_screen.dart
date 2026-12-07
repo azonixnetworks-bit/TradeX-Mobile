@@ -64,8 +64,8 @@ class _DividendHistoryScreenState extends State<DividendHistoryScreen> {
                             data.symbol,
                             style: TextStyle(
                               color: context.palette.primaryText,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w900,
+                              fontSize: TradeXTypography.headlineSmall,
+                              fontWeight: TradeXTypography.black,
                             ),
                           ),
                           Text(

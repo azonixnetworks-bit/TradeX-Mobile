@@ -5,6 +5,9 @@ import 'package:flutter/scheduler.dart';
 
 import '../domain/entities/crypto_market_entities.dart';
 
+import 'package:tradex_mobile/core/theme/tradex_colors.dart';
+import 'package:tradex_mobile/core/theme/tradex_design_system.dart';
+
 /// Animated bubble field backed by live crypto assets.
 ///
 /// Bubble size follows the absolute 24h percentage move. Movement is
@@ -381,10 +384,10 @@ class _BubblePainter extends CustomPainter {
 
   void _paintBubble(Canvas canvas, _BubbleBody body) {
     final accent = body.asset.changePercent > .05
-        ? const Color(0xFF20D889)
+        ? TradeXColorTones.teal510Variant1
         : body.asset.changePercent < -.05
-        ? const Color(0xFFFF535D)
-        : const Color(0xFF8491A3);
+        ? TradeXColorTones.red340Variant1
+        : TradeXColorTones.slate420;
     final circle = Rect.fromCircle(center: body.position, radius: body.radius);
 
     canvas.drawCircle(
@@ -412,7 +415,7 @@ class _BubblePainter extends CustomPainter {
             Color.lerp(Colors.white, accent, .22)!.withValues(alpha: .98),
             accent.withValues(alpha: .92),
             accent.withValues(alpha: .48),
-            const Color(0xFF0C1420).withValues(alpha: .98),
+            TradeXColorTones.blue910Variant3.withValues(alpha: .98),
           ],
           stops: const [0, .18, .62, 1],
         ).createShader(circle),
@@ -447,7 +450,7 @@ class _BubblePainter extends CustomPainter {
         style: TextStyle(
           color: Colors.white,
           fontSize: labelSize,
-          fontWeight: FontWeight.w900,
+          fontWeight: TradeXTypography.black,
           shadows: const [Shadow(color: Colors.black, blurRadius: 5)],
         ),
       ),
@@ -463,7 +466,7 @@ class _BubblePainter extends CustomPainter {
         style: TextStyle(
           color: Colors.white,
           fontSize: changeSize,
-          fontWeight: FontWeight.w800,
+          fontWeight: TradeXTypography.extraBold,
           shadows: const [Shadow(color: Colors.black, blurRadius: 4)],
         ),
       ),

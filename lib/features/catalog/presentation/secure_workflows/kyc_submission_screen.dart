@@ -42,8 +42,10 @@ class _KycSubmissionScreenState extends State<KycSubmissionScreen> {
         children: [
           Text(
             'KYC Verification',
-            style: Theme.of(context).textTheme.headlineMedium
-                ?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.6),
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              fontWeight: TradeXTypography.black,
+              letterSpacing: -.6,
+            ),
           ),
           const SizedBox(height: 5),
           Text(

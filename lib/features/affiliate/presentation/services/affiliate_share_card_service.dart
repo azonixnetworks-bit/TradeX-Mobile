@@ -6,6 +6,9 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../core/domain/app_platform.dart';
 
+import 'package:tradex_mobile/core/theme/tradex_design_system.dart';
+import 'package:tradex_mobile/core/theme/tradex_colors.dart';
+
 /// Creates and shares the API-backed premium affiliate card.
 class AffiliateShareCardService {
   const AffiliateShareCardService();
@@ -78,10 +81,10 @@ class AffiliateShareCardService {
           Offset.zero,
           const Offset(cardWidth, cardHeight),
           const [
-            Color(0xFF031225),
-            Color(0xFF020806),
-            Color(0xFF0B0B08),
-            Color(0xFF171004),
+            TradeXColorTones.blue920Variant1,
+            TradeXColorTones.teal980Variant1,
+            TradeXColorTones.yellow960,
+            TradeXColorTones.amber950,
           ],
           const [0, .38, .72, 1],
         ),
@@ -90,7 +93,7 @@ class AffiliateShareCardService {
 
     final outer = RRect.fromRectAndRadius(
       const Rect.fromLTWH(34, 34, 1012, 1852),
-      const Radius.circular(48),
+      const Radius.circular(48 * TradeXRadii.scale),
     );
     canvas.drawRRect(
       outer,
@@ -100,7 +103,11 @@ class AffiliateShareCardService {
         ..shader = ui.Gradient.linear(
           const Offset(34, 34),
           const Offset(1046, 1886),
-          const [Color(0xFFFFE69B), Color(0xFF8B5C00), Color(0xFFFFD34D)],
+          const [
+            TradeXColorTones.amber200Variant3,
+            TradeXColorTones.amber730Variant2,
+            TradeXColorTones.amber350Variant2,
+          ],
           const [0, .5, 1],
         ),
     );
@@ -128,31 +135,34 @@ class AffiliateShareCardService {
       canvas,
       clientName.toUpperCase(),
       const Rect.fromLTWH(120, 442, 840, 64),
-      fontSize: 34,
-      fontWeight: FontWeight.w900,
+      fontSize: 34 * TradeXTypography.scale,
+      fontWeight: TradeXTypography.black,
       color: Colors.white,
       letterSpacing: 1.5,
     );
 
     final valueBadge = RRect.fromRectAndRadius(
       const Rect.fromLTWH(250, 518, 580, 62),
-      const Radius.circular(34),
+      const Radius.circular(34 * TradeXRadii.scale),
     );
-    canvas.drawRRect(valueBadge, Paint()..color = const Color(0xB3111615));
+    canvas.drawRRect(
+      valueBadge,
+      Paint()..color = TradeXColorTones.slate920Alpha70,
+    );
     canvas.drawRRect(
       valueBadge,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
-        ..color = const Color(0xFFD6A721),
+        ..color = TradeXColorTones.amber520Variant3,
     );
     _paintText(
       canvas,
       'HIGH-VALUE PARTNER  •  $commissionRate% COMMISSION',
       const Rect.fromLTWH(270, 529, 540, 38),
-      fontSize: 18,
-      fontWeight: FontWeight.w800,
-      color: const Color(0xFFFFDE73),
+      fontSize: 18 * TradeXTypography.scale,
+      fontWeight: TradeXTypography.extraBold,
+      color: TradeXColorTones.amber270,
       letterSpacing: 1,
     );
 
@@ -165,7 +175,7 @@ class AffiliateShareCardService {
 
     final incomePanel = RRect.fromRectAndRadius(
       const Rect.fromLTWH(70, 610, 940, 820),
-      const Radius.circular(46),
+      const Radius.circular(46 * TradeXRadii.scale),
     );
     canvas.drawRRect(
       incomePanel,
@@ -173,7 +183,11 @@ class AffiliateShareCardService {
         ..shader = ui.Gradient.linear(
           const Offset(70, 610),
           const Offset(1010, 1430),
-          const [Color(0xE61B242B), Color(0xF208111A), Color(0xE6221805)],
+          const [
+            TradeXColorTones.slate860Alpha90,
+            TradeXColorTones.blue930Alpha95,
+            TradeXColorTones.amber920Alpha90,
+          ],
           const [0, .55, 1],
         ),
     );
@@ -185,7 +199,11 @@ class AffiliateShareCardService {
         ..shader = ui.Gradient.linear(
           const Offset(70, 610),
           const Offset(1010, 1430),
-          const [Color(0xFFFFE39A), Color(0xFF9B6A09), Color(0xFFFFCC35)],
+          const [
+            TradeXColorTones.amber200Variant2,
+            TradeXColorTones.amber680Variant3,
+            TradeXColorTones.amber400,
+          ],
           const [0, .5, 1],
         ),
     );
@@ -200,9 +218,9 @@ class AffiliateShareCardService {
       canvas,
       earnings,
       const Rect.fromLTWH(340, 650, 610, 123),
-      fontSize: 88,
-      fontWeight: FontWeight.w900,
-      color: const Color(0xFFFFD66B),
+      fontSize: 88 * TradeXTypography.scale,
+      fontWeight: TradeXTypography.black,
+      color: TradeXColorTones.amber290Variant1,
     );
     await _paintAsset(
       canvas,
@@ -213,15 +231,18 @@ class AffiliateShareCardService {
 
     final codePanel = RRect.fromRectAndRadius(
       const Rect.fromLTWH(105, 930, 630, 126),
-      const Radius.circular(28),
+      const Radius.circular(28 * TradeXRadii.scale),
     );
-    canvas.drawRRect(codePanel, Paint()..color = const Color(0xD50A1116));
+    canvas.drawRRect(
+      codePanel,
+      Paint()..color = TradeXColorTones.blue940Alpha84,
+    );
     canvas.drawRRect(
       codePanel,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
-        ..color = const Color(0xFFE2B53A),
+        ..color = TradeXColorTones.amber440Variant4,
     );
     await _paintAsset(
       canvas,
@@ -233,25 +254,25 @@ class AffiliateShareCardService {
       canvas,
       'REFERRAL CODE',
       const Rect.fromLTWH(210, 947, 490, 30),
-      fontSize: 17,
-      fontWeight: FontWeight.w700,
-      color: const Color(0xFFAFC0D5),
+      fontSize: 17 * TradeXTypography.scale,
+      fontWeight: TradeXTypography.bold,
+      color: TradeXColorTones.blue240,
       letterSpacing: 2.4,
     );
     _paintText(
       canvas,
       referralCode,
       const Rect.fromLTWH(205, 985, 500, 50),
-      fontSize: 31,
-      fontWeight: FontWeight.w900,
-      color: const Color(0xFFFFD55C),
+      fontSize: 31 * TradeXTypography.scale,
+      fontWeight: TradeXTypography.black,
+      color: TradeXColorTones.amber320Variant5,
       letterSpacing: 3,
     );
 
     final qrData = referralUrl.isEmpty ? referralCode : referralUrl;
     final qrPanel = RRect.fromRectAndRadius(
       const Rect.fromLTWH(770, 910, 178, 178),
-      const Radius.circular(22),
+      const Radius.circular(22 * TradeXRadii.scale),
     );
     canvas.drawRRect(qrPanel, Paint()..color = Colors.white);
     final qrImage = await QrPainter(
@@ -260,11 +281,11 @@ class AffiliateShareCardService {
       gapless: true,
       eyeStyle: const QrEyeStyle(
         eyeShape: QrEyeShape.square,
-        color: Color(0xFF0A1015),
+        color: TradeXColorTones.blue940Variant2,
       ),
       dataModuleStyle: const QrDataModuleStyle(
         dataModuleShape: QrDataModuleShape.square,
-        color: Color(0xFF0A1015),
+        color: TradeXColorTones.blue940Variant2,
       ),
     ).toImage(154);
     paintImage(
@@ -316,7 +337,7 @@ class AffiliateShareCardService {
 
     final verifiedPanel = RRect.fromRectAndRadius(
       const Rect.fromLTWH(105, 1312, 870, 90),
-      const Radius.circular(24),
+      const Radius.circular(TradeXRadii.xl),
     );
     canvas.drawRRect(
       verifiedPanel,
@@ -324,7 +345,11 @@ class AffiliateShareCardService {
         ..shader = ui.Gradient.linear(
           const Offset(105, 1312),
           const Offset(975, 1402),
-          const [Color(0xB13B270A), Color(0xD3111515), Color(0xB13B270A)],
+          const [
+            TradeXColorTones.amber860Alpha69,
+            TradeXColorTones.slate930Alpha83,
+            TradeXColorTones.amber860Alpha69,
+          ],
           const [0, .5, 1],
         ),
     );
@@ -333,7 +358,7 @@ class AffiliateShareCardService {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
-        ..color = const Color(0xFFB98B20),
+        ..color = TradeXColorTones.amber570Variant1,
     );
     await _paintAsset(
       canvas,
@@ -345,18 +370,18 @@ class AffiliateShareCardService {
       canvas,
       '${currentLevel.toUpperCase()} • $commissionRate% COMMISSION',
       const Rect.fromLTWH(405, 1322, 530, 38),
-      fontSize: 23,
-      fontWeight: FontWeight.w900,
-      color: const Color(0xFFFFE5A0),
+      fontSize: 23 * TradeXTypography.scale,
+      fontWeight: TradeXTypography.black,
+      color: TradeXColorTones.amber190,
       letterSpacing: 1,
     );
     _paintText(
       canvas,
       'AUTHENTIC PROFILE  •  LIVE TRADEX DATA',
       const Rect.fromLTWH(405, 1362, 530, 25),
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
-      color: const Color(0xFFC7D1DF),
+      fontSize: TradeXTypography.bodyMedium,
+      fontWeight: TradeXTypography.semibold,
+      color: TradeXColorTones.slate170,
       letterSpacing: 2,
     );
 
@@ -396,7 +421,7 @@ class AffiliateShareCardService {
       430,
       Paint()
         ..shader = ui.Gradient.radial(const Offset(870, 170), 430, const [
-          Color(0x4CFFC638),
+          TradeXColorTones.amber390Alpha30,
           Colors.transparent,
         ]),
     );
@@ -405,12 +430,12 @@ class AffiliateShareCardService {
       440,
       Paint()
         ..shader = ui.Gradient.radial(const Offset(120, 1640), 440, const [
-          Color(0x351E88FF),
+          TradeXColorTones.blue440Alpha21,
           Colors.transparent,
         ]),
     );
     final gridPaint = Paint()
-      ..color = const Color(0x19FFC83D)
+      ..color = TradeXColorTones.amber380Alpha10Variant1
       ..strokeWidth = 1;
     for (var x = 40.0; x < size.width; x += 110) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
@@ -431,7 +456,10 @@ class AffiliateShareCardService {
         ..shader = ui.Gradient.linear(
           const Offset(610, 550),
           const Offset(988, 348),
-          const [Color(0x00FFBD2E), Color(0xFFFFDA69)],
+          const [
+            TradeXColorTones.amber410Alpha0,
+            TradeXColorTones.amber290Variant2,
+          ],
         )
         ..style = PaintingStyle.stroke
         ..strokeWidth = 8
@@ -448,7 +476,10 @@ class AffiliateShareCardService {
     bool accent = false,
     ui.Image? icon,
   }) {
-    final panel = RRect.fromRectAndRadius(rect, const Radius.circular(22));
+    final panel = RRect.fromRectAndRadius(
+      rect,
+      const Radius.circular(22 * TradeXRadii.scale),
+    );
     canvas.drawRRect(
       panel,
       Paint()
@@ -456,8 +487,11 @@ class AffiliateShareCardService {
           rect.topLeft,
           rect.bottomRight,
           accent
-              ? const [Color(0xFF2D2108), Color(0xFF11100B)]
-              : const [Color(0xFF111B23), Color(0xFF090F14)],
+              ? const [TradeXColorTones.amber900, TradeXColorTones.yellow950]
+              : const [
+                  TradeXColorTones.blue900Variant3,
+                  TradeXColorTones.blue940Variant1,
+                ],
         ),
     );
     canvas.drawRRect(
@@ -465,7 +499,9 @@ class AffiliateShareCardService {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
-        ..color = accent ? const Color(0xFFB98A1C) : const Color(0xFF334957),
+        ..color = accent
+            ? TradeXColorTones.amber580Variant2
+            : TradeXColorTones.slate730Variant1,
     );
     if (icon != null) {
       paintImage(
@@ -480,9 +516,9 @@ class AffiliateShareCardService {
       canvas,
       label,
       Rect.fromLTWH(rect.left + 15, rect.top + 88, rect.width - 30, 27),
-      fontSize: 15,
-      fontWeight: FontWeight.w700,
-      color: const Color(0xFFB8C7D8),
+      fontSize: 15 * TradeXTypography.scale,
+      fontWeight: TradeXTypography.bold,
+      color: TradeXColorTones.slate220,
       letterSpacing: 1.2,
     );
     _paintText(
@@ -490,8 +526,8 @@ class AffiliateShareCardService {
       value,
       Rect.fromLTWH(rect.left + 10, rect.top + 115, rect.width - 20, 48),
       fontSize: value.length > 9 ? 25 : 34,
-      fontWeight: FontWeight.w900,
-      color: accent ? const Color(0xFFFFD25A) : Colors.white,
+      fontWeight: TradeXTypography.black,
+      color: accent ? TradeXColorTones.amber320Variant2 : Colors.white,
     );
   }
 

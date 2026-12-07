@@ -43,7 +43,7 @@ class _LearningProgressScreenState extends State<LearningProgressScreen> {
                 'Track your learning, continue your courses, and build your trading expertise.',
                 style: TextStyle(
                   color: context.palette.secondaryText,
-                  fontSize: 15,
+                  fontSize: 15 * TradeXTypography.scale,
                   height: 1.35,
                 ),
               ),
@@ -116,7 +116,10 @@ class _ProgressSectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     title,
-    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
+    style: const TextStyle(
+      fontSize: 19 * TradeXTypography.scale,
+      fontWeight: TradeXTypography.black,
+    ),
   );
 }
 
@@ -155,7 +158,7 @@ class _ProgressCourseCard extends StatelessWidget {
                     LearnRepository.text(course['title'], 'Course'),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w900),
+                    style: const TextStyle(fontWeight: TradeXTypography.black),
                   ),
                   const SizedBox(height: 5),
                   Text(
@@ -164,7 +167,7 @@ class _ProgressCourseCard extends StatelessWidget {
                         : 'Progress unavailable',
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 11,
+                      fontSize: TradeXTypography.caption,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -172,7 +175,9 @@ class _ProgressCourseCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(99),
+                          borderRadius: BorderRadius.circular(
+                            99 * TradeXRadii.scale,
+                          ),
                           child: LinearProgressIndicator(
                             value: percent / 100,
                             minHeight: 7,
@@ -185,8 +190,8 @@ class _ProgressCourseCard extends StatelessWidget {
                       Text(
                         '$percent%',
                         style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
+                          fontSize: TradeXTypography.caption,
+                          fontWeight: TradeXTypography.extraBold,
                         ),
                       ),
                     ],
@@ -245,8 +250,8 @@ class _LearningProgressOverview extends StatelessWidget {
                       '$percent%',
                       key: const ValueKey('progress-overall-percent'),
                       style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 24 * TradeXTypography.scale,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                     Text(
@@ -254,7 +259,7 @@ class _LearningProgressOverview extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: palette.secondaryText,
-                        fontSize: 11,
+                        fontSize: TradeXTypography.caption,
                         height: 1.15,
                       ),
                     ),
@@ -322,13 +327,16 @@ class _ProgressMetric extends StatelessWidget {
           children: [
             Text(
               value,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              style: const TextStyle(
+                fontSize: TradeXTypography.headlineSmall,
+                fontWeight: TradeXTypography.black,
+              ),
             ),
             Text(
               label,
               style: TextStyle(
                 color: context.palette.secondaryText,
-                fontSize: 11,
+                fontSize: TradeXTypography.caption,
               ),
             ),
           ],
@@ -367,7 +375,7 @@ class _RecentCompletionTile extends StatelessWidget {
             height: 46,
             decoration: BoxDecoration(
               color: context.palette.goldSoft,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
             ),
             child: Icon(Icons.school_outlined, color: context.palette.gold),
           ),
@@ -380,7 +388,9 @@ class _RecentCompletionTile extends StatelessWidget {
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                    fontWeight: TradeXTypography.extraBold,
+                  ),
                 ),
                 if (courseTitle.isNotEmpty || timestamp.isNotEmpty) ...[
                   const SizedBox(height: 4),
@@ -393,7 +403,7 @@ class _RecentCompletionTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 11,
+                      fontSize: TradeXTypography.caption,
                     ),
                   ),
                 ],
@@ -442,7 +452,7 @@ class LearnSettingsScreen extends StatelessWidget {
                   repository.courseLanguage.toUpperCase(),
                   style: TextStyle(
                     color: context.palette.goldText,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: TradeXTypography.extraBold,
                   ),
                 ),
                 const SizedBox(width: 5),
@@ -473,14 +483,16 @@ class LearnSettingsScreen extends StatelessWidget {
                         children: [
                           Text(
                             'Appearance',
-                            style: TextStyle(fontWeight: FontWeight.w900),
+                            style: TextStyle(
+                              fontWeight: TradeXTypography.black,
+                            ),
                           ),
                           SizedBox(height: 3),
                           Text(
                             'Use your preferred app theme.',
                             style: TextStyle(
                               color: TradeXColors.secondaryText,
-                              fontSize: 11,
+                              fontSize: TradeXTypography.caption,
                             ),
                           ),
                         ],
@@ -550,7 +562,7 @@ class _LearnSettingCard extends StatelessWidget {
     child: _PremiumCard(
       child: InkWell(
         onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(TradeXRadii.md),
         child: Row(
           children: [
             _LearnSettingIcon(icon),
@@ -561,14 +573,14 @@ class _LearnSettingCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.w900),
+                    style: const TextStyle(fontWeight: TradeXTypography.black),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 11,
+                      fontSize: TradeXTypography.caption,
                       height: 1.3,
                     ),
                   ),
@@ -597,7 +609,7 @@ class _LearnSettingIcon extends StatelessWidget {
     height: 46,
     decoration: BoxDecoration(
       color: context.palette.goldSoft,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
     ),
     child: Icon(icon, color: context.palette.goldText),
   );
@@ -654,7 +666,7 @@ class _LearnLanguageSelectionScreenState
                 padding: const EdgeInsets.fromLTRB(16, 12, 8, 10),
                 decoration: BoxDecoration(
                   color: context.palette.surface,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(TradeXRadii.lg),
                   border: Border.all(color: context.palette.border),
                   boxShadow: TradeXElevation.surface(
                     brightness: Theme.of(context).brightness,
@@ -671,9 +683,9 @@ class _LearnLanguageSelectionScreenState
                           Text(
                             'Learn Trading in Your Language',
                             style: TextStyle(
-                              fontSize: 17,
+                              fontSize: 17 * TradeXTypography.scale,
                               height: 1.1,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: TradeXTypography.black,
                             ),
                           ),
                           SizedBox(height: 9),
@@ -694,7 +706,10 @@ class _LearnLanguageSelectionScreenState
               const SizedBox(height: 20),
               const Text(
                 'Select Language',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+                style: TextStyle(
+                  fontSize: TradeXTypography.titleLarge,
+                  fontWeight: TradeXTypography.black,
+                ),
               ),
               const SizedBox(height: 10),
               GridView.builder(
@@ -792,7 +807,7 @@ class _LanguageBenefit extends StatelessWidget {
             label,
             style: TextStyle(
               color: context.palette.secondaryText,
-              fontSize: 11,
+              fontSize: TradeXTypography.caption,
             ),
           ),
         ),
@@ -823,26 +838,11 @@ class _LanguageOptionCard extends StatelessWidget {
       label: label,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(15 * TradeXRadii.scale),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: selected
-                ? context.palette.goldSoft
-                : context.palette.surface,
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(
-              color: selected
-                  ? context.palette.goldText
-                  : context.palette.border,
-              width: selected ? 1.4 : 1,
-            ),
-            boxShadow: TradeXElevation.surface(
-              brightness: Theme.of(context).brightness,
-              palette: context.palette,
-            ),
-          ),
+          decoration: context.cardDecoration(selected: selected),
           child: Row(
             children: [
               if (asset != null)
@@ -855,8 +855,8 @@ class _LanguageOptionCard extends StatelessWidget {
                     code.toUpperCase(),
                     style: TextStyle(
                       color: context.palette.goldText,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
+                      fontSize: 10 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                 ),
@@ -867,8 +867,8 @@ class _LanguageOptionCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 13 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.extraBold,
                   ),
                 ),
               ),

@@ -4,6 +4,9 @@ import 'package:flutter/services.dart';
 
 import 'widgets/auth_form_components.dart';
 
+import 'package:tradex_mobile/core/theme/tradex_colors.dart';
+import 'package:tradex_mobile/core/theme/tradex_design_system.dart';
+
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({
     super.key,
@@ -157,7 +160,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             // EMAIL HEADER — GOLD
             const _RecoverySectionLabel(
               icon: Icons.mail_outline_rounded,
-              iconColor: Color(0xFFD4A017),
+              iconColor: TradeXColorTones.amber540Variant1,
               label: 'Recover with your email',
             ),
 
@@ -182,7 +185,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             // WHATSAPP HEADER — ORIGINAL PNG + GREEN
             const _RecoverySectionLabel(
               asset: 'assets/auth_recovery_ui/minimal_chat_phone_icon.png',
-              iconColor: Color(0xFF25D366),
+              iconColor: TradeXColorTones.green510,
               label: 'Recover with your mobile number',
             ),
 
@@ -283,7 +286,7 @@ class _RecoverySectionLabel extends StatelessWidget {
           child: Text(
             label,
             style: Theme.of(context).textTheme.titleSmall
-                ?.copyWith(fontWeight: FontWeight.w800),
+                ?.copyWith(fontWeight: TradeXTypography.extraBold),
           ),
         ),
       ],
@@ -305,8 +308,10 @@ class _OrDivider extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Text(
             'OR',
-            style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.4),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              fontWeight: TradeXTypography.extraBold,
+              letterSpacing: 1.4,
+            ),
           ),
         ),
 

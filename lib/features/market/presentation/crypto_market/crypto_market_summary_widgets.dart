@@ -19,14 +19,14 @@ class _LiveHeader extends StatelessWidget {
           decoration: BoxDecoration(
             color: market.stale || fromCache || market.partialData
                 ? Colors.orange
-                : const Color(0xFF35D49A),
+                : TradeXColorTones.teal480Variant2,
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
                 color:
                     (market.stale || fromCache || market.partialData
                             ? Colors.orange
-                            : const Color(0xFF35D49A))
+                            : TradeXColorTones.teal480Variant2)
                         .withValues(alpha: .45),
                 blurRadius: 8,
               ),
@@ -45,7 +45,7 @@ class _LiveHeader extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: TradeXColors.secondaryText,
-              fontWeight: FontWeight.w700,
+              fontWeight: TradeXTypography.bold,
             ),
           ),
         ),
@@ -92,8 +92,8 @@ class _SnapshotGrid extends StatelessWidget {
           iconAsset: 'assets/crypto_market/cards/average_change.svg',
           chartAsset: 'assets/crypto_market/cards/change_sparkline.svg',
           accent: averageIsPositive
-              ? const Color(0xFF00E6A5)
-              : const Color(0xFFFF4869),
+              ? TradeXColorTones.teal550Variant1
+              : TradeXColorTones.red360,
           gradient: averageIsPositive
               ? const [TradeXColors.surfaceRaised, TradeXColors.surface]
               : const [TradeXColors.surfaceRaised, TradeXColors.surface],
@@ -105,7 +105,7 @@ class _SnapshotGrid extends StatelessWidget {
           supportingText: '${gainersShare.toStringAsFixed(1)}% of movers',
           iconAsset: 'assets/crypto_market/cards/gainers.svg',
           chartAsset: 'assets/crypto_market/cards/gainers_bars.svg',
-          accent: const Color(0xFF00E6A5),
+          accent: TradeXColorTones.teal550Variant1,
           gradient: const [TradeXColors.surfaceRaised, TradeXColors.surface],
         ),
         _MarketMetricCard(
@@ -114,7 +114,7 @@ class _SnapshotGrid extends StatelessWidget {
           supportingText: '${losersShare.toStringAsFixed(1)}% of movers',
           iconAsset: 'assets/crypto_market/cards/losers.svg',
           chartAsset: 'assets/crypto_market/cards/losers_bars.svg',
-          accent: const Color(0xFFFF4869),
+          accent: TradeXColorTones.red360,
           gradient: const [TradeXColors.surfaceRaised, TradeXColors.surface],
           trendUp: false,
         ),
@@ -150,22 +150,7 @@ class _MarketMetricCard extends StatelessWidget {
     label: '$label, $value, $supportingText',
     child: Container(
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: gradient,
-        ),
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: accent.withValues(alpha: .75), width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: accent.withValues(alpha: .13),
-            blurRadius: 12,
-            spreadRadius: 1,
-          ),
-        ],
-      ),
+      decoration: context.cardDecoration(),
       child: Stack(
         children: [
           Positioned(
@@ -204,9 +189,9 @@ class _MarketMetricCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: Color(0xFFDCE8F5),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          color: TradeXColorTones.blue90Variant2,
+                          fontSize: TradeXTypography.caption,
+                          fontWeight: TradeXTypography.bold,
                         ),
                       ),
                     ),
@@ -225,8 +210,8 @@ class _MarketMetricCard extends StatelessWidget {
                     value,
                     style: TextStyle(
                       color: label == '24h Volume' ? Colors.white : accent,
-                      fontSize: 23,
-                      fontWeight: FontWeight.w900,
+                      fontSize: 23 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.black,
                       height: 1,
                     ),
                   ),
@@ -249,8 +234,8 @@ class _MarketMetricCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: accent,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 9.5 * TradeXTypography.scale,
+                          fontWeight: TradeXTypography.extraBold,
                         ),
                       ),
                     ),
@@ -274,15 +259,9 @@ class _SectionHeading extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
-        title,
-        style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
-      ),
+      Text(title, style: context.sectionHeading),
       const SizedBox(height: 2),
-      Text(
-        subtitle,
-        style: const TextStyle(color: TradeXColors.secondaryText, fontSize: 12),
-      ),
+      Text(subtitle, style: context.pageSubheading),
     ],
   );
 }
@@ -322,13 +301,7 @@ class _BubblePanel extends StatelessWidget {
     child: Container(
       height: 270,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: const Color(0xFF0C1420),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: TradeXColors.goldBright.withValues(alpha: .18),
-        ),
-      ),
+      decoration: context.cardDecoration(accent: context.palette.gold),
       child: CryptoBubbleField(
         assets: assets,
         minRadius: 17,

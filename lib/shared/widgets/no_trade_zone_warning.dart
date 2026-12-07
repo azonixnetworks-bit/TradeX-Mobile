@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/tradex_colors.dart';
 import '../../features/home/domain/no_trade_zone_warning.dart';
 
+import 'package:tradex_mobile/core/theme/tradex_design_system.dart';
+
 class NoTradeZoneWarningBanner extends StatefulWidget {
   const NoTradeZoneWarningBanner({
     super.key,
@@ -151,7 +153,7 @@ class _NoTradeWarningPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = evaluation.phase == NoTradeWarningPhase.active;
-    const warningRed = Color(0xFF8B1E2D);
+    const warningRed = TradeXColorTones.red670;
     final accent = active ? warningRed : TradeXColors.success;
     final event = evaluation.primaryEvent!;
     final scheduled = event.scheduledAtUtc?.toLocal();
@@ -193,7 +195,7 @@ class _NoTradeWarningPanel extends StatelessWidget {
                       style: TextStyle(
                         color: accent,
                         fontSize: compact ? 14 : 17,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -203,7 +205,7 @@ class _NoTradeWarningPanel extends StatelessWidget {
                           : "The news caution window has ended. Follow your funded account provider's trading rules.",
                       style: const TextStyle(
                         color: Colors.black87,
-                        fontSize: 11,
+                        fontSize: TradeXTypography.caption,
                         height: 1.4,
                       ),
                     ),
@@ -258,7 +260,7 @@ class _WarningChip extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: .88),
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
       border: Border.all(color: TradeXColors.borderStrong),
     ),
     child: Row(
@@ -273,8 +275,8 @@ class _WarningChip extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: Colors.black87,
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
+              fontSize: 10 * TradeXTypography.scale,
+              fontWeight: TradeXTypography.extraBold,
             ),
           ),
         ),

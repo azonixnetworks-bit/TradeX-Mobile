@@ -6,6 +6,8 @@ import '../domain/entities/trade_journal_entities.dart';
 import '../domain/repositories/trade_journal_repository.dart';
 import 'trade_journal_ui.dart';
 
+import 'package:tradex_mobile/core/theme/tradex_design_system.dart';
+
 class TradeJournalAnalyticsScreen extends StatefulWidget {
   const TradeJournalAnalyticsScreen({super.key, required this.repository});
 
@@ -156,14 +158,14 @@ class _TradeJournalAnalyticsScreenState
                     const Expanded(
                       child: Text(
                         'Equity Curve',
-                        style: TextStyle(fontWeight: FontWeight.w900),
+                        style: TextStyle(fontWeight: TradeXTypography.black),
                       ),
                     ),
                     Text(
                       currency ?? 'By currency',
                       style: const TextStyle(
                         color: TradeXColors.goldBright,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: TradeXTypography.extraBold,
                       ),
                     ),
                   ],
@@ -425,7 +427,9 @@ class _TradeJournalReviewScreenState extends State<TradeJournalReviewScreen> {
                     Expanded(
                       child: Text(
                         range,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: const TextStyle(
+                          fontWeight: TradeXTypography.extraBold,
+                        ),
                       ),
                     ),
                   ],
@@ -537,14 +541,17 @@ class _TradeJournalReviewScreenState extends State<TradeJournalReviewScreen> {
     children: [
       Text(
         label,
-        style: const TextStyle(color: TradeXColors.secondaryText, fontSize: 10),
+        style: const TextStyle(
+          color: TradeXColors.secondaryText,
+          fontSize: 10 * TradeXTypography.scale,
+        ),
       ),
       const SizedBox(height: 3),
       Text(
         value,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(color: color, fontWeight: FontWeight.w900),
+        style: TextStyle(color: color, fontWeight: TradeXTypography.black),
       ),
     ],
   );
@@ -560,20 +567,20 @@ class _TradeJournalReviewScreenState extends State<TradeJournalReviewScreen> {
             title,
             style: const TextStyle(
               color: TradeXColors.secondaryText,
-              fontSize: 10,
+              fontSize: 10 * TradeXTypography.scale,
             ),
           ),
           const SizedBox(height: 5),
           Text(
             row.isEmpty ? '—' : row['period']?.toString() ?? '—',
-            style: const TextStyle(fontWeight: FontWeight.w800),
+            style: const TextStyle(fontWeight: TradeXTypography.extraBold),
           ),
           Text(
             formatMoney(
               journalNumber(row['net_pnl']),
               row['currency']?.toString(),
             ),
-            style: TextStyle(color: color, fontWeight: FontWeight.w900),
+            style: TextStyle(color: color, fontWeight: TradeXTypography.black),
           ),
         ],
       ),

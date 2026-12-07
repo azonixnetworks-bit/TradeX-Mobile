@@ -34,7 +34,7 @@ class _CopyTradingHistorySettingsScreenState
         padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(30 * TradeXRadii.scale),
           border: Border.all(
             color: Theme.of(context).colorScheme.outlineVariant,
           ),

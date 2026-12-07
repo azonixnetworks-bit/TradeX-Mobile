@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:tradex_mobile/core/theme/tradex_design_system.dart';
+import 'package:tradex_mobile/core/theme/tradex_colors.dart';
 
 /// Read-only onboarding preview: no authenticated dashboard API is accessed.
 class RegistrationPendingDashboardScreen extends StatefulWidget {
@@ -39,15 +41,20 @@ class _RegistrationPendingDashboardScreenState
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
         scrollable: true,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22 * TradeXRadii.scale),
+        ),
         icon: const Icon(
           Icons.verified_user_outlined,
-          color: Color(0xFFC28D12),
+          color: TradeXColorTones.amber580Variant3,
         ),
         title: const Text(
           'Complete Your Verification',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+          style: TextStyle(
+            fontSize: TradeXTypography.titleLarge,
+            fontWeight: TradeXTypography.extraBold,
+          ),
         ),
         content: const Column(
           mainAxisSize: MainAxisSize.min,
@@ -66,7 +73,10 @@ class _RegistrationPendingDashboardScreenState
             SizedBox(height: 10),
             Text(
               'Trading, payments, account access and private dashboard data remain locked.',
-              style: TextStyle(color: Color(0xFF6B7280), fontSize: 12),
+              style: TextStyle(
+                color: TradeXColorTones.neutral540,
+                fontSize: TradeXTypography.bodySmall,
+              ),
             ),
           ],
         ),
@@ -76,9 +86,6 @@ class _RegistrationPendingDashboardScreenState
             child: const Text('Complete Later'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFD5A017),
-            ),
             onPressed: () {
               Navigator.of(dialogContext).pop();
               widget.onVerifyNow();
@@ -96,7 +103,6 @@ class _RegistrationPendingDashboardScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F5),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -120,40 +126,46 @@ class _RegistrationPendingDashboardScreenState
             const Text(
               'TradeX Dashboard',
               style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF101827),
+                fontSize: 28 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.extraBold,
+                color: TradeXColorTones.blue890Variant1,
               ),
             ),
             const SizedBox(height: 10),
             Text(
               widget.email,
-              style: const TextStyle(color: Color(0xFF667085)),
+              style: const TextStyle(color: TradeXColorTones.slate540),
             ),
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(TradeXRadii.lg),
                 gradient: const LinearGradient(
-                  colors: [Color(0xFFFFEFC3), Color(0xFFFFF9E9)],
+                  colors: [
+                    TradeXColorTones.amber120,
+                    TradeXColorTones.amber40Variant4,
+                  ],
                 ),
-                border: Border.all(color: const Color(0xFFE8C574)),
+                border: Border.all(color: TradeXColorTones.amber320Variant1),
               ),
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.lock_clock_outlined, color: Color(0xFF906411)),
+                      Icon(
+                        Icons.lock_clock_outlined,
+                        color: TradeXColorTones.amber680Variant2,
+                      ),
                       SizedBox(width: 9),
                       Expanded(
                         child: Text(
                           'Verification pending',
                           softWrap: true,
                           style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 17,
+                            fontWeight: TradeXTypography.extraBold,
+                            fontSize: 17 * TradeXTypography.scale,
                           ),
                         ),
                       ),
@@ -169,7 +181,10 @@ class _RegistrationPendingDashboardScreenState
             const SizedBox(height: 30),
             const Text(
               'Discover TradeX',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              style: TextStyle(
+                fontSize: TradeXTypography.titleLarge,
+                fontWeight: TradeXTypography.extraBold,
+              ),
             ),
             const SizedBox(height: 14),
             const _LockedPreviewCard(
@@ -195,11 +210,6 @@ class _RegistrationPendingDashboardScreenState
               onPressed: widget.onVerifyNow,
               icon: const Icon(Icons.verified_user_outlined),
               label: const Text('Complete Verification'),
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFD3A122),
-                foregroundColor: Colors.black,
-                minimumSize: const Size.fromHeight(54),
-              ),
             ),
           ],
         ),
@@ -219,11 +229,14 @@ class _VerificationPreviewRow extends StatelessWidget {
     dense: true,
     visualDensity: VisualDensity.compact,
     contentPadding: EdgeInsets.zero,
-    leading: Icon(icon, size: 20, color: const Color(0xFFC28D12)),
+    leading: Icon(icon, size: 20, color: TradeXColorTones.amber580Variant3),
     title: Text(title, softWrap: true),
     subtitle: const Text(
       'Pending',
-      style: TextStyle(color: Color(0xFF8E620D), fontSize: 11),
+      style: TextStyle(
+        color: TradeXColorTones.amber700Variant2,
+        fontSize: TradeXTypography.caption,
+      ),
     ),
   );
 }
@@ -242,29 +255,35 @@ class _LockedPreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFFE8E8E8)),
-    ),
+    decoration: context.cardDecoration(),
     child: Row(
       children: [
-        Icon(icon, color: const Color(0xFFC28D12), size: 27),
+        Icon(icon, color: TradeXColorTones.amber580Variant3, size: 27),
         const SizedBox(width: 14),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+              Text(
+                title,
+                style: const TextStyle(fontWeight: TradeXTypography.extraBold),
+              ),
               const SizedBox(height: 4),
               Text(
                 description,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+                style: const TextStyle(
+                  fontSize: TradeXTypography.bodySmall,
+                  color: TradeXColorTones.slate540,
+                ),
               ),
             ],
           ),
         ),
-        const Icon(Icons.lock_outline, color: Color(0xFF98A2B3), size: 19),
+        const Icon(
+          Icons.lock_outline,
+          color: TradeXColorTones.slate350Variant2,
+          size: 19,
+        ),
       ],
     ),
   );

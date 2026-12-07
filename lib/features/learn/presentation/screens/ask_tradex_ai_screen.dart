@@ -41,7 +41,7 @@ class _AskTradeXAiScreenState extends State<AskTradeXAiScreen> {
                 'Your AI learning assistant for trading.',
                 style: TextStyle(
                   color: context.palette.secondaryText,
-                  fontSize: 15,
+                  fontSize: 15 * TradeXTypography.scale,
                 ),
               ),
               const SizedBox(height: 12),
@@ -70,10 +70,10 @@ class _AskTradeXAiScreenState extends State<AskTradeXAiScreen> {
                     decoration: BoxDecoration(
                       color: context.palette.goldSoft,
                       borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(18),
-                        topRight: Radius.circular(18),
-                        bottomLeft: Radius.circular(18),
-                        bottomRight: Radius.circular(5),
+                        topLeft: Radius.circular(18 * TradeXRadii.scale),
+                        topRight: Radius.circular(18 * TradeXRadii.scale),
+                        bottomLeft: Radius.circular(18 * TradeXRadii.scale),
+                        bottomRight: Radius.circular(5 * TradeXRadii.scale),
                       ),
                       border: Border.all(color: context.palette.border),
                     ),
@@ -103,7 +103,7 @@ class _AskTradeXAiScreenState extends State<AskTradeXAiScreen> {
           padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
           decoration: BoxDecoration(
             color: context.palette.surface,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
             border: Border.all(color: context.palette.border),
             boxShadow: TradeXElevation.surface(
               brightness: Theme.of(context).brightness,
@@ -140,10 +140,7 @@ class _AskTradeXAiScreenState extends State<AskTradeXAiScreen> {
                 key: const ValueKey('ask-tradex-ai-send'),
                 tooltip: 'Send question',
                 onPressed: loading ? null : _submit,
-                style: IconButton.styleFrom(
-                  backgroundColor: context.palette.gold,
-                  foregroundColor: context.palette.primaryButtonText,
-                ),
+                style: context.accentIcon,
                 icon: const Icon(Icons.send_rounded),
               ),
             ],
@@ -213,7 +210,7 @@ class _AiConnectionNotice extends StatelessWidget {
                 'Brain not connected',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   color: context.palette.primaryText,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
               const SizedBox(height: 2),
@@ -256,7 +253,7 @@ class _AiStatusCard extends StatelessWidget {
             children: [
               const Text(
                 'TradeX Second Brain',
-                style: TextStyle(fontWeight: FontWeight.w900),
+                style: TextStyle(fontWeight: TradeXTypography.black),
               ),
               const SizedBox(height: 4),
               Text(
@@ -266,7 +263,7 @@ class _AiStatusCard extends StatelessWidget {
                 style: TextStyle(
                   color: context.palette.secondaryText,
                   height: 1.35,
-                  fontSize: 12,
+                  fontSize: TradeXTypography.bodySmall,
                 ),
               ),
             ],
@@ -296,7 +293,7 @@ class _AiAnswerCard extends StatelessWidget {
               const SizedBox(width: 8),
               const Text(
                 'TradeX AI',
-                style: TextStyle(fontWeight: FontWeight.w900),
+                style: TextStyle(fontWeight: TradeXTypography.black),
               ),
             ],
           ),
@@ -326,7 +323,7 @@ class _AiAnswerCard extends StatelessWidget {
                         title,
                         style: TextStyle(
                           color: context.palette.secondaryText,
-                          fontSize: 12,
+                          fontSize: TradeXTypography.bodySmall,
                         ),
                       ),
                     ),

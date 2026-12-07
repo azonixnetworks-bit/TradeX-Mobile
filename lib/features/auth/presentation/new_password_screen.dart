@@ -369,7 +369,7 @@ class _PasswordStrength extends StatelessWidget {
                 'Password Strength',
                 style: TextStyle(
                   color: palette.primaryText,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: TradeXTypography.bold,
                 ),
               ),
             ),
@@ -377,7 +377,7 @@ class _PasswordStrength extends StatelessWidget {
               label,
               style: TextStyle(
                 color: palette.goldText,
-                fontWeight: FontWeight.w800,
+                fontWeight: TradeXTypography.extraBold,
               ),
             ),
           ],
@@ -392,7 +392,7 @@ class _PasswordStrength extends StatelessWidget {
                 margin: EdgeInsets.only(right: index == 3 ? 0 : 6),
                 decoration: BoxDecoration(
                   color: index < value ? palette.gold : palette.border,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(TradeXRadii.xs),
                 ),
               ),
             ),
@@ -416,7 +416,7 @@ class _PasswordRequirements extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: palette.surfaceMuted,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(15 * TradeXRadii.scale),
         border: Border.all(color: palette.border),
       ),
       child: Column(
@@ -442,8 +442,8 @@ class _PasswordRequirements extends StatelessWidget {
                       requirement.$1,
                       style: TextStyle(
                         color: palette.secondaryText,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        fontSize: TradeXTypography.bodySmall,
+                        fontWeight: TradeXTypography.semibold,
                       ),
                     ),
                   ],

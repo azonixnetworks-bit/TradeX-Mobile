@@ -72,8 +72,7 @@ class _QuickUnlockSettingsScreenState extends State<QuickUnlockSettingsScreen> {
         _passcodeEnabled = passcode;
         _initialBiometricEnabled = biometric;
         _initialPasscodeEnabled = passcode;
-        _requiresTotpForChanges =
-            status['requires_totp_for_changes'] == true;
+        _requiresTotpForChanges = status['requires_totp_for_changes'] == true;
         _totpConfirmed = status['totp_confirmed'] == true;
         _error = status['requires_reenrollment'] == true
             ? 'Quick unlock was revoked or is incomplete. Add a method again using your authenticator code.'
@@ -140,8 +139,7 @@ class _QuickUnlockSettingsScreenState extends State<QuickUnlockSettingsScreen> {
       }
       setState(() {
         _totpConfirmed = true;
-        _error =
-            'Authenticator enabled. Enter its current 6-digit code to save this change.';
+        _error = 'Authenticator enabled. Enter its current 6-digit code to save this change.';
       });
       return;
     }
@@ -265,7 +263,8 @@ class _QuickUnlockSettingsScreenState extends State<QuickUnlockSettingsScreen> {
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: const InputDecoration(
                     labelText: 'Authenticator Code',
-                    helperText: 'Required to change existing Quick Unlock settings',
+                    helperText:
+                        'Required to change existing Quick Unlock settings',
                     counterText: '',
                   ),
                 )
@@ -346,19 +345,7 @@ class _MethodCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
-    decoration: BoxDecoration(
-      color: added ? context.palette.goldSoft : context.palette.surfaceRaised,
-      borderRadius: TradeXRadii.control,
-      border: Border.all(
-        color: added
-            ? context.palette.gold.withValues(alpha: .55)
-            : context.palette.border,
-      ),
-      boxShadow: TradeXElevation.surface(
-        brightness: Theme.of(context).brightness,
-        palette: context.palette,
-      ),
-    ),
+    decoration: context.cardDecoration(selected: added),
     child: Row(
       children: [
         Image.asset(asset, width: 58, height: 58, fit: BoxFit.contain),
@@ -371,7 +358,7 @@ class _MethodCard extends StatelessWidget {
                 title,
                 style: TextStyle(
                   color: context.palette.primaryText,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: TradeXTypography.extraBold,
                 ),
               ),
               const SizedBox(height: 3),
@@ -379,7 +366,7 @@ class _MethodCard extends StatelessWidget {
                 subtitle,
                 style: TextStyle(
                   color: context.palette.secondaryText,
-                  fontSize: 11,
+                  fontSize: TradeXTypography.caption,
                 ),
               ),
             ],
@@ -415,14 +402,14 @@ class _ActionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: context.palette.surfaceRaised,
-    borderRadius: BorderRadius.circular(14),
+    borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
     child: InkWell(
       onTap: enabled ? onTap : null,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
           border: Border.all(color: context.palette.border),
         ),
         child: Row(
@@ -442,7 +429,7 @@ class _ActionRow extends StatelessWidget {
                     title,
                     style: TextStyle(
                       color: context.palette.primaryText,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: TradeXTypography.extraBold,
                     ),
                   ),
                   if (subtitle != null)
@@ -450,7 +437,7 @@ class _ActionRow extends StatelessWidget {
                       subtitle!,
                       style: TextStyle(
                         color: context.palette.secondaryText,
-                        fontSize: 11,
+                        fontSize: TradeXTypography.caption,
                       ),
                     ),
                 ],

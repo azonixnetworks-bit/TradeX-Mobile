@@ -121,7 +121,7 @@ class _CategoryGridState extends State<_CategoryGrid>
         slug: 'FOREX',
         label: 'Forex',
         ideas: '30+ Ideas',
-        accent: Color(0xFF45D6A8),
+        accent: TradeXColorTones.teal450Variant2,
         imageAsset: 'assets/branding/market_forex.png',
         iconAsset: 'assets/home_ui/simple_svg/market_forex.svg',
       ),
@@ -129,7 +129,7 @@ class _CategoryGridState extends State<_CategoryGrid>
         slug: 'COMMODITY',
         label: 'Commodity',
         ideas: '15+ Ideas',
-        accent: Color(0xFFFFA928),
+        accent: TradeXColorTones.amber420,
         imageAsset:
             'assets/home_ui/complex_png/polished_gold_bullion_stack.png',
         iconAsset: 'assets/home_ui/simple_svg/market_commodities.svg',
@@ -138,7 +138,7 @@ class _CategoryGridState extends State<_CategoryGrid>
         slug: 'CRYPTO',
         label: 'Crypto',
         ideas: '20+ Ideas',
-        accent: Color(0xFFFF5A54),
+        accent: TradeXColorTones.red340Variant2,
         imageAsset: 'assets/branding/market_crypto.png',
         iconAsset: 'assets/home_ui/simple_svg/market_crypto.svg',
       ),
@@ -146,7 +146,7 @@ class _CategoryGridState extends State<_CategoryGrid>
         slug: 'STOCKS',
         label: 'Stocks',
         ideas: '50+ Ideas',
-        accent: Color(0xFF39B9FF),
+        accent: TradeXColorTones.cyan390,
         imageAsset: 'assets/branding/market_stocks.png',
         iconAsset: 'assets/home_ui/simple_svg/market_indices.svg',
       ),
@@ -154,7 +154,7 @@ class _CategoryGridState extends State<_CategoryGrid>
         slug: 'DERIV',
         label: 'Deriv',
         ideas: '20+ Ideas',
-        accent: Color(0xFF9B6BFF),
+        accent: TradeXColorTones.violet290,
         imageAsset: 'assets/branding/market_deriv.png',
         iconAsset: 'assets/home_ui/simple_svg/market_forex.svg',
       ),
@@ -162,7 +162,7 @@ class _CategoryGridState extends State<_CategoryGrid>
         slug: 'INDICES',
         label: 'Indices',
         ideas: '50+ Ideas',
-        accent: Color(0xFF2E8BFF),
+        accent: TradeXColorTones.blue410,
         imageAsset: 'assets/branding/market_stocks.png',
         iconAsset: 'assets/home_ui/simple_svg/market_indices.svg',
       ),
@@ -243,8 +243,10 @@ class _CategoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     // The category data and existing navigation callbacks are intentionally
     // untouched. This styling matches the compact white/gold session cards.
-    const cornerRadius = BorderRadius.all(Radius.circular(18));
-    const gold = Color(0xFFD6A23A);
+    const cornerRadius = BorderRadius.all(
+      Radius.circular(18 * TradeXRadii.scale),
+    );
+    const gold = TradeXColorTones.amber470;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(1, 2, 1, 8),
@@ -253,7 +255,7 @@ class _CategoryTile extends StatelessWidget {
           borderRadius: cornerRadius,
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF87601B).withValues(alpha: .18),
+              color: TradeXColorTones.amber680Variant1.withValues(alpha: .18),
               blurRadius: 12,
               offset: const Offset(0, 5),
             ),
@@ -271,14 +273,17 @@ class _CategoryTile extends StatelessWidget {
           child: Ink(
             decoration: BoxDecoration(
               borderRadius: cornerRadius,
-              border: Border.all(color: const Color(0xFFDAAA45), width: 1.1),
+              border: Border.all(
+                color: TradeXColorTones.amber440Variant1,
+                width: 1.1,
+              ),
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Color(0xFFFFFFFF),
-                  Color(0xFFFFFEFB),
-                  Color(0xFFFBF6EE),
+                  TradeXLightColors.surface,
+                  TradeXColorTones.amber10,
+                  TradeXColorTones.amber40Variant2,
                 ],
               ),
             ),
@@ -327,9 +332,9 @@ class _CategoryTile extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  color: Color(0xFF101827),
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
+                                  color: TradeXColorTones.blue890Variant1,
+                                  fontSize: 15 * TradeXTypography.scale,
+                                  fontWeight: TradeXTypography.extraBold,
                                   height: 1.1,
                                 ),
                               ),
@@ -340,7 +345,7 @@ class _CategoryTile extends StatelessWidget {
                               width: 23,
                               height: 23,
                               colorFilter: const ColorFilter.mode(
-                                Color(0xFFB7831E),
+                                TradeXColorTones.amber580Variant1,
                                 BlendMode.srcIn,
                               ),
                             ),
@@ -352,16 +357,18 @@ class _CategoryTile extends StatelessWidget {
                           height: 2,
                           decoration: BoxDecoration(
                             color: gold,
-                            borderRadius: BorderRadius.circular(2),
+                            borderRadius: BorderRadius.circular(
+                              2 * TradeXRadii.scale,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 7),
                         const Text(
                           'Trade Ideas',
                           style: TextStyle(
-                            color: Color(0xFF5D6878),
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
+                            color: TradeXLightColors.secondaryText,
+                            fontSize: 10.5 * TradeXTypography.scale,
+                            fontWeight: TradeXTypography.semibold,
                           ),
                         ),
                         const SizedBox(height: 5),
@@ -371,8 +378,10 @@ class _CategoryTile extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFF8E8),
-                            borderRadius: BorderRadius.circular(99),
+                            color: TradeXColorTones.amber50,
+                            borderRadius: BorderRadius.circular(
+                              99 * TradeXRadii.scale,
+                            ),
                             border: Border.all(
                               color: gold.withValues(alpha: .55),
                               width: .8,
@@ -381,9 +390,9 @@ class _CategoryTile extends StatelessWidget {
                           child: Text(
                             ideas,
                             style: const TextStyle(
-                              color: Color(0xFF8B5C12),
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
+                              color: TradeXColorTones.amber690,
+                              fontSize: 10 * TradeXTypography.scale,
+                              fontWeight: TradeXTypography.extraBold,
                               height: 1.1,
                             ),
                           ),
@@ -409,12 +418,14 @@ class _CategoryTile extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 5),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFD6A23A),
-                          borderRadius: BorderRadius.circular(99),
+                          color: TradeXColorTones.amber470,
+                          borderRadius: BorderRadius.circular(
+                            99 * TradeXRadii.scale,
+                          ),
                           border: Border.all(color: Colors.white, width: 1.5),
                           boxShadow: const [
                             BoxShadow(
-                              color: Color(0x33000000),
+                              color: TradeXColorTones.neutral1000Alpha20,
                               blurRadius: 5,
                               offset: Offset(0, 2),
                             ),
@@ -423,9 +434,9 @@ class _CategoryTile extends StatelessWidget {
                         child: Text(
                           unreadCount > 99 ? '99+' : '$unreadCount',
                           style: const TextStyle(
-                            color: Color(0xFF171308),
-                            fontSize: 9,
-                            fontWeight: FontWeight.w900,
+                            color: TradeXColorTones.amber940Variant1,
+                            fontSize: 9 * TradeXTypography.scale,
+                            fontWeight: TradeXTypography.black,
                           ),
                         ),
                       ),
@@ -543,7 +554,7 @@ class _LatestContentCardState extends State<_LatestContentCard> {
                   'New TradeX videos will appear here as soon as they are published.',
                   style: TextStyle(
                     color: TradeXColors.secondaryText,
-                    fontSize: 11,
+                    fontSize: TradeXTypography.caption,
                   ),
                 ),
               ),
@@ -588,7 +599,7 @@ class _LatestVideoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: () => onOpen(video.watchUrl),
-    borderRadius: BorderRadius.circular(20),
+    borderRadius: BorderRadius.circular(TradeXRadii.lg),
     child: Ink(
       padding: const EdgeInsets.all(12),
       decoration: _panelDecoration(context),
@@ -606,7 +617,7 @@ class _LatestVideoCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: TradeXColors.primaryText,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: TradeXTypography.extraBold,
                   ),
                 ),
                 if (video.description.isNotEmpty) ...[
@@ -617,7 +628,7 @@ class _LatestVideoCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: TradeXColors.secondaryText,
-                      fontSize: 10,
+                      fontSize: 10 * TradeXTypography.scale,
                     ),
                   ),
                 ],
@@ -655,7 +666,7 @@ class _YoutubeThumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(14),
+    borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
     child: SizedBox(
       width: 102,
       height: 78,
@@ -707,7 +718,7 @@ class _ReactionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(99),
+    borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       child: Row(
@@ -727,8 +738,8 @@ class _ReactionButton extends StatelessWidget {
               color: selected
                   ? TradeXColors.goldBright
                   : TradeXColors.secondaryText,
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
+              fontSize: 10 * TradeXTypography.scale,
+              fontWeight: TradeXTypography.extraBold,
             ),
           ),
         ],
@@ -825,8 +836,8 @@ class _SectionTitle extends StatelessWidget {
             title,
             style: TextStyle(
               color: titleColor ?? TradeXColors.primaryText,
-              fontSize: 19,
-              fontWeight: FontWeight.w900,
+              fontSize: 19 * TradeXTypography.scale,
+              fontWeight: TradeXTypography.black,
             ),
           ),
         ),
@@ -836,11 +847,7 @@ class _SectionTitle extends StatelessWidget {
             iconAlignment: IconAlignment.end,
             icon: const Icon(Icons.arrow_forward_rounded, size: 17),
             label: Text(action!),
-            style: TextButton.styleFrom(
-              foregroundColor: TradeXColors.goldBright,
-              padding: const EdgeInsets.symmetric(horizontal: 5),
-              textStyle: const TextStyle(fontWeight: FontWeight.w800),
-            ),
+            style: context.compactLink,
           ),
       ],
     );

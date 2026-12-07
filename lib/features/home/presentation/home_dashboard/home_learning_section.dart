@@ -66,8 +66,8 @@ class _ContinueLearningSectionState extends State<_ContinueLearningSection> {
               'Free Lessons',
               style: TextStyle(
                 color: context.palette.primaryText,
-                fontSize: 14,
-                fontWeight: FontWeight.w900,
+                fontSize: TradeXTypography.bodyMedium,
+                fontWeight: TradeXTypography.black,
               ),
             ),
             const SizedBox(height: 9),
@@ -110,7 +110,7 @@ class _PremiumLockedLearningCard extends StatelessWidget {
       alignment: Alignment.center,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(TradeXRadii.lg),
           child: ImageFiltered(
             imageFilter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
             child: Opacity(
@@ -150,8 +150,8 @@ class _PremiumLockedLearningCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: context.palette.primaryText,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                  fontSize: TradeXTypography.bodySmall,
+                  fontWeight: TradeXTypography.extraBold,
                 ),
               ),
               const SizedBox(height: 11),
@@ -188,7 +188,7 @@ class _PremiumContinueLearningCard extends StatelessWidget {
 
     return InkWell(
       onTap: item == null ? null : onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(TradeXRadii.lg),
       child: Ink(
         padding: const EdgeInsets.all(12),
         decoration: _panelDecoration(context),
@@ -208,8 +208,8 @@ class _PremiumContinueLearningCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: context.palette.primaryText,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 15 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.extraBold,
                     ),
                   ),
                   const SizedBox(height: 5),
@@ -219,12 +219,14 @@ class _PremiumContinueLearningCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 11,
+                      fontSize: TradeXTypography.caption,
                     ),
                   ),
                   const SizedBox(height: 12),
                   ClipRRect(
-                    borderRadius: const BorderRadius.all(Radius.circular(99)),
+                    borderRadius: const BorderRadius.all(
+                      Radius.circular(99 * TradeXRadii.scale),
+                    ),
                     child: LinearProgressIndicator(
                       value: progress / 100,
                       minHeight: 7,
@@ -237,8 +239,8 @@ class _PremiumContinueLearningCard extends StatelessWidget {
                     hasHistory ? '$progress% complete' : 'Start learning',
                     style: TextStyle(
                       color: context.palette.goldText,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
+                      fontSize: TradeXTypography.caption,
+                      fontWeight: TradeXTypography.extraBold,
                     ),
                   ),
                 ],
@@ -274,12 +276,12 @@ class _FreeLearningHorizontalList extends StatelessWidget {
           width: 172,
           child: InkWell(
             onTap: () => onTap(lesson),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(TradeXRadii.md),
             child: Ink(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: context.palette.surfaceRaised,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(TradeXRadii.md),
                 border: Border.all(color: context.palette.border),
               ),
               child: Row(
@@ -297,14 +299,16 @@ class _FreeLearningHorizontalList extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: context.palette.gold.withValues(alpha: .16),
-                            borderRadius: BorderRadius.circular(99),
+                            borderRadius: BorderRadius.circular(
+                              99 * TradeXRadii.scale,
+                            ),
                           ),
                           child: Text(
                             'FREE',
                             style: TextStyle(
                               color: context.palette.goldText,
-                              fontSize: 8,
-                              fontWeight: FontWeight.w900,
+                              fontSize: 8 * TradeXTypography.scale,
+                              fontWeight: TradeXTypography.black,
                             ),
                           ),
                         ),
@@ -315,8 +319,8 @@ class _FreeLearningHorizontalList extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: context.palette.primaryText,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
+                            fontSize: TradeXTypography.caption,
+                            fontWeight: TradeXTypography.extraBold,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -326,7 +330,7 @@ class _FreeLearningHorizontalList extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: context.palette.secondaryText,
-                            fontSize: 9,
+                            fontSize: 9 * TradeXTypography.scale,
                           ),
                         ),
                       ],

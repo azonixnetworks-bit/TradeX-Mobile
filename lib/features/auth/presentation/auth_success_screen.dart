@@ -86,7 +86,7 @@ class _AccountReadyChecklist extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: context.palette.surfaceMuted,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(15 * TradeXRadii.scale),
         border: Border.all(color: context.palette.border),
       ),
       child: Column(
@@ -101,7 +101,7 @@ class _AccountReadyChecklist extends StatelessWidget {
                   Expanded(
                     child: Text(
                       items[index].$2,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontWeight: TradeXTypography.bold),
                     ),
                   ),
                   const Icon(

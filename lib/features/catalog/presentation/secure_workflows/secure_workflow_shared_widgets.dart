@@ -19,19 +19,9 @@ class _WorkflowScaffold extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
-            ),
+            Text(title, style: Theme.of(context).appBarTheme.titleTextStyle),
             if (subtitle != null)
-              Text(
-                subtitle!,
-                style: TextStyle(
-                  color: palette.secondaryText,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              Text(subtitle!, style: context.pageSubheading),
           ],
         ),
         backgroundColor: palette.background,
@@ -69,7 +59,7 @@ class _WorkflowIntro extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(TradeXRadii.lg),
         border: Border.all(color: palette.border),
         boxShadow: TradeXElevation.surface(
           brightness: Theme.of(context).brightness,
@@ -84,7 +74,7 @@ class _WorkflowIntro extends StatelessWidget {
             height: 46,
             decoration: BoxDecoration(
               color: palette.goldSoft,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
             ),
             child: Icon(icon, color: palette.goldText, size: 25),
           ),
@@ -96,8 +86,8 @@ class _WorkflowIntro extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 17 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -129,7 +119,10 @@ class _WorkflowSectionTitle extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+          style: const TextStyle(
+            fontSize: TradeXTypography.titleMedium,
+            fontWeight: TradeXTypography.black,
+          ),
         ),
       ],
     ),
@@ -157,7 +150,7 @@ class _SecurityNotice extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              style: const TextStyle(fontWeight: TradeXTypography.semibold),
             ),
           ),
         ],
@@ -194,7 +187,7 @@ class _FileTile extends StatelessWidget {
           height: 42,
           decoration: BoxDecoration(
             color: palette.goldSoft,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(TradeXRadii.sm),
           ),
           child: Icon(Icons.image_outlined, color: palette.goldText),
         ),

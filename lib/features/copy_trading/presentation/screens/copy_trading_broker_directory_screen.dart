@@ -104,8 +104,8 @@ class _CopyTradingBrokerDirectoryScreenState
                 child: Text(
                   'Available $_market brokers',
                   style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
+                    fontSize: TradeXTypography.titleMedium,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
               ),
@@ -113,8 +113,8 @@ class _CopyTradingBrokerDirectoryScreenState
                 '${visible.length} configured',
                 style: const TextStyle(
                   color: copyGold,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                  fontSize: TradeXTypography.bodySmall,
+                  fontWeight: TradeXTypography.extraBold,
                 ),
               ),
             ],

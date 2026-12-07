@@ -248,7 +248,7 @@ class _ProtectedFeaturePreview extends StatelessWidget {
         Text(
           title,
           style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(fontWeight: FontWeight.w900),
+              ?.copyWith(fontWeight: TradeXTypography.black),
         ),
         if (introduction.trim().isNotEmpty) ...[
           const SizedBox(height: 8),
@@ -310,7 +310,7 @@ class _ProtectedFeaturePreview extends StatelessWidget {
               ? 'Your available membership features'
               : 'Protected membership features',
           style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.w900),
+              ?.copyWith(fontWeight: TradeXTypography.black),
         ),
         const SizedBox(height: 10),
         for (final feature in features)

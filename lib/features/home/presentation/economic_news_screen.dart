@@ -91,16 +91,16 @@ class _EconomicNewsScreenState extends State<EconomicNewsScreen>
                       const Text(
                         'Economic Calendar',
                         style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 18 * TradeXTypography.scale,
+                          fontWeight: TradeXTypography.extraBold,
                         ),
                       ),
                       Text(
                         'Upcoming market-moving events',
                         style: TextStyle(
                           color: context.palette.secondaryText,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w400,
+                          fontSize: TradeXTypography.caption,
+                          fontWeight: TradeXTypography.regular,
                         ),
                       ),
                     ],
@@ -215,7 +215,9 @@ class _EconomicNewsScreenState extends State<EconomicNewsScreen>
                                   color: state.filter.index == index
                                       ? context.palette.gold
                                       : context.palette.borderStrong,
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(
+                                    TradeXRadii.xs,
+                                  ),
                                 ),
                               ),
                             ),
@@ -273,9 +275,9 @@ class _FilterBar extends StatelessWidget {
             onSelected: (_) => onSelected(filter),
             label: Text(filter.label),
             labelStyle: TextStyle(
-              color: const Color(0xFF171308),
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
+              color: TradeXColorTones.amber940Variant1,
+              fontSize: TradeXTypography.bodySmall,
+              fontWeight: TradeXTypography.extraBold,
             ),
             selectedColor: context.palette.gold,
             backgroundColor: Colors.white,
@@ -393,7 +395,7 @@ class _EconomicNewsCardState extends State<_EconomicNewsCard> {
                   decoration: BoxDecoration(
                     color: impactColor,
                     borderRadius: const BorderRadius.horizontal(
-                      right: Radius.circular(8),
+                      right: Radius.circular(TradeXRadii.xs),
                     ),
                   ),
                 ),
@@ -420,10 +422,10 @@ class _EconomicNewsCardState extends State<_EconomicNewsCard> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: const Color(0xFF171717),
-                        fontSize: 18,
+                        color: TradeXColorTones.neutral910,
+                        fontSize: 18 * TradeXTypography.scale,
                         height: 1.15,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                     EconomicNewsTradeWarning(
@@ -435,7 +437,7 @@ class _EconomicNewsCardState extends State<_EconomicNewsCard> {
                       children: [
                         Icon(
                           Icons.public_rounded,
-                          color: const Color(0xFF5F6870),
+                          color: TradeXColorTones.neutral590Variant1,
                           size: 15,
                         ),
                         const SizedBox(width: 5),
@@ -445,9 +447,9 @@ class _EconomicNewsCardState extends State<_EconomicNewsCard> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: const Color(0xFF5F6870),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                              color: TradeXColorTones.neutral590Variant1,
+                              fontSize: TradeXTypography.bodySmall,
+                              fontWeight: TradeXTypography.semibold,
                             ),
                           ),
                         ),
@@ -503,16 +505,18 @@ class _EconomicNewsCardState extends State<_EconomicNewsCard> {
                     const Text(
                       'Affected Pairs',
                       style: TextStyle(
-                        color: Color(0xFF5F6870),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        color: TradeXColorTones.neutral590Variant1,
+                        fontSize: TradeXTypography.caption,
+                        fontWeight: TradeXTypography.bold,
                       ),
                     ),
                     const SizedBox(height: 7),
                     if (pairs.isEmpty)
                       const Text(
                         '—',
-                        style: TextStyle(color: Color(0xFF5F6870)),
+                        style: TextStyle(
+                          color: TradeXColorTones.neutral590Variant1,
+                        ),
                       )
                     else
                       Wrap(
@@ -546,7 +550,7 @@ class _ReleaseValues extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(TradeXRadii.sm),
       border: Border.all(
         color: TradeXColors.gold.withValues(alpha: .58),
         width: 1.1,
@@ -594,9 +598,9 @@ class _ReleaseValue extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(
-          color: Color(0xFF5F6870),
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
+          color: TradeXColorTones.neutral590Variant1,
+          fontSize: 10 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.bold,
         ),
       ),
       const SizedBox(height: 4),
@@ -607,9 +611,9 @@ class _ReleaseValue extends StatelessWidget {
         style: TextStyle(
           color: highlighted
               ? TradeXColors.goldBright
-              : const Color(0xFF171717),
-          fontSize: 14,
-          fontWeight: FontWeight.w900,
+              : TradeXColorTones.neutral910,
+          fontSize: TradeXTypography.bodyMedium,
+          fontWeight: TradeXTypography.black,
         ),
       ),
     ],
@@ -644,7 +648,7 @@ class _CountryFlagBadge extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(10 * TradeXRadii.scale),
           border: Border.all(color: TradeXColors.gold.withValues(alpha: .62)),
           boxShadow: [
             BoxShadow(
@@ -656,7 +660,13 @@ class _CountryFlagBadge extends StatelessWidget {
         ),
         child: Transform.rotate(
           angle: math.pi / 4,
-          child: Text(flag, style: const TextStyle(fontSize: 25, height: 1)),
+          child: Text(
+            flag,
+            style: const TextStyle(
+              fontSize: 25 * TradeXTypography.scale,
+              height: 1,
+            ),
+          ),
         ),
       ),
     ),
@@ -676,7 +686,7 @@ class _ImpactBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
         border: Border.all(color: color.withValues(alpha: .5)),
       ),
       child: Text(
@@ -684,8 +694,8 @@ class _ImpactBadge extends StatelessWidget {
         textAlign: TextAlign.center,
         style: TextStyle(
           color: color,
-          fontSize: 9,
-          fontWeight: FontWeight.w900,
+          fontSize: 9 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.black,
         ),
       ),
     );
@@ -702,7 +712,7 @@ class _RemainingTimeBadge extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
     decoration: BoxDecoration(
       color: TradeXColors.gold.withValues(alpha: .09),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(10 * TradeXRadii.scale),
       border: Border.all(color: TradeXColors.gold.withValues(alpha: .28)),
     ),
     child: Row(
@@ -718,8 +728,8 @@ class _RemainingTimeBadge extends StatelessWidget {
           label,
           style: const TextStyle(
             color: TradeXColors.goldBright,
-            fontSize: 10,
-            fontWeight: FontWeight.w900,
+            fontSize: 10 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.black,
           ),
         ),
       ],
@@ -733,7 +743,7 @@ class _EventDetail extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
-    this.valueColor = const Color(0xFF171717),
+    this.valueColor = TradeXColorTones.neutral910,
   });
 
   final double width;
@@ -756,9 +766,9 @@ class _EventDetail extends StatelessWidget {
               Text(
                 label,
                 style: const TextStyle(
-                  color: Color(0xFF5F6870),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
+                  color: TradeXColorTones.neutral590Variant1,
+                  fontSize: 10 * TradeXTypography.scale,
+                  fontWeight: TradeXTypography.semibold,
                 ),
               ),
               const SizedBox(height: 2),
@@ -768,8 +778,8 @@ class _EventDetail extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: valueColor,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 13 * TradeXTypography.scale,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
             ],
@@ -790,15 +800,15 @@ class _PairChip extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
       border: Border.all(color: TradeXColors.gold.withValues(alpha: .55)),
     ),
     child: Text(
       label,
       style: const TextStyle(
-        color: Color(0xFF171717),
-        fontSize: 10,
-        fontWeight: FontWeight.w800,
+        color: TradeXColorTones.neutral910,
+        fontSize: 10 * TradeXTypography.scale,
+        fontWeight: TradeXTypography.extraBold,
       ),
     ),
   );

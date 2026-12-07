@@ -112,8 +112,8 @@ class _PushNotificationScreenState extends State<PushNotificationScreen>
                   granted ? 'Notifications enabled' : 'Never miss an alert',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 25,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 25 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -122,34 +122,21 @@ class _PushNotificationScreenState extends State<PushNotificationScreen>
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: TradeXColors.secondaryText,
-                    fontSize: 16,
+                    fontSize: TradeXTypography.titleMedium,
                     height: 1.45,
                   ),
                 ),
                 const SizedBox(height: 18),
                 FilledButton(
                   onPressed: _working || granted ? null : _requestPermission,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                    backgroundColor: TradeXColors.goldBright,
-                    foregroundColor: Colors.black,
-                    disabledBackgroundColor: granted
-                        ? const Color(0xFF234A37)
-                        : TradeXColors.surfaceMuted,
-                    disabledForegroundColor: granted
-                        ? const Color(0xFF76E8B9)
-                        : TradeXColors.secondaryText,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
+                  style: context.notificationPermissionButton(granted),
                   child: Text(
                     _working
                         ? 'Checking permission…'
                         : granted
                         ? 'Enabled on this device'
                         : 'Enable notifications',
-                    style: const TextStyle(fontWeight: FontWeight.w900),
+                    style: const TextStyle(fontWeight: TradeXTypography.black),
                   ),
                 ),
               ],
@@ -186,7 +173,7 @@ class _PushNotificationScreenState extends State<PushNotificationScreen>
                       tone: _NotificationTone(
                         label: 'Device',
                         color: TradeXColors.goldBright,
-                        background: Color(0xFF352A15),
+                        background: TradeXColorTones.amber850Variant1,
                         icon: Icons.phone_android_rounded,
                       ),
                     ),
@@ -198,8 +185,8 @@ class _PushNotificationScreenState extends State<PushNotificationScreen>
                           const Text(
                             'This device',
                             style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
+                              fontSize: 18 * TradeXTypography.scale,
+                              fontWeight: TradeXTypography.black,
                             ),
                           ),
                           const SizedBox(height: 3),
@@ -260,7 +247,7 @@ class _PushNotificationScreenState extends State<PushNotificationScreen>
                     children: [
                       Text(
                         'Your information stays private',
-                        style: TextStyle(fontWeight: FontWeight.w900),
+                        style: TextStyle(fontWeight: TradeXTypography.black),
                       ),
                       SizedBox(height: 4),
                       Text(
@@ -305,7 +292,7 @@ class _PushBenefit extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               color: context.palette.goldSoft,
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
             ),
             child: Icon(icon, color: context.palette.goldText),
           ),
@@ -316,14 +303,14 @@ class _PushBenefit extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontWeight: FontWeight.w900),
+                  style: const TextStyle(fontWeight: TradeXTypography.black),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
                   style: TextStyle(
                     color: context.palette.secondaryText,
-                    fontSize: 12,
+                    fontSize: TradeXTypography.bodySmall,
                   ),
                 ),
               ],

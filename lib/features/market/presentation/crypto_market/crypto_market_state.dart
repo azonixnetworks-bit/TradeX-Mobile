@@ -237,14 +237,17 @@ class _CryptoMarketScreenState extends State<CryptoMarketScreen>
           children: [
             const Text(
               'Market Screener',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+              style: TextStyle(
+                fontSize: 17 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
+              ),
             ),
             Text(
               '${_marketLabel(_selectedMarket)} Market',
               style: const TextStyle(
                 color: TradeXColors.secondaryText,
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
+                fontSize: 10 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.bold,
               ),
             ),
           ],
@@ -348,7 +351,7 @@ class _CryptoMarketScreenState extends State<CryptoMarketScreen>
                                 hintText: 'Search BTC, ETH, SOL...',
                                 hintStyle: TextStyle(
                                   color: context.palette.secondaryText,
-                                  fontSize: 13,
+                                  fontSize: 13 * TradeXTypography.scale,
                                 ),
                                 prefixIcon: Icon(
                                   Icons.search_rounded,
@@ -368,17 +371,23 @@ class _CryptoMarketScreenState extends State<CryptoMarketScreen>
                                   vertical: 13,
                                 ),
                                 border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(
+                                    14 * TradeXRadii.scale,
+                                  ),
                                   borderSide: BorderSide.none,
                                 ),
                                 enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(
+                                    14 * TradeXRadii.scale,
+                                  ),
                                   borderSide: BorderSide(
                                     color: context.palette.border,
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(
+                                    14 * TradeXRadii.scale,
+                                  ),
                                   borderSide: BorderSide(
                                     color: TradeXColors.goldBright.withValues(
                                       alpha: .7,
@@ -408,7 +417,7 @@ class _CryptoMarketScreenState extends State<CryptoMarketScreen>
                                     : 'Matching Spot and Futures markets',
                                 style: const TextStyle(
                                   color: TradeXColors.secondaryText,
-                                  fontSize: 10,
+                                  fontSize: 10 * TradeXTypography.scale,
                                 ),
                               ),
                             ],

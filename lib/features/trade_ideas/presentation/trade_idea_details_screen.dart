@@ -121,7 +121,7 @@ class _TradeIdeaDetailsView extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: context.palette.secondaryText,
-                        fontSize: 11,
+                        fontSize: TradeXTypography.caption,
                         height: 1.4,
                       ),
                     ),

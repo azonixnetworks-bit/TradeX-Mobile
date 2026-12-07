@@ -48,8 +48,8 @@ class _MarketTypeSelector extends StatelessWidget {
               color: selected == item.$1
                   ? Colors.black
                   : context.palette.primaryText,
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
+              fontSize: TradeXTypography.caption,
+              fontWeight: TradeXTypography.extraBold,
             ),
             onSelected: (_) => onSelected(item.$1),
           ),
@@ -89,28 +89,17 @@ class _StockRegionSelector extends StatelessWidget {
                     'market-screener-stock-${regions[index].$1.toLowerCase()}',
                   ),
                   onPressed: () => onSelected(regions[index].$1),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: selected == regions[index].$1
-                        ? Colors.black
-                        : context.palette.primaryText,
-                    backgroundColor: selected == regions[index].$1
-                        ? context.palette.gold
-                        : context.palette.surfaceRaised,
-                    side: BorderSide(
-                      color: selected == regions[index].$1
-                          ? context.palette.gold
-                          : context.palette.borderStrong,
-                    ),
-                    shape: const StadiumBorder(),
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                  style: context.selectionButton(
+                    selected == regions[index].$1,
+                    pill: true,
                   ),
                   child: Text(
                     regions[index].$2,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w900,
+                      fontSize: 9.5 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                 ),
@@ -198,8 +187,8 @@ class _ScreenerMarketHeader extends StatelessWidget {
               '${_marketLabel(snapshot.market)} · ${snapshot.timeframe}',
               style: TextStyle(
                 color: context.palette.primaryText,
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
+                fontSize: 18 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
               ),
             ),
             const SizedBox(height: 2),
@@ -207,7 +196,7 @@ class _ScreenerMarketHeader extends StatelessWidget {
               'Latest ${snapshot.quotes.length} live instruments',
               style: TextStyle(
                 color: context.palette.secondaryText,
-                fontSize: 11,
+                fontSize: TradeXTypography.caption,
               ),
             ),
           ],
@@ -217,7 +206,7 @@ class _ScreenerMarketHeader extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(
           color: context.palette.success.withValues(alpha: .1),
-          borderRadius: BorderRadius.circular(99),
+          borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
           border: Border.all(
             color: context.palette.success.withValues(alpha: .45),
           ),
@@ -226,8 +215,8 @@ class _ScreenerMarketHeader extends StatelessWidget {
           'LIVE · 15S',
           style: TextStyle(
             color: context.palette.success,
-            fontSize: 9,
-            fontWeight: FontWeight.w900,
+            fontSize: 9 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.black,
           ),
         ),
       ),
@@ -248,15 +237,7 @@ class _ScreenerQuoteCard extends StatelessWidget {
     return Container(
       key: ValueKey('market-screener-quote-${quote.symbol}'),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: palette.surfaceRaised,
-        borderRadius: TradeXRadii.control,
-        border: Border.all(color: palette.gold.withValues(alpha: .55)),
-        boxShadow: TradeXElevation.surface(
-          brightness: Theme.of(context).brightness,
-          palette: palette,
-        ),
-      ),
+      decoration: context.cardDecoration(accent: palette.gold),
       child: Row(
         children: [
           Container(
@@ -265,14 +246,14 @@ class _ScreenerQuoteCard extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: palette.goldSoft,
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
             ),
             child: Text(
               quote.symbol.substring(0, math.min(3, quote.symbol.length)),
               style: TextStyle(
                 color: palette.goldText,
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
+                fontSize: TradeXTypography.caption,
+                fontWeight: TradeXTypography.black,
               ),
             ),
           ),
@@ -287,8 +268,8 @@ class _ScreenerQuoteCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: palette.primaryText,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 15 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -299,7 +280,10 @@ class _ScreenerQuoteCard extends StatelessWidget {
                   ].join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: palette.secondaryText, fontSize: 10),
+                  style: TextStyle(
+                    color: palette.secondaryText,
+                    fontSize: 10 * TradeXTypography.scale,
+                  ),
                 ),
               ],
             ),
@@ -312,8 +296,8 @@ class _ScreenerQuoteCard extends StatelessWidget {
                 _marketPrice(quote.price),
                 style: TextStyle(
                   color: palette.primaryText,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 13 * TradeXTypography.scale,
+                  fontWeight: TradeXTypography.black,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -322,8 +306,8 @@ class _ScreenerQuoteCard extends StatelessWidget {
                 '${positive ? '+' : ''}${quote.changePercent.toStringAsFixed(2)}%',
                 style: TextStyle(
                   color: movement,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
+                  fontSize: TradeXTypography.caption,
+                  fontWeight: TradeXTypography.black,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -334,8 +318,8 @@ class _ScreenerQuoteCard extends StatelessWidget {
                     : quote.trend,
                 style: TextStyle(
                   color: palette.secondaryText,
-                  fontSize: 8.5,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 8.5 * TradeXTypography.scale,
+                  fontWeight: TradeXTypography.bold,
                 ),
               ),
             ],

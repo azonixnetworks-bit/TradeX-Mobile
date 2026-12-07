@@ -114,8 +114,8 @@ class _InvestmentHomeScreenState extends State<InvestmentHomeScreen>
                               'Invest with TradeX',
                               style: TextStyle(
                                 color: _investmentText,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w900,
+                                fontSize: 18 * TradeXTypography.scale,
+                                fontWeight: TradeXTypography.black,
                               ),
                             ),
                             SizedBox(height: 4),
@@ -159,7 +159,7 @@ class _InvestmentHomeScreenState extends State<InvestmentHomeScreen>
                               'PORTFOLIO OVERVIEW',
                               style: TextStyle(
                                 color: TradeXColors.goldBright,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: TradeXTypography.black,
                                 letterSpacing: .7,
                               ),
                             ),
@@ -187,8 +187,8 @@ class _InvestmentHomeScreenState extends State<InvestmentHomeScreen>
                         ),
                         style: const TextStyle(
                           color: _investmentText,
-                          fontSize: 38,
-                          fontWeight: FontWeight.w900,
+                          fontSize: 38 * TradeXTypography.scale,
+                          fontWeight: TradeXTypography.black,
                         ),
                       ),
                       const Text(
@@ -227,7 +227,7 @@ class _InvestmentHomeScreenState extends State<InvestmentHomeScreen>
                           'Valuation as of ${_date(portfolio?.valuedAt)}',
                           style: const TextStyle(
                             color: _investmentMuted,
-                            fontSize: 12,
+                            fontSize: TradeXTypography.bodySmall,
                           ),
                         ),
                       ],
@@ -331,7 +331,10 @@ class _InvestmentHomeScreenState extends State<InvestmentHomeScreen>
                 const Text(
                   'Read-only dashboard',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: _investmentMuted, fontSize: 12),
+                  style: TextStyle(
+                    color: _investmentMuted,
+                    fontSize: TradeXTypography.bodySmall,
+                  ),
                 ),
               ],
             ),
@@ -363,8 +366,8 @@ class _HomeValue extends StatelessWidget {
         value,
         style: TextStyle(
           color: positive ? _investmentGreen : _investmentText,
-          fontSize: 18,
-          fontWeight: FontWeight.w900,
+          fontSize: 18 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.black,
         ),
       ),
     ],
@@ -399,7 +402,7 @@ class _InvestmentPreviewCard extends StatelessWidget {
                     investment.productName,
                     style: const TextStyle(
                       color: _investmentText,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                   Text(
@@ -417,16 +420,16 @@ class _InvestmentPreviewCard extends StatelessWidget {
           '${_money(investment.amount, investment.currency)} · ${((investment.progress ?? 0) * 100).round()}% completed',
           style: const TextStyle(
             color: _investmentText,
-            fontWeight: FontWeight.w800,
+            fontWeight: TradeXTypography.extraBold,
           ),
         ),
         const SizedBox(height: 8),
         LinearProgressIndicator(
           value: investment.progress?.clamp(0, 1),
           minHeight: 7,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(10 * TradeXRadii.scale),
           color: TradeXColors.goldBright,
-          backgroundColor: const Color(0xFF3B3D42),
+          backgroundColor: TradeXColorTones.neutral750,
         ),
       ],
     ),

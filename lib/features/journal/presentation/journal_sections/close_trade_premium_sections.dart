@@ -51,8 +51,8 @@ class PremiumCloseTradeSection extends StatelessWidget {
                     title,
                     style: TextStyle(
                       color: context.palette.primaryText,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
+                      fontSize: 17 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                   if (subtitle != null)
@@ -60,7 +60,7 @@ class PremiumCloseTradeSection extends StatelessWidget {
                       subtitle!,
                       style: TextStyle(
                         color: context.palette.secondaryText,
-                        fontSize: 11,
+                        fontSize: TradeXTypography.caption,
                       ),
                     ),
                 ],
@@ -103,7 +103,7 @@ class PremiumCloseTradePicker extends StatelessWidget {
     accent: accent,
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(11),
+      borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
       child: Container(
         height: 50,
         padding: const EdgeInsets.symmetric(horizontal: 13),
@@ -115,7 +115,7 @@ class PremiumCloseTradePicker extends StatelessWidget {
                 value,
                 style: TextStyle(
                   color: context.palette.primaryText,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: TradeXTypography.bold,
                 ),
               ),
             ),
@@ -165,7 +165,10 @@ class PremiumCloseTradeNumberField extends StatelessWidget {
         signed: signed,
       ),
       inputFormatters: [_DecimalTextInputFormatter(signed: signed)],
-      style: TextStyle(color: context.palette.primaryText, fontSize: 15),
+      style: TextStyle(
+        color: context.palette.primaryText,
+        fontSize: 15 * TradeXTypography.scale,
+      ),
       decoration: _inputDecoration(
         context,
         hint,
@@ -255,7 +258,10 @@ class PremiumCloseTradeDropdown extends StatelessWidget {
         isExpanded: true,
         dropdownColor: context.palette.surfaceRaised,
         icon: const Icon(Icons.keyboard_arrow_down_rounded),
-        style: TextStyle(color: context.palette.primaryText, fontSize: 14),
+        style: TextStyle(
+          color: context.palette.primaryText,
+          fontSize: TradeXTypography.bodyMedium,
+        ),
         decoration: _inputDecoration(context, ''),
         hint: hint == null
             ? null
@@ -293,9 +299,9 @@ class _PremiumFieldShell extends StatelessWidget {
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF09213E), Color(0xFF151D27)],
+        colors: [TradeXColorTones.blue860Variant1, TradeXColorTones.slate880],
       ),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
       border: Border.all(color: closeTradeBorder.withValues(alpha: .75)),
     ),
     child: Column(
@@ -312,8 +318,8 @@ class _PremiumFieldShell extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: closeTradeText,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12,
+                  fontWeight: TradeXTypography.extraBold,
+                  fontSize: TradeXTypography.bodySmall,
                 ),
               ),
             ),
@@ -385,8 +391,8 @@ class _ResultSegment extends StatelessWidget {
         gradient: selected
             ? LinearGradient(colors: [accent, accent.withValues(alpha: .72)])
             : null,
-        color: selected ? null : const Color(0xFF111923),
-        borderRadius: BorderRadius.circular(9),
+        color: selected ? null : TradeXColors.surface,
+        borderRadius: BorderRadius.circular(9 * TradeXRadii.scale),
         border: Border.all(color: selected ? accent : closeTradeMuted),
         boxShadow: selected
             ? [BoxShadow(color: accent.withValues(alpha: .30), blurRadius: 10)]
@@ -396,18 +402,18 @@ class _ResultSegment extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: BorderRadius.circular(9 * TradeXRadii.scale),
           child: Center(
             child: Text(
               label,
               style: TextStyle(
                 color: selected
                     ? (accent == closeTradeGold
-                          ? const Color(0xFF111923)
+                          ? TradeXColors.surface
                           : closeTradeText)
                     : closeTradeText,
-                fontWeight: FontWeight.w800,
-                fontSize: 11,
+                fontWeight: TradeXTypography.extraBold,
+                fontSize: TradeXTypography.caption,
               ),
             ),
           ),
@@ -465,39 +471,42 @@ BoxDecoration _premiumDecoration(
 
 BoxDecoration _inputBoxDecoration(BuildContext context) => BoxDecoration(
   color: context.palette.surfaceMuted,
-  borderRadius: BorderRadius.circular(11),
+  borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
   border: Border.all(color: context.palette.border),
 );
 
 InputDecoration _inputDecoration(BuildContext context, String hint) =>
     InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: Color(0xFF6F84A3)),
+      hintStyle: const TextStyle(color: TradeXColorTones.slate460),
       filled: true,
       fillColor: context.palette.surfaceMuted,
       contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
       isDense: true,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
         borderSide: BorderSide(color: context.palette.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
         borderSide: BorderSide(color: context.palette.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
         borderSide: const BorderSide(color: closeTradeBlue, width: 1.3),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
         borderSide: const BorderSide(color: closeTradeRed),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
         borderSide: const BorderSide(color: closeTradeRed, width: 1.3),
       ),
-      errorStyle: const TextStyle(color: closeTradeRed, fontSize: 10),
+      errorStyle: const TextStyle(
+        color: closeTradeRed,
+        fontSize: 10 * TradeXTypography.scale,
+      ),
     );
 
 Color _statusColor(String status) => switch (status.toLowerCase()) {

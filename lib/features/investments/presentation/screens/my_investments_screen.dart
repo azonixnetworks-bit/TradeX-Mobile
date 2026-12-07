@@ -71,7 +71,7 @@ class _MyInvestmentsScreenState extends State<MyInvestmentsScreen> {
                 filled: true,
                 fillColor: _investmentCard,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(15 * TradeXRadii.scale),
                 ),
               ),
             ),
@@ -98,7 +98,7 @@ class _MyInvestmentsScreenState extends State<MyInvestmentsScreen> {
                 '${visible.length.toString().padLeft(2, '0')} records',
                 style: const TextStyle(
                   color: TradeXColors.goldBright,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: TradeXTypography.extraBold,
                 ),
               ),
             ),

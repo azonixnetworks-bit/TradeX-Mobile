@@ -5,6 +5,9 @@ import 'package:flutter/services.dart';
 import '../../../core/domain/user_facing_exception.dart';
 import 'widgets/auth_form_components.dart';
 
+import 'package:tradex_mobile/core/theme/tradex_design_system.dart';
+import 'package:tradex_mobile/core/theme/tradex_colors.dart';
+
 class MobileSignupSelection {
   const MobileSignupSelection({
     required this.countryCode,
@@ -67,11 +70,15 @@ class _MobileSignupScreenState extends State<MobileSignupScreen> {
     showSearch: true,
     favorite: const ['LK', 'IN', 'AE', 'GB', 'US'],
     countryListTheme: CountryListThemeData(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(22 * TradeXRadii.scale),
+      ),
       inputDecoration: InputDecoration(
         hintText: 'Search country or dialing code',
         prefixIcon: const Icon(Icons.search),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(TradeXRadii.sm),
+        ),
       ),
     ),
     onSelect: (country) => setState(() {
@@ -234,7 +241,10 @@ class _MobileSignupScreenState extends State<MobileSignupScreen> {
           const Text(
             'We will send a 6-digit SMS verification code to this number.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Color(0xFF667085), fontSize: 12),
+            style: TextStyle(
+              color: TradeXColorTones.slate540,
+              fontSize: TradeXTypography.bodySmall,
+            ),
           ),
           const SizedBox(height: 18),
           TradeXGoldButton(

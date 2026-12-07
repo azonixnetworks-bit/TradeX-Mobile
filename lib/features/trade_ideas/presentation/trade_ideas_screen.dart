@@ -162,8 +162,8 @@ class _TradeIdeasScreenState extends State<TradeIdeasScreen> {
                           'Trade Ideas',
                           style: TextStyle(
                             color: context.palette.primaryText,
-                            fontSize: 29,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 29 * TradeXTypography.scale,
+                            fontWeight: TradeXTypography.black,
                           ),
                         ),
                       ),
@@ -176,19 +176,7 @@ class _TradeIdeasScreenState extends State<TradeIdeasScreen> {
                           onPressed: widget.onRiskCalculator,
                           icon: const Icon(Icons.calculate_outlined, size: 17),
                           label: const Text('Risk Calculator'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: context.palette.goldText,
-                            side: BorderSide(color: context.palette.gold),
-                            shape: const StadiumBorder(),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 11,
-                              vertical: 9,
-                            ),
-                            textStyle: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
+                          style: context.accentOutline,
                         ),
                       ],
                       if (widget.onNotifications != null)
@@ -208,7 +196,7 @@ class _TradeIdeasScreenState extends State<TradeIdeasScreen> {
                     'Institutional market analysis',
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 14,
+                      fontSize: TradeXTypography.bodyMedium,
                     ),
                   ),
                   if (_category == 'FOREX') ...[
@@ -248,7 +236,7 @@ class _TradeIdeasScreenState extends State<TradeIdeasScreen> {
                             color: selected
                                 ? Colors.black
                                 : context.palette.primaryText,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: TradeXTypography.extraBold,
                           ),
                           showCheckmark: false,
                         );
@@ -366,7 +354,7 @@ class _TradeIdeasScreenState extends State<TradeIdeasScreen> {
                       filled: true,
                       fillColor: context.palette.surfaceRaised,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(TradeXRadii.md),
                         borderSide: BorderSide(
                           color: context.palette.borderStrong,
                         ),
@@ -391,8 +379,8 @@ class _TradeIdeasScreenState extends State<TradeIdeasScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: TradeXColors.primaryText,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 18 * TradeXTypography.scale,
+                            fontWeight: TradeXTypography.black,
                           ),
                         ),
                       ),
@@ -401,7 +389,7 @@ class _TradeIdeasScreenState extends State<TradeIdeasScreen> {
                           '${_visibleItems.length} loaded',
                           style: const TextStyle(
                             color: TradeXColors.secondaryText,
-                            fontSize: 12,
+                            fontSize: TradeXTypography.bodySmall,
                           ),
                         ),
                     ],
@@ -492,24 +480,15 @@ class _PeriodButton extends StatelessWidget {
     height: 42,
     child: OutlinedButton(
       onPressed: selected ? null : onTap,
-      style: OutlinedButton.styleFrom(
-        disabledBackgroundColor: context.palette.gold,
-        backgroundColor: context.palette.surfaceRaised,
-        foregroundColor: context.palette.primaryText,
-        disabledForegroundColor: Colors.black,
-        side: BorderSide(
-          color: selected
-              ? TradeXColors.goldBright
-              : context.palette.borderStrong,
-        ),
-        shape: const StadiumBorder(),
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-      ),
+      style: context.selectionButton(selected, pill: true),
       child: Text(
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+        style: const TextStyle(
+          fontWeight: TradeXTypography.extraBold,
+          fontSize: TradeXTypography.bodySmall,
+        ),
       ),
     ),
   );
@@ -533,23 +512,7 @@ class _TradeIdeaCard extends StatelessWidget {
         borderRadius: TradeXRadii.card,
         child: Ink(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                palette.goldSoft,
-                palette.surfaceRaised,
-                palette.surface,
-              ],
-            ),
-            borderRadius: TradeXRadii.card,
-            border: Border.all(color: palette.gold.withValues(alpha: .5)),
-            boxShadow: TradeXElevation.surface(
-              brightness: Theme.of(context).brightness,
-              palette: palette,
-            ),
-          ),
+          decoration: context.cardDecoration(accent: context.palette.gold),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -577,8 +540,8 @@ class _TradeIdeaCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: palette.primaryText,
-                            fontSize: 21,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 21 * TradeXTypography.scale,
+                            fontWeight: TradeXTypography.black,
                           ),
                         ),
                         Text(
@@ -599,14 +562,14 @@ class _TradeIdeaCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: accent.withValues(alpha: .12),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(TradeXRadii.sm),
                       border: Border.all(color: accent),
                     ),
                     child: Text(
                       idea.direction,
                       style: TextStyle(
                         color: accent,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                   ),
@@ -651,7 +614,7 @@ class _TradeIdeaCard extends StatelessWidget {
                     _relative(idea.publishedAt),
                     style: const TextStyle(
                       color: TradeXColors.secondaryText,
-                      fontSize: 12,
+                      fontSize: TradeXTypography.bodySmall,
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -667,7 +630,7 @@ class _TradeIdeaCard extends StatelessWidget {
                     idea.chartAvailable ? 'Analysis chart' : 'No chart',
                     style: const TextStyle(
                       color: TradeXColors.secondaryText,
-                      fontSize: 12,
+                      fontSize: TradeXTypography.bodySmall,
                     ),
                   ),
                   const Spacer(),
@@ -681,7 +644,7 @@ class _TradeIdeaCard extends StatelessWidget {
                     '${idea.reactions.likes}',
                     style: const TextStyle(
                       color: TradeXColors.secondaryText,
-                      fontSize: 12,
+                      fontSize: TradeXTypography.bodySmall,
                     ),
                   ),
                 ],
@@ -713,15 +676,15 @@ class _Pill extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
     decoration: BoxDecoration(
       color: context.palette.surfaceMuted,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(TradeXRadii.xs),
       border: Border.all(color: context.palette.borderStrong),
     ),
     child: Text(
       text,
       style: TextStyle(
         color: context.palette.secondaryText,
-        fontSize: 11,
-        fontWeight: FontWeight.w700,
+        fontSize: TradeXTypography.caption,
+        fontWeight: TradeXTypography.bold,
       ),
     ),
   );
@@ -742,7 +705,10 @@ class _Value extends StatelessWidget {
     children: [
       Text(
         label,
-        style: const TextStyle(color: TradeXColors.secondaryText, fontSize: 10),
+        style: const TextStyle(
+          color: TradeXColors.secondaryText,
+          fontSize: 10 * TradeXTypography.scale,
+        ),
       ),
       const SizedBox(height: 3),
       Text(
@@ -751,8 +717,8 @@ class _Value extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: color,
-          fontSize: 13,
-          fontWeight: FontWeight.w800,
+          fontSize: 13 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.extraBold,
         ),
       ),
     ],
@@ -804,20 +770,7 @@ class _StockRegionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => OutlinedButton(
     onPressed: onTap,
-    style: OutlinedButton.styleFrom(
-      foregroundColor: selected ? Colors.black : context.palette.primaryText,
-      backgroundColor: selected
-          ? context.palette.gold
-          : context.palette.surfaceRaised,
-      side: BorderSide(
-        color: selected
-            ? TradeXColors.goldBright
-            : context.palette.borderStrong,
-      ),
-      shape: const StadiumBorder(),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
-      textStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900),
-    ),
+    style: context.selectionButton(selected, pill: true),
     child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
   );
 }

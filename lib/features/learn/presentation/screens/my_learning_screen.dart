@@ -39,7 +39,7 @@ class _MyLearningScreenState extends State<MyLearningScreen>
             indicatorSize: TabBarIndicatorSize.tab,
             indicator: BoxDecoration(
               color: context.palette.goldSoft,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(TradeXRadii.sm),
             ),
             labelColor: context.palette.goldText,
             unselectedLabelColor: context.palette.secondaryText,

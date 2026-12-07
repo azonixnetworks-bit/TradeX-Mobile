@@ -78,7 +78,7 @@ class _MarketNewsSectionState extends State<_MarketNewsSection>
 
           return SizedBox(
             key: const ValueKey('market-news-section'),
-            height: 190,
+            height: 208,
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
@@ -161,7 +161,7 @@ class _MarketNewsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final impactColor = switch (item.impact.toUpperCase()) {
-      'HIGH' => const Color(0xFFFF5D5D),
+      'HIGH' => TradeXColorTones.red320,
       'MEDIUM' => TradeXColors.goldBright,
       _ => TradeXColors.success,
     };
@@ -169,18 +169,11 @@ class _MarketNewsCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
         child: Ink(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: TradeXColors.gold.withValues(alpha: .72),
-              width: 1.15,
-            ),
-          ),
+          decoration: context.cardDecoration(accent: context.palette.gold),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -190,7 +183,10 @@ class _MarketNewsCard extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0xBFFFFFFF), Color(0xF7FFFFFF)],
+                      colors: [
+                        TradeXColorTones.neutral0Alpha75,
+                        TradeXColorTones.neutral0Alpha97,
+                      ],
                       stops: [.18, .78],
                     ),
                   ),
@@ -209,7 +205,9 @@ class _MarketNewsCard extends StatelessWidget {
                             ),
                             decoration: BoxDecoration(
                               color: impactColor.withValues(alpha: .16),
-                              borderRadius: BorderRadius.circular(99),
+                              borderRadius: BorderRadius.circular(
+                                99 * TradeXRadii.scale,
+                              ),
                               border: Border.all(
                                 color: impactColor.withValues(alpha: .55),
                               ),
@@ -218,20 +216,28 @@ class _MarketNewsCard extends StatelessWidget {
                               item.isLiveUpdate ? 'LIVE' : item.impact,
                               style: TextStyle(
                                 color: impactColor,
-                                fontSize: 8.5,
-                                fontWeight: FontWeight.w900,
+                                fontSize: 8.5 * TradeXTypography.scale,
+                                fontWeight: TradeXTypography.black,
                               ),
                             ),
                           ),
                           const Spacer(),
+                          if (_countryFlag(item.countryCode).isNotEmpty) ...[
+                            Text(
+                              _countryFlag(item.countryCode),
+                              key: ValueKey('market-news-flag-${item.uuid}'),
+                              style: const TextStyle(fontSize: 30, height: 1),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
                           if (item.currency.isNotEmpty)
                             Text(
                               item.currency,
                               maxLines: 1,
-                              style: const TextStyle(
-                                color: TradeXColors.goldBright,
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w900,
+                              style: TextStyle(
+                                color: TradeXColors.goldDeep,
+                                fontSize: 14 * TradeXTypography.scale,
+                                fontWeight: TradeXTypography.black,
                               ),
                             ),
                         ],
@@ -245,7 +251,9 @@ class _MarketNewsCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: .92),
-                          borderRadius: BorderRadius.circular(9),
+                          borderRadius: BorderRadius.circular(
+                            9 * TradeXRadii.scale,
+                          ),
                           border: Border.all(
                             color: TradeXColors.gold.withValues(alpha: .32),
                           ),
@@ -256,13 +264,48 @@ class _MarketNewsCard extends StatelessWidget {
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: Color(0xFF171717),
-                            fontSize: 13,
+                            color: TradeXColorTones.neutral910,
+                            fontSize: 13 * TradeXTypography.scale,
                             height: 1.18,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: TradeXTypography.black,
                           ),
                         ),
                       ),
+                      if (item.affectedPairs.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        SizedBox(
+                          height: 24,
+                          child: ListView.separated(
+                            key: ValueKey('market-news-pairs-${item.uuid}'),
+                            primary: false,
+                            scrollDirection: Axis.horizontal,
+                            itemCount: item.affectedPairs.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 6),
+                            itemBuilder: (context, index) => Container(
+                              alignment: Alignment.center,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: context.palette.surface,
+                                border: Border.all(
+                                  color: context.palette.border,
+                                ),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                item.affectedPairs[index],
+                                style: TextStyle(
+                                  color: context.palette.primaryText,
+                                  fontSize: TradeXTypography.caption,
+                                  fontWeight: TradeXTypography.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                       const Spacer(),
                       _MarketNewsReleaseValues(item: item),
                       const SizedBox(height: 4),
@@ -271,9 +314,9 @@ class _MarketNewsCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: Color(0xFF686868),
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
+                          color: TradeXColorTones.neutral590Variant2,
+                          fontSize: 9 * TradeXTypography.scale,
+                          fontWeight: TradeXTypography.bold,
                         ),
                       ),
                     ],
@@ -315,7 +358,6 @@ class _MarketNewsArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = _economicNewsIcon(item);
-    final country = _countryFlag(item.countryCode);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -347,41 +389,6 @@ class _MarketNewsArtwork extends StatelessWidget {
             ),
           ),
         ),
-        if (country.isNotEmpty)
-          Positioned(
-            right: 12,
-            top: 78,
-            child: Transform.rotate(
-              key: ValueKey('market-news-flag-${item.uuid}'),
-              angle: -math.pi / 4,
-              child: Container(
-                width: 38,
-                height: 38,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .94),
-                  borderRadius: BorderRadius.circular(9),
-                  border: Border.all(
-                    color: TradeXColors.gold.withValues(alpha: .52),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: .09),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Transform.rotate(
-                  angle: math.pi / 4,
-                  child: Text(
-                    country,
-                    style: const TextStyle(fontSize: 25, height: 1),
-                  ),
-                ),
-              ),
-            ),
-          ),
       ],
     );
   }
@@ -447,8 +454,8 @@ class _MarketNewsReleaseValues extends StatelessWidget {
     key: ValueKey('market-news-values-${item.uuid}'),
     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
     decoration: BoxDecoration(
-      color: const Color(0xEFFFFFFF),
-      borderRadius: BorderRadius.circular(7),
+      color: TradeXColorTones.neutral0Alpha94,
+      borderRadius: BorderRadius.circular(7 * TradeXRadii.scale),
       border: Border.all(color: TradeXColors.gold.withValues(alpha: .38)),
     ),
     child: Row(
@@ -485,9 +492,9 @@ class _MarketNewsReleaseValue extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            color: Color(0xFF747474),
-            fontSize: 7,
-            fontWeight: FontWeight.w700,
+            color: TradeXColorTones.neutral550,
+            fontSize: 7 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.bold,
           ),
         ),
         const SizedBox(height: 1),
@@ -498,9 +505,9 @@ class _MarketNewsReleaseValue extends StatelessWidget {
           style: TextStyle(
             color: highlighted
                 ? TradeXColors.goldBright
-                : const Color(0xFF171717),
-            fontSize: 9,
-            fontWeight: FontWeight.w900,
+                : TradeXColorTones.neutral910,
+            fontSize: 9 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.black,
           ),
         ),
       ],
@@ -520,8 +527,8 @@ class _MarketNewsArtworkPainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: variant.isEven
-            ? const [Color(0xFFFFFEFA), Color(0xFFF8EDD5)]
-            : const [Color(0xFFFFFFFF), Color(0xFFF5E7C8)],
+            ? const [TradeXColorTones.yellow10, TradeXColorTones.amber100]
+            : const [TradeXLightColors.surface, TradeXColorTones.amber130],
       ).createShader(Offset.zero & size);
     canvas.drawRect(Offset.zero & size, background);
 

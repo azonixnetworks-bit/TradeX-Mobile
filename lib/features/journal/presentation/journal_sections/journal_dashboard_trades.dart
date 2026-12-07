@@ -104,8 +104,8 @@ class RecentTradeCard extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: context.palette.primaryText,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w900,
+                                    fontSize: 15 * TradeXTypography.scale,
+                                    fontWeight: TradeXTypography.black,
                                   ),
                                 ),
                               ),
@@ -120,7 +120,7 @@ class RecentTradeCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: context.palette.secondaryText,
-                              fontSize: 10,
+                              fontSize: 10 * TradeXTypography.scale,
                             ),
                           ),
                         ],
@@ -195,7 +195,7 @@ class SymbolAvatar extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFE4BD61), _dashboardGold],
+          colors: [TradeXColorTones.amber360, _dashboardGold],
         ),
         shape: BoxShape.circle,
         boxShadow: [
@@ -209,8 +209,8 @@ class SymbolAvatar extends StatelessWidget {
         _symbolLetters(entry.symbol),
         style: const TextStyle(
           color: _dashboardBackground,
-          fontSize: 11,
-          fontWeight: FontWeight.w900,
+          fontSize: TradeXTypography.caption,
+          fontWeight: TradeXTypography.black,
         ),
       ),
     );
@@ -268,7 +268,6 @@ class _DashboardCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -280,22 +279,7 @@ class _DashboardCard extends StatelessWidget {
               : BoxConstraints(minHeight: minHeight!),
           child: Ink(
             padding: const EdgeInsets.all(TradeXSpacing.sm),
-            decoration: BoxDecoration(
-              color: palette.surface,
-              gradient: context.isDarkMode
-                  ? LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [palette.surfaceRaised, palette.surface],
-                    )
-                  : null,
-              borderRadius: TradeXRadii.card,
-              border: Border.all(color: accent.withValues(alpha: .34)),
-              boxShadow: TradeXElevation.surface(
-                brightness: Theme.of(context).brightness,
-                palette: palette,
-              ),
-            ),
+            decoration: context.cardDecoration(),
             child: child,
           ),
         ),
@@ -329,8 +313,8 @@ class _MetricHeader extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: context.palette.primaryText,
-            fontSize: 13,
-            fontWeight: FontWeight.w900,
+            fontSize: 13 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.black,
           ),
         ),
       ),
@@ -359,7 +343,10 @@ class _SmallMetric extends StatelessWidget {
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(color: context.palette.secondaryText, fontSize: 8.5),
+        style: TextStyle(
+          color: context.palette.secondaryText,
+          fontSize: 8.5 * TradeXTypography.scale,
+        ),
       ),
       const SizedBox(height: 3),
       Text(
@@ -368,8 +355,8 @@ class _SmallMetric extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: valueColor ?? context.palette.primaryText,
-          fontSize: 13,
-          fontWeight: FontWeight.w900,
+          fontSize: 13 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.black,
         ),
       ),
     ],
@@ -390,8 +377,8 @@ class _Donut extends StatelessWidget {
         value == null ? '—' : '${value!.clamp(0, 100).round()}%',
         style: TextStyle(
           color: context.palette.primaryText,
-          fontSize: 13,
-          fontWeight: FontWeight.w900,
+          fontSize: 13 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.black,
         ),
       ),
     ),
@@ -420,8 +407,8 @@ class _QuickActionCard extends StatelessWidget {
                 action.label,
                 style: TextStyle(
                   color: context.palette.primaryText,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
+                  fontSize: TradeXTypography.bodySmall,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
               const SizedBox(height: 3),
@@ -431,7 +418,7 @@ class _QuickActionCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: context.palette.secondaryText,
-                  fontSize: 9,
+                  fontSize: 9 * TradeXTypography.scale,
                 ),
               ),
             ],
@@ -466,7 +453,13 @@ class _TradeValue extends StatelessWidget {
         ? CrossAxisAlignment.end
         : CrossAxisAlignment.start,
     children: [
-      Text(label, style: const TextStyle(color: _dashboardMuted, fontSize: 9)),
+      Text(
+        label,
+        style: const TextStyle(
+          color: _dashboardMuted,
+          fontSize: 9 * TradeXTypography.scale,
+        ),
+      ),
       const SizedBox(height: 2),
       Text(
         value,
@@ -474,8 +467,8 @@ class _TradeValue extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: valueColor ?? _dashboardText,
-          fontSize: 11.5,
-          fontWeight: FontWeight.w800,
+          fontSize: 11.5 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.extraBold,
         ),
       ),
     ],
@@ -584,7 +577,7 @@ class _BarSparkPainter extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [_dashboardBlue, Color(0x001262B6)],
+        colors: [_dashboardBlue, TradeXColorTones.blue610Alpha0],
       ).createShader(Offset.zero & size);
     for (var index = 0; index < levels.length; index++) {
       final height = size.height * levels[index];
@@ -592,7 +585,7 @@ class _BarSparkPainter extends CustomPainter {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(left, size.height - height, barWidth, height),
-          const Radius.circular(4),
+          const Radius.circular(4 * TradeXRadii.scale),
         ),
         paint,
       );
@@ -653,7 +646,11 @@ class _EquityCurvePainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0x4449D6A2), Color(0x1149D6A2), Color(0x22FF7575)],
+          colors: [
+            TradeXColorTones.teal440Alpha27,
+            TradeXColorTones.teal440Alpha7,
+            TradeXColorTones.red270Alpha13,
+          ],
         ).createShader(Offset.zero & size),
     );
     for (var index = 1; index < points.length; index++) {

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../domain/repositories/auth_repositories.dart';
 import 'widgets/auth_form_components.dart';
 
+import 'package:tradex_mobile/core/theme/tradex_design_system.dart';
+
 class RegistrationAgreementsScreen extends StatefulWidget {
   const RegistrationAgreementsScreen({
     super.key,
@@ -73,7 +75,12 @@ class _RegistrationAgreementsScreenState
     contentPadding: EdgeInsets.zero,
     title: Row(
       children: [
-        Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(fontSize: 13 * TradeXTypography.scale),
+          ),
+        ),
         TextButton(
           onPressed: () => _view(type, text),
           child: const Text('View'),

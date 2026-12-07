@@ -348,11 +348,7 @@ class _TradeXVideoPlayerState extends State<TradeXVideoPlayer>
                         await player!.play();
                         if (mounted) setState(() {});
                       },
-                      style: IconButton.styleFrom(
-                        backgroundColor: TradeXColors.goldBright,
-                        foregroundColor: Colors.black,
-                        minimumSize: const Size.square(58),
-                      ),
+                      style: context.mediaPlayButton,
                       icon: const Icon(Icons.play_arrow_rounded, size: 34),
                     ),
                   ),
@@ -435,7 +431,7 @@ class PlayerControls extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Colors.transparent, Color(0xF0080909)],
+          colors: [Colors.transparent, TradeXColorTones.neutral970Alpha94],
         ),
       ),
       child: Padding(
@@ -474,7 +470,10 @@ class PlayerControls extends StatelessWidget {
                 ),
                 Text(
                   '${videoClock(position)} / ${videoClock(duration)}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 9),
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 9 * TradeXTypography.scale,
+                  ),
                 ),
                 const Spacer(),
                 PopupMenuButton<double>(
@@ -486,7 +485,10 @@ class PlayerControls extends StatelessWidget {
                       .toList(),
                   child: Text(
                     '${speed}x',
-                    style: const TextStyle(color: Colors.white, fontSize: 9),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 9 * TradeXTypography.scale,
+                    ),
                   ),
                 ),
                 PopupMenuButton<String>(
@@ -500,7 +502,10 @@ class PlayerControls extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: Text(
                       quality,
-                      style: const TextStyle(color: Colors.white, fontSize: 9),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 9 * TradeXTypography.scale,
+                      ),
                     ),
                   ),
                 ),

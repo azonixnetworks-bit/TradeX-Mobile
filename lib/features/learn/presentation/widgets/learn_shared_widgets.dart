@@ -31,7 +31,7 @@ class _LearnScaffold extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                style: const TextStyle(fontWeight: TradeXTypography.extraBold),
               ),
             ),
           ],
@@ -120,7 +120,10 @@ class _SectionHeading extends StatelessWidget {
       Expanded(
         child: Text(
           title,
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+          style: const TextStyle(
+            fontSize: 17 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.black,
+          ),
         ),
       ),
     ],
@@ -132,18 +135,9 @@ class _PremiumCard extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: TradeXRadii.card,
-        border: Border.all(color: palette.border),
-        boxShadow: TradeXElevation.surface(
-          brightness: Theme.of(context).brightness,
-          palette: palette,
-        ),
-      ),
+      decoration: context.cardDecoration(),
       child: child,
     );
   }
@@ -160,7 +154,10 @@ class _InfoCard extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+          style: const TextStyle(
+            fontSize: 17 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.black,
+          ),
         ),
         if (body.isNotEmpty) ...[
           const SizedBox(height: 8),
@@ -225,9 +222,9 @@ class _LearningCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 15 * TradeXTypography.scale,
                       height: 1.15,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                   const SizedBox(height: 5),
@@ -237,7 +234,7 @@ class _LearningCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: TradeXColors.secondaryText,
-                      fontSize: 11,
+                      fontSize: TradeXTypography.caption,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -252,8 +249,8 @@ class _LearningCard extends StatelessWidget {
                     '$percent%',
                     style: const TextStyle(
                       color: _gold,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 10 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.extraBold,
                     ),
                   ),
                 ],
@@ -307,9 +304,9 @@ class _CourseCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 15 * TradeXTypography.scale,
                       height: 1.15,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                   const SizedBox(height: 7),
@@ -317,7 +314,7 @@ class _CourseCard extends StatelessWidget {
                     '${LearnRepository.number(course['lesson_count'] ?? progress['total_lessons'])} lessons  •  ${LearnRepository.number(progress['percent'])}%',
                     style: const TextStyle(
                       color: TradeXColors.secondaryText,
-                      fontSize: 11,
+                      fontSize: TradeXTypography.caption,
                     ),
                   ),
                 ],
@@ -368,7 +365,7 @@ class _CourseHero extends StatelessWidget {
               width: double.infinity,
               decoration: BoxDecoration(
                 color: context.palette.goldSoft,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(TradeXRadii.md),
               ),
               child: Image.asset(
                 'assets/learning_ui/illustrations_png/course_details_full_hero.png',
@@ -382,7 +379,7 @@ class _CourseHero extends StatelessWidget {
             LearnRepository.text(course['title'], 'TradeX Course'),
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
               color: context.palette.primaryText,
-              fontWeight: FontWeight.w900,
+              fontWeight: TradeXTypography.black,
             ),
           ),
           if (summary.isNotEmpty || description.isNotEmpty) ...[
@@ -485,12 +482,7 @@ class _ExpandableCourseDescriptionState
               TextButton.icon(
                 key: const ValueKey('course-description-toggle'),
                 onPressed: () => setState(() => _expanded = !_expanded),
-                style: TextButton.styleFrom(
-                  foregroundColor: context.palette.goldText,
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(0, 36),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
+                style: context.compactLink,
                 icon: Icon(
                   _expanded
                       ? Icons.keyboard_arrow_up_rounded
@@ -533,7 +525,7 @@ class _CourseStat extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: context.palette.primaryText,
-              fontWeight: FontWeight.w800,
+              fontWeight: TradeXTypography.extraBold,
             ),
           ),
         ),
@@ -581,7 +573,7 @@ class _CourseContinueCard extends StatelessWidget {
                   'Continue Learning',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: context.palette.primaryText,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -598,7 +590,7 @@ class _CourseContinueCard extends StatelessWidget {
                   minHeight: 6,
                   color: context.palette.gold,
                   backgroundColor: context.palette.border,
-                  borderRadius: BorderRadius.circular(99),
+                  borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
                 ),
               ],
             ),
@@ -608,10 +600,7 @@ class _CourseContinueCard extends StatelessWidget {
             key: const ValueKey('course-continue-learning'),
             onPressed: onTap,
             tooltip: 'Continue learning',
-            style: IconButton.styleFrom(
-              backgroundColor: context.palette.gold,
-              foregroundColor: Colors.black,
-            ),
+            style: context.accentIcon,
             icon: const Icon(Icons.play_arrow_rounded),
           ),
         ],
@@ -641,11 +630,7 @@ class _CourseModulePreviewCard extends StatelessWidget {
         borderRadius: TradeXRadii.control,
         child: Ink(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-          decoration: BoxDecoration(
-            color: context.palette.surface,
-            borderRadius: TradeXRadii.control,
-            border: Border.all(color: context.palette.borderStrong),
-          ),
+          decoration: context.cardDecoration(),
           child: Row(
             children: [
               Container(
@@ -654,7 +639,7 @@ class _CourseModulePreviewCard extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: context.palette.goldSoft,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(TradeXRadii.sm),
                 ),
                 child: Icon(
                   Icons.menu_book_outlined,
@@ -672,7 +657,7 @@ class _CourseModulePreviewCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         color: context.palette.primaryText,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -736,7 +721,7 @@ class _CurriculumSummaryCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
               color: context.palette.primaryText,
-              fontWeight: FontWeight.w900,
+              fontWeight: TradeXTypography.black,
             ),
           ),
           finalSummary(course, context),

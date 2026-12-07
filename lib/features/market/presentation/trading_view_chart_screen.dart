@@ -75,7 +75,7 @@ class _TradingViewChartScreenState extends State<TradingViewChartScreen> {
                       children: [
                         const Text(
                           'Full Chart',
-                          style: TextStyle(fontWeight: FontWeight.w900),
+                          style: TextStyle(fontWeight: TradeXTypography.black),
                         ),
                         Text(
                           qualifiedSymbol,
@@ -83,7 +83,7 @@ class _TradingViewChartScreenState extends State<TradingViewChartScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: context.palette.secondaryText,
-                            fontSize: 11,
+                            fontSize: TradeXTypography.caption,
                           ),
                         ),
                       ],
@@ -96,14 +96,16 @@ class _TradingViewChartScreenState extends State<TradingViewChartScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: context.palette.goldSoft,
-                      borderRadius: BorderRadius.circular(99),
+                      borderRadius: BorderRadius.circular(
+                        99 * TradeXRadii.scale,
+                      ),
                     ),
                     child: Text(
                       widget.interval,
                       style: TextStyle(
                         color: context.palette.goldText,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w900,
+                        fontSize: TradeXTypography.caption,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                   ),
@@ -119,7 +121,7 @@ class _TradingViewChartScreenState extends State<TradingViewChartScreen> {
             Expanded(
               child: ClipRRect(
                 borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(18),
+                  top: Radius.circular(18 * TradeXRadii.scale),
                 ),
                 child: TradingViewChartView(
                   qualifiedSymbol: qualifiedSymbol,

@@ -111,7 +111,10 @@ class PayoutsContent extends StatelessWidget {
               children: [
                 const Text(
                   'Request Withdrawal',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+                  style: TextStyle(
+                    fontSize: TradeXTypography.titleLarge,
+                    fontWeight: TradeXTypography.black,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
@@ -237,7 +240,7 @@ class PayoutsContent extends StatelessWidget {
         Text(
           'Payout Overview',
           style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.w900),
+              ?.copyWith(fontWeight: TradeXTypography.black),
         ),
         const SizedBox(height: 10),
         SectionCard(
@@ -258,14 +261,14 @@ class PayoutsContent extends StatelessWidget {
                       'Available Balance',
                       style: TextStyle(
                         color: context.palette.secondaryText,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: TradeXTypography.bold,
                       ),
                     ),
                     Text(
                       AffiliateRepository.moneyText(summary['available']),
                       style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 28 * TradeXTypography.scale,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                   ],
@@ -295,7 +298,7 @@ class PayoutsContent extends StatelessWidget {
                   'Withdrawal requests are normally completed within 3 to 5 business days. You will be notified at every stage.',
                   style: TextStyle(
                     color: context.palette.secondaryText,
-                    fontSize: 12.5,
+                    fontSize: 12.5 * TradeXTypography.scale,
                     height: 1.4,
                   ),
                 ),
@@ -307,7 +310,10 @@ class PayoutsContent extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             _eligibilityMessage(summary, methods),
-            style: const TextStyle(color: TradeXColors.warning, fontSize: 12),
+            style: const TextStyle(
+              color: TradeXColors.warning,
+              fontSize: TradeXTypography.bodySmall,
+            ),
           ),
         ],
         const SizedBox(height: 12),
@@ -435,14 +441,17 @@ class _PayoutMetric extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: _muted, fontSize: 11),
+          style: const TextStyle(
+            color: _muted,
+            fontSize: TradeXTypography.caption,
+          ),
         ),
         const SizedBox(height: 4),
         Text(
           AffiliateRepository.moneyText(value),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w800),
+          style: const TextStyle(fontWeight: TradeXTypography.extraBold),
         ),
       ],
     ),
@@ -477,12 +486,17 @@ class PayoutMethodTile extends StatelessWidget {
                 children: [
                   Text(
                     _methodName(code),
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(
+                      fontWeight: TradeXTypography.extraBold,
+                    ),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     label,
-                    style: const TextStyle(color: _muted, fontSize: 12),
+                    style: const TextStyle(
+                      color: _muted,
+                      fontSize: TradeXTypography.bodySmall,
+                    ),
                   ),
                 ],
               ),
@@ -534,11 +548,14 @@ class PayoutHistoryTile extends StatelessWidget {
                   children: [
                     Text(
                       '${_methodName(AffiliateRepository.text(data['method'], ''))} withdrawal',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontWeight: TradeXTypography.bold),
                     ),
                     Text(
                       _date(data['requested_at']),
-                      style: const TextStyle(color: _muted, fontSize: 12),
+                      style: const TextStyle(
+                        color: _muted,
+                        fontSize: TradeXTypography.bodySmall,
+                      ),
                     ),
                   ],
                 ),
@@ -548,11 +565,16 @@ class PayoutHistoryTile extends StatelessWidget {
                 children: [
                   Text(
                     AffiliateRepository.moneyText(data['amount']),
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(
+                      fontWeight: TradeXTypography.extraBold,
+                    ),
                   ),
                   Text(
                     status.replaceAll('_', ' '),
-                    style: TextStyle(color: color, fontSize: 11),
+                    style: TextStyle(
+                      color: color,
+                      fontSize: TradeXTypography.caption,
+                    ),
                   ),
                 ],
               ),
@@ -629,7 +651,7 @@ class _TimelineStep extends StatelessWidget {
             color: active
                 ? context.palette.primaryText
                 : context.palette.tertiaryText,
-            fontSize: 9,
+            fontSize: 9 * TradeXTypography.scale,
             fontWeight: active ? FontWeight.w700 : FontWeight.w500,
           ),
         ),

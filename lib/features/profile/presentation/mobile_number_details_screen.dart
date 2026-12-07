@@ -27,7 +27,7 @@ class MobileNumberDetailsScreen extends StatelessWidget {
       surfaceTintColor: Colors.transparent,
       title: const Text(
         'Mobile Number Details',
-        style: TextStyle(fontWeight: FontWeight.w800),
+        style: TextStyle(fontWeight: TradeXTypography.extraBold),
       ),
     ),
     body: ListView(
@@ -35,8 +35,10 @@ class MobileNumberDetailsScreen extends StatelessWidget {
       children: [
         Text(
           'Contact Details',
-          style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.5),
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+            fontWeight: TradeXTypography.black,
+            letterSpacing: -.5,
+          ),
         ),
         const SizedBox(height: 6),
         Text(
@@ -90,7 +92,7 @@ class MobileNumberDetailsScreen extends StatelessWidget {
         const SizedBox(height: 16),
         const Text(
           'Mobile number changes require authenticator confirmation, a code sent to your registered email, and a final SMS code sent to the new number. Telegram changes use authenticator and email verification.',
-          style: TextStyle(fontSize: 12, height: 1.4),
+          style: TextStyle(fontSize: TradeXTypography.bodySmall, height: 1.4),
         ),
       ],
     ),
@@ -121,7 +123,7 @@ class _ContactVerificationSummary extends StatelessWidget {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: context.palette.goldSoft.withValues(alpha: .42),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
       border: Border.all(color: context.palette.gold.withValues(alpha: .4)),
     ),
     child: Column(
@@ -130,7 +132,7 @@ class _ContactVerificationSummary extends StatelessWidget {
         Text(
           'Verification Status',
           style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(fontWeight: FontWeight.w900),
+              ?.copyWith(fontWeight: TradeXTypography.black),
         ),
         const SizedBox(height: 12),
         Wrap(
@@ -163,7 +165,7 @@ class _ContactStatusChip extends StatelessWidget {
     decoration: BoxDecoration(
       color: (active ? TradeXColors.success : context.palette.surface)
           .withValues(alpha: active ? .1 : 1),
-      borderRadius: BorderRadius.circular(30),
+      borderRadius: BorderRadius.circular(30 * TradeXRadii.scale),
       border: Border.all(
         color: active ? TradeXColors.success : context.palette.border,
       ),
@@ -177,7 +179,7 @@ class _ContactStatusChip extends StatelessWidget {
           color: active ? TradeXColors.success : context.palette.secondaryText,
         ),
         const SizedBox(width: 5),
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+        Text(label, style: const TextStyle(fontWeight: TradeXTypography.bold)),
       ],
     ),
   );
@@ -224,7 +226,7 @@ class _ContactCard extends StatelessWidget {
                 height: 42,
                 decoration: BoxDecoration(
                   color: context.palette.goldSoft,
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
                 ),
                 child: Icon(icon, color: context.palette.goldText),
               ),
@@ -232,7 +234,7 @@ class _ContactCard extends StatelessWidget {
               Text(
                 title,
                 style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w900),
+                    ?.copyWith(fontWeight: TradeXTypography.black),
               ),
             ],
           ),
@@ -240,7 +242,7 @@ class _ContactCard extends StatelessWidget {
           SelectableText(
             value,
             style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w900),
+                ?.copyWith(fontWeight: TradeXTypography.black),
           ),
           const SizedBox(height: 10),
           Row(

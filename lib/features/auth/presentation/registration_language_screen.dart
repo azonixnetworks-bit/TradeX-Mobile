@@ -63,7 +63,7 @@ class _RegistrationLanguageScreenState extends State<RegistrationLanguageScreen>
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
                     onTap: () =>
                         setState(() => _selectedLanguage = language.code),
                     child: AnimatedContainer(
@@ -76,7 +76,9 @@ class _RegistrationLanguageScreenState extends State<RegistrationLanguageScreen>
                         color: selected
                             ? context.palette.goldSoft
                             : context.palette.surfaceRaised,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(
+                          14 * TradeXRadii.scale,
+                        ),
                         border: Border.all(
                           color: selected
                               ? context.palette.gold

@@ -217,7 +217,7 @@ class _RevokeDeviceDialogState extends State<_RevokeDeviceDialog> {
           style: const TextStyle(
             color: TradeXColors.primaryText,
             letterSpacing: 8,
-            fontWeight: FontWeight.w800,
+            fontWeight: TradeXTypography.extraBold,
           ),
           decoration: InputDecoration(
             counterText: '',
@@ -241,7 +241,7 @@ class _RevokeDeviceDialogState extends State<_RevokeDeviceDialog> {
         child: const Text('Cancel'),
       ),
       FilledButton(
-        style: FilledButton.styleFrom(backgroundColor: TradeXColors.error),
+        style: context.dangerButton,
         onPressed: _submit,
         child: const Text('Revoke device'),
       ),
@@ -271,7 +271,7 @@ class _DeviceGroup extends StatelessWidget {
       Text(
         title,
         style: Theme.of(context).textTheme.titleMedium
-            ?.copyWith(fontWeight: FontWeight.w900),
+            ?.copyWith(fontWeight: TradeXTypography.black),
       ),
       const SizedBox(height: 2),
       Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
@@ -346,16 +346,8 @@ class _DeviceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: context.palette.surfaceRaised,
-      borderRadius: TradeXRadii.card,
-      border: Border.all(
-        color: device.isCurrent ? context.palette.gold : context.palette.border,
-      ),
-      boxShadow: TradeXElevation.surface(
-        brightness: Theme.of(context).brightness,
-        palette: context.palette,
-      ),
+    decoration: context.cardDecoration(
+      accent: device.isCurrent ? context.palette.gold : null,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -368,7 +360,7 @@ class _DeviceCard extends StatelessWidget {
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
                 color: context.palette.goldSoft,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
               ),
               child: Image.asset(
                 _deviceAsset(device),
@@ -388,7 +380,7 @@ class _DeviceCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: context.palette.primaryText,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -396,7 +388,7 @@ class _DeviceCard extends StatelessWidget {
                     '${device.platform} · ${device.osVersion}',
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 11,
+                      fontSize: TradeXTypography.caption,
                     ),
                   ),
                 ],
@@ -423,7 +415,7 @@ class _DeviceCard extends StatelessWidget {
           'Last active ${device.lastSeenLabel}',
           style: const TextStyle(
             color: TradeXColors.secondaryText,
-            fontSize: 11,
+            fontSize: TradeXTypography.caption,
           ),
         ),
         if (!device.isCurrent && device.active) ...[
@@ -439,10 +431,7 @@ class _DeviceCard extends StatelessWidget {
                     )
                   : const Icon(Icons.phonelink_erase_rounded),
               label: Text(busy ? 'Revoking…' : 'Revoke device'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: context.palette.goldText,
-                side: BorderSide(color: context.palette.gold),
-              ),
+              style: context.accentOutline,
             ),
           ),
         ],
@@ -482,7 +471,7 @@ class _DeviceFact extends StatelessWidget {
             label,
             style: const TextStyle(
               color: TradeXColors.tertiaryText,
-              fontSize: 11,
+              fontSize: TradeXTypography.caption,
             ),
           ),
         ),
@@ -491,8 +480,8 @@ class _DeviceFact extends StatelessWidget {
             value,
             style: const TextStyle(
               color: TradeXColors.secondaryText,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
+              fontSize: TradeXTypography.caption,
+              fontWeight: TradeXTypography.bold,
             ),
           ),
         ),
@@ -522,14 +511,14 @@ class _DeviceBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(TradeXRadii.lg),
       ),
       child: Text(
         label,
         style: TextStyle(
           color: color,
-          fontSize: 9,
-          fontWeight: FontWeight.w900,
+          fontSize: 9 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.black,
         ),
       ),
     );

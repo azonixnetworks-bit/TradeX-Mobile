@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/tradex_design_system.dart';
 
+import 'package:tradex_mobile/core/theme/tradex_colors.dart';
+
 /// Welcome onboarding with swipeable introduction slides.
 /// The existing registration/login/skip callbacks remain unchanged.
 class WelcomeScreen extends StatefulWidget {
@@ -67,7 +69,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                 'Skip',
                                 style: TextStyle(
                                   color: palette.goldText,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: TradeXTypography.bold,
                                 ),
                               ),
                             ),
@@ -121,21 +123,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           height: 54,
                           child: OutlinedButton(
                             onPressed: widget.onSignIn,
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: palette.primaryText,
-                              side: BorderSide(color: palette.borderStrong),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: TradeXRadii.control,
-                              ),
-                              backgroundColor: palette.surface.withValues(
-                                alpha: .72,
-                              ),
-                            ),
                             child: const Text(
                               'Sign In',
                               style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
+                                fontSize: 17 * TradeXTypography.scale,
+                                fontWeight: TradeXTypography.extraBold,
                               ),
                             ),
                           ),
@@ -188,10 +180,10 @@ class _WelcomePage extends StatelessWidget {
           ),
           style: TextStyle(
             color: palette.primaryText,
-            fontSize: 39,
+            fontSize: 39 * TradeXTypography.scale,
             height: 1.08,
             letterSpacing: -1.15,
-            fontWeight: FontWeight.w900,
+            fontWeight: TradeXTypography.black,
           ),
         ),
         const SizedBox(height: 14),
@@ -199,9 +191,9 @@ class _WelcomePage extends StatelessWidget {
           description,
           style: TextStyle(
             color: palette.secondaryText,
-            fontSize: 16,
+            fontSize: TradeXTypography.titleMedium,
             height: 1.42,
-            fontWeight: FontWeight.w500,
+            fontWeight: TradeXTypography.medium,
           ),
         ),
         const SizedBox(height: 10),
@@ -243,7 +235,7 @@ class _PrimaryWelcomeButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [palette.gold, const Color(0xFFB77A08)],
+            colors: [palette.gold, TradeXColorTones.amber630Variant3],
           ),
           borderRadius: TradeXRadii.control,
           boxShadow: [
@@ -266,8 +258,8 @@ class _PrimaryWelcomeButton extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: palette.primaryButtonText,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 17 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -322,7 +314,11 @@ class _WelcomeBackdrop extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Colors.white, palette.background, const Color(0xFFFBF8F0)],
+          colors: [
+            Colors.white,
+            palette.background,
+            TradeXColorTones.amber40Variant3,
+          ],
           stops: const [0, .62, 1],
         ),
       ),

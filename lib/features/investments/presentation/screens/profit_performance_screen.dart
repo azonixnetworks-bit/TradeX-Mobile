@@ -117,7 +117,7 @@ class _ProfitPerformanceScreenState extends State<ProfitPerformanceScreen> {
                     'Portfolio value',
                     style: TextStyle(
                       color: _investmentText,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -176,7 +176,7 @@ class _ProfitPerformanceScreenState extends State<ProfitPerformanceScreen> {
                               period.label,
                               style: const TextStyle(
                                 color: _investmentText,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: TradeXTypography.black,
                               ),
                             ),
                           ),

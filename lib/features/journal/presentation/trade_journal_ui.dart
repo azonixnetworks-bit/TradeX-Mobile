@@ -7,11 +7,11 @@ import '../../../core/theme/tradex_colors.dart';
 import '../../../core/theme/tradex_design_system.dart';
 import '../domain/entities/trade_journal_entities.dart';
 
-const journalPanel = Color(0xFF151D27);
-const journalPanelRaised = Color(0xFF1B2633);
-const journalGreen = Color(0xFF49D6A2);
-const journalRed = Color(0xFFFF7575);
-const journalBlue = Color(0xFF58A6FF);
+const journalPanel = TradeXColorTones.slate880;
+const journalPanelRaised = TradeXColorTones.slate850;
+const journalGreen = TradeXColorTones.teal440;
+const journalRed = TradeXColorTones.red270Variant2;
+const journalBlue = TradeXColorTones.blue330;
 
 class JournalScaffold extends StatelessWidget {
   const JournalScaffold({
@@ -46,11 +46,11 @@ class JournalScaffold extends StatelessWidget {
             accentLastTitleWord
                 ? Text.rich(
                     TextSpan(children: _accentedTitle(title)),
-                    style: const TextStyle(fontWeight: FontWeight.w900),
+                    style: const TextStyle(fontWeight: TradeXTypography.black),
                   )
                 : Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.w900),
+                    style: const TextStyle(fontWeight: TradeXTypography.black),
                   ),
             if (subtitle != null)
               Text(
@@ -59,8 +59,8 @@ class JournalScaffold extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: palette.secondaryText,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
+                  fontSize: TradeXTypography.caption,
+                  fontWeight: TradeXTypography.medium,
                 ),
               ),
           ],
@@ -103,30 +103,14 @@ class JournalPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: TradeXRadii.card,
         child: Ink(
           padding: padding,
-          decoration: BoxDecoration(
-            color: palette.surface,
-            gradient: context.isDarkMode
-                ? LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [palette.surfaceRaised, palette.surface],
-                  )
-                : null,
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: borderColor ?? palette.border),
-            boxShadow: TradeXElevation.surface(
-              brightness: Theme.of(context).brightness,
-              palette: palette,
-            ),
-          ),
+          decoration: context.cardDecoration(accent: borderColor),
           child: child,
         ),
       ),
@@ -158,14 +142,17 @@ class JournalSectionTitle extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+              style: const TextStyle(
+                fontSize: 18 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
+              ),
             ),
             if (subtitle != null)
               Text(
                 subtitle!,
                 style: const TextStyle(
                   color: TradeXColors.secondaryText,
-                  fontSize: 11,
+                  fontSize: TradeXTypography.caption,
                 ),
               ),
           ],
@@ -210,8 +197,8 @@ class JournalMetricCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: TradeXColors.secondaryText,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontSize: TradeXTypography.caption,
+                  fontWeight: TradeXTypography.bold,
                 ),
               ),
             ),
@@ -224,8 +211,8 @@ class JournalMetricCard extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: accent,
-            fontSize: 20,
-            fontWeight: FontWeight.w900,
+            fontSize: TradeXTypography.titleLarge,
+            fontWeight: TradeXTypography.black,
           ),
         ),
         if (caption != null) ...[
@@ -236,7 +223,7 @@ class JournalMetricCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: TradeXColors.secondaryText,
-              fontSize: 9,
+              fontSize: 9 * TradeXTypography.scale,
             ),
           ),
         ],
@@ -256,12 +243,16 @@ class JournalBadge extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
       color: color.withValues(alpha: .13),
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
       border: Border.all(color: color.withValues(alpha: .45)),
     ),
     child: Text(
       label.toUpperCase(),
-      style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w900),
+      style: TextStyle(
+        color: color,
+        fontSize: 9 * TradeXTypography.scale,
+        fontWeight: TradeXTypography.black,
+      ),
     ),
   );
 }
@@ -299,8 +290,8 @@ class JournalEntryCard extends StatelessWidget {
               _symbolLetters(entry.symbol),
               style: const TextStyle(
                 color: TradeXColors.goldBright,
-                fontSize: 10,
-                fontWeight: FontWeight.w900,
+                fontSize: 10 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
               ),
             ),
           ),
@@ -316,7 +307,9 @@ class JournalEntryCard extends StatelessWidget {
                         entry.symbol,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w900),
+                        style: const TextStyle(
+                          fontWeight: TradeXTypography.black,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 7),
@@ -335,7 +328,7 @@ class JournalEntryCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: TradeXColors.secondaryText,
-                    fontSize: 10,
+                    fontSize: 10 * TradeXTypography.scale,
                   ),
                 ),
               ],
@@ -356,8 +349,8 @@ class JournalEntryCard extends StatelessWidget {
                     : formatMoney(pnl, entry.pnlCurrency),
                 style: TextStyle(
                   color: pnlColor,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
+                  fontSize: TradeXTypography.caption,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
             ],
@@ -401,7 +394,7 @@ class JournalValueRow extends StatelessWidget {
             label,
             style: const TextStyle(
               color: TradeXColors.secondaryText,
-              fontSize: 12,
+              fontSize: TradeXTypography.bodySmall,
             ),
           ),
         ),
@@ -412,8 +405,8 @@ class JournalValueRow extends StatelessWidget {
             textAlign: TextAlign.end,
             style: TextStyle(
               color: valueColor ?? context.palette.primaryText,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
+              fontSize: TradeXTypography.bodySmall,
+              fontWeight: TradeXTypography.extraBold,
             ),
           ),
         ),
@@ -439,7 +432,7 @@ class JournalPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
-    height: 50,
+
     child: FilledButton.icon(
       onPressed: busy ? null : onPressed,
       icon: busy
@@ -449,12 +442,6 @@ class JournalPrimaryButton extends StatelessWidget {
             )
           : Icon(icon),
       label: Text(label),
-      style: FilledButton.styleFrom(
-        backgroundColor: TradeXColors.goldBright,
-        foregroundColor: Colors.black,
-        textStyle: const TextStyle(fontWeight: FontWeight.w900),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
     ),
   );
 }
@@ -561,7 +548,10 @@ class _JournalChartPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0x66D4AF37), Color(0x00D4AF37)],
+          colors: [
+            TradeXColorTones.amber480Alpha40,
+            TradeXColorTones.amber480Alpha0,
+          ],
         ).createShader(Offset.zero & size),
     );
     canvas.drawPath(

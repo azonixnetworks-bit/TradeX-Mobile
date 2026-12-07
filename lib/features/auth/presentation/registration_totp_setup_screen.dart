@@ -57,7 +57,7 @@ class RegistrationTotpSetupScreen extends StatelessWidget {
             'Scan QR Code',
             style: TextStyle(
               color: context.palette.secondaryText,
-              fontSize: 12,
+              fontSize: TradeXTypography.bodySmall,
             ),
           ),
           const SizedBox(height: 7),
@@ -67,7 +67,7 @@ class RegistrationTotpSetupScreen extends StatelessWidget {
             'Issuer',
             style: TextStyle(
               color: context.palette.secondaryText,
-              fontSize: 12,
+              fontSize: TradeXTypography.bodySmall,
             ),
           ),
           const SizedBox(height: 5),
@@ -75,8 +75,8 @@ class RegistrationTotpSetupScreen extends StatelessWidget {
             setup.issuer,
             style: TextStyle(
               color: context.palette.primaryText,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontSize: TradeXTypography.titleMedium,
+              fontWeight: TradeXTypography.bold,
             ),
           ),
           const SizedBox(height: 16),
@@ -84,7 +84,7 @@ class RegistrationTotpSetupScreen extends StatelessWidget {
             'Account',
             style: TextStyle(
               color: context.palette.secondaryText,
-              fontSize: 12,
+              fontSize: TradeXTypography.bodySmall,
             ),
           ),
           const SizedBox(height: 5),
@@ -92,8 +92,8 @@ class RegistrationTotpSetupScreen extends StatelessWidget {
             setup.accountName,
             style: TextStyle(
               color: context.palette.primaryText,
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
+              fontSize: 15 * TradeXTypography.scale,
+              fontWeight: TradeXTypography.semibold,
             ),
           ),
           const SizedBox(height: 18),
@@ -101,7 +101,7 @@ class RegistrationTotpSetupScreen extends StatelessWidget {
             'Manual Setup Key',
             style: TextStyle(
               color: context.palette.secondaryText,
-              fontSize: 12,
+              fontSize: TradeXTypography.bodySmall,
             ),
           ),
           const SizedBox(height: 7),
@@ -120,8 +120,8 @@ class RegistrationTotpSetupScreen extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: context.palette.goldText,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+                fontSize: TradeXTypography.titleMedium,
+                fontWeight: TradeXTypography.bold,
                 letterSpacing: 1.6,
               ),
             ),
@@ -135,11 +135,7 @@ class RegistrationTotpSetupScreen extends StatelessWidget {
               },
               icon: const Icon(Icons.copy_rounded, size: 18),
               label: const Text('Copy Setup Key'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: TradeXColors.goldBright,
-                side: const BorderSide(color: TradeXColors.gold),
-                padding: const EdgeInsets.symmetric(vertical: 13),
-              ),
+              style: context.accentOutline,
             ),
           ),
           const SizedBox(height: 16),
@@ -178,7 +174,7 @@ class _TotpQrCode extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(TradeXRadii.md),
               border: Border.all(
                 color: TradeXColors.gold.withValues(alpha: 0.52),
               ),
@@ -195,11 +191,11 @@ class _TotpQrCode extends StatelessWidget {
               size: qrSize,
               eyeStyle: const QrEyeStyle(
                 eyeShape: QrEyeShape.square,
-                color: Color(0xFF080B0A),
+                color: TradeXColorTones.slate960,
               ),
               dataModuleStyle: const QrDataModuleStyle(
                 dataModuleShape: QrDataModuleShape.square,
-                color: Color(0xFF080B0A),
+                color: TradeXColorTones.slate960,
               ),
             ),
           ),

@@ -168,7 +168,12 @@ class _TradeJournalPlanScreenState extends State<TradeJournalPlanScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [context.palette.background, context.palette.surfaceMuted],
+          colors: [
+            context.palette.background,
+            context.isDarkMode
+                ? context.palette.surfaceMuted
+                : context.palette.background,
+          ],
         ),
       ),
       child: ListView(
@@ -435,7 +440,7 @@ class _TradeJournalPlanScreenState extends State<TradeJournalPlanScreen> {
             key: const ValueKey('trade-symbol-suggestions'),
             decoration: BoxDecoration(
               color: context.palette.surfaceRaised,
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
               border: Border.all(color: context.palette.border),
             ),
             child: Column(
@@ -462,7 +467,7 @@ class _TradeJournalPlanScreenState extends State<TradeJournalPlanScreen> {
                   : 'No matching symbol found. You can still enter it manually.',
               style: TextStyle(
                 color: context.palette.secondaryText,
-                fontSize: 11,
+                fontSize: TradeXTypography.caption,
               ),
             ),
           ),
@@ -479,88 +484,87 @@ class _TradeJournalPlanScreenState extends State<TradeJournalPlanScreen> {
     _ => 'Search symbol…',
   };
 
-  Widget _symbolSuggestionTile(TradeJournalSymbolSuggestion suggestion) =>
-      InkWell(
-        key: ValueKey('trade-symbol-${suggestion.symbol}'),
-        borderRadius: BorderRadius.circular(12),
-        onTap: () {
-          _symbolDebounce?.cancel();
-          _symbolRequestId++;
-          _selectingSymbol = true;
-          _controllers['symbol']!.value = TextEditingValue(
-            text: suggestion.symbol,
-            selection: TextSelection.collapsed(
-              offset: suggestion.symbol.length,
-            ),
-          );
-          _selectingSymbol = false;
-          FocusScope.of(context).unfocus();
-          setState(() {
-            _symbolSuggestions = const [];
-            _symbolLoading = false;
-            _symbolLookupFailed = false;
-            _selectedSymbolPrice = suggestion.price;
-            _livePriceLoading = suggestion.price == null;
-          });
-          _startLivePriceTracking();
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-          child: Row(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: TradeXColors.goldBright.withValues(alpha: .12),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: TradeXColors.goldBright.withValues(alpha: .32),
-                  ),
-                ),
-                child: Text(
-                  suggestion.symbol.length > 3
-                      ? suggestion.symbol.substring(0, 3)
-                      : suggestion.symbol,
-                  style: const TextStyle(
-                    color: TradeXColors.goldBright,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      suggestion.symbol,
-                      style: const TextStyle(fontWeight: FontWeight.w900),
-                    ),
-                    if (suggestion.name.isNotEmpty)
-                      Text(
-                        suggestion.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: context.palette.secondaryText,
-                          fontSize: 11,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.north_west_rounded,
-                color: context.palette.secondaryText,
-                size: 17,
-              ),
-            ],
-          ),
-        ),
+  Widget _symbolSuggestionTile(
+    TradeJournalSymbolSuggestion suggestion,
+  ) => InkWell(
+    key: ValueKey('trade-symbol-${suggestion.symbol}'),
+    borderRadius: BorderRadius.circular(TradeXRadii.sm),
+    onTap: () {
+      _symbolDebounce?.cancel();
+      _symbolRequestId++;
+      _selectingSymbol = true;
+      _controllers['symbol']!.value = TextEditingValue(
+        text: suggestion.symbol,
+        selection: TextSelection.collapsed(offset: suggestion.symbol.length),
       );
+      _selectingSymbol = false;
+      FocusScope.of(context).unfocus();
+      setState(() {
+        _symbolSuggestions = const [];
+        _symbolLoading = false;
+        _symbolLookupFailed = false;
+        _selectedSymbolPrice = suggestion.price;
+        _livePriceLoading = suggestion.price == null;
+      });
+      _startLivePriceTracking();
+    },
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: TradeXColors.goldBright.withValues(alpha: .12),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: TradeXColors.goldBright.withValues(alpha: .32),
+              ),
+            ),
+            child: Text(
+              suggestion.symbol.length > 3
+                  ? suggestion.symbol.substring(0, 3)
+                  : suggestion.symbol,
+              style: const TextStyle(
+                color: TradeXColors.goldBright,
+                fontSize: 10 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  suggestion.symbol,
+                  style: const TextStyle(fontWeight: TradeXTypography.black),
+                ),
+                if (suggestion.name.isNotEmpty)
+                  Text(
+                    suggestion.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: context.palette.secondaryText,
+                      fontSize: TradeXTypography.caption,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Icon(
+            Icons.north_west_rounded,
+            color: context.palette.secondaryText,
+            size: 17,
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _textField(
     String name,

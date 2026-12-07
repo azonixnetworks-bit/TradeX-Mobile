@@ -82,7 +82,7 @@ class _TicketFeedbackScreenState extends State<TicketFeedbackScreen> {
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: context.palette.goldSoft,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(TradeXRadii.md),
                 ),
                 child: Image.asset(
                   '$_imageRoot/ticket_success_3d.png',
@@ -98,8 +98,8 @@ class _TicketFeedbackScreenState extends State<TicketFeedbackScreen> {
                     Text(
                       'Ticket details unavailable',
                       style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
+                        fontSize: TradeXTypography.titleMedium,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                     SizedBox(height: 5),
@@ -107,7 +107,7 @@ class _TicketFeedbackScreenState extends State<TicketFeedbackScreen> {
                       'Open feedback from an eligible resolved ticket to show its verified details.',
                       style: TextStyle(
                         color: TradeXColors.secondaryText,
-                        fontSize: 12,
+                        fontSize: TradeXTypography.bodySmall,
                         height: 1.35,
                       ),
                     ),
@@ -130,8 +130,8 @@ class _TicketFeedbackScreenState extends State<TicketFeedbackScreen> {
                 'How would you rate your support experience?',
                 style: TextStyle(
                   color: TradeXColors.primaryText,
-                  fontSize: 19,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 19 * TradeXTypography.scale,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
               const SizedBox(height: 14),
@@ -163,7 +163,10 @@ class _TicketFeedbackScreenState extends State<TicketFeedbackScreen> {
           alignment: Alignment.centerLeft,
           child: Text(
             'Additional Comments (Optional)',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+            style: TextStyle(
+              fontSize: TradeXTypography.titleMedium,
+              fontWeight: TradeXTypography.black,
+            ),
           ),
         ),
         const SizedBox(height: 9),
@@ -185,11 +188,7 @@ class _TicketFeedbackScreenState extends State<TicketFeedbackScreen> {
         const SizedBox(height: 10),
         OutlinedButton(
           onPressed: () => Navigator.of(context).maybePop(),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(52),
-            foregroundColor: TradeXColors.goldBright,
-            side: const BorderSide(color: TradeXColors.gold),
-          ),
+          style: context.accentOutline,
           child: const Text('Back to Support'),
         ),
       ],

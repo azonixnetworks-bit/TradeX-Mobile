@@ -44,19 +44,9 @@ class FundedPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 25,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -.4,
-                    ),
-                  ),
+                  Text(title, style: context.pageHeading),
                   const SizedBox(height: 3),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(color: fundedMuted, fontSize: 12),
-                  ),
+                  Text(subtitle, style: context.pageSubheading),
                 ],
               ),
             ),
@@ -99,10 +89,7 @@ class FundedIconButton extends StatelessWidget {
   Widget build(BuildContext context) => IconButton(
     tooltip: tooltip,
     onPressed: onTap,
-    style: IconButton.styleFrom(
-      backgroundColor: context.palette.surfaceRaised,
-      side: BorderSide(color: context.palette.border),
-    ),
+    style: context.surfaceIcon,
     icon: Icon(icon, color: fundedGold),
   );
 }
@@ -123,32 +110,13 @@ class FundedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const radius = BorderRadius.all(Radius.circular(20));
+    const radius = TradeXRadii.card;
     final content = Padding(padding: padding, child: child);
-    final palette = context.palette;
 
     return Container(
-      decoration: BoxDecoration(
-        color: palette.surface,
-        gradient: context.isDarkMode
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: gold
-                    ? [palette.goldSoft, palette.surface]
-                    : [palette.surfaceRaised, palette.surface],
-              )
-            : null,
-        borderRadius: radius,
-        border: Border.all(
-          color: gold
-              ? TradeXColors.gold.withValues(alpha: .72)
-              : palette.border,
-        ),
-        boxShadow: TradeXElevation.surface(
-          brightness: Theme.of(context).brightness,
-          palette: palette,
-        ),
+      decoration: context.cardDecoration(
+        accent: gold ? context.palette.gold : null,
+        corners: radius,
       ),
       child: Material(
         color: Colors.transparent,
@@ -182,7 +150,7 @@ class FundedPill extends StatelessWidget {
     final accent = color ?? palette.goldText;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(TradeXRadii.pill),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
@@ -190,17 +158,15 @@ class FundedPill extends StatelessWidget {
           color: selected
               ? accent.withValues(alpha: .18)
               : palette.surfaceMuted,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: selected ? accent : palette.borderStrong,
-          ),
+          borderRadius: BorderRadius.circular(TradeXRadii.pill),
+          border: Border.all(color: selected ? accent : palette.borderStrong),
         ),
         child: Text(
           label,
           style: TextStyle(
             color: selected ? accent : palette.primaryText,
-            fontWeight: FontWeight.w800,
-            fontSize: 12,
+            fontWeight: TradeXTypography.extraBold,
+            fontSize: TradeXTypography.bodySmall,
           ),
         ),
       ),
@@ -223,18 +189,14 @@ class FundedPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
-    height: 54,
+
     child: FilledButton.icon(
       onPressed: onPressed,
-      style: FilledButton.styleFrom(
-        backgroundColor: context.palette.gold,
-        foregroundColor: const Color(0xFF11151B),
-        disabledBackgroundColor: context.palette.surfaceMuted,
-        disabledForegroundColor: context.palette.secondaryText,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      ),
       icon: Icon(icon),
-      label: Text(label, style: const TextStyle(fontWeight: FontWeight.w900)),
+      label: Text(
+        label,
+        style: const TextStyle(fontWeight: TradeXTypography.black),
+      ),
     ),
   );
 }
@@ -263,7 +225,10 @@ class FundedEmptyState extends StatelessWidget {
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+          style: const TextStyle(
+            fontSize: 18 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.black,
+          ),
         ),
         const SizedBox(height: 6),
         Text(
@@ -294,7 +259,7 @@ class FundedStatusNotice extends StatelessWidget {
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
       color: TradeXColors.warning.withValues(alpha: .08),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
       border: Border.all(color: TradeXColors.warning.withValues(alpha: .45)),
     ),
     child: Row(
@@ -302,7 +267,12 @@ class FundedStatusNotice extends StatelessWidget {
       children: [
         const Icon(Icons.cloud_off_rounded, color: TradeXColors.warning),
         const SizedBox(width: 10),
-        Expanded(child: Text(message, style: const TextStyle(fontSize: 12))),
+        Expanded(
+          child: Text(
+            message,
+            style: const TextStyle(fontSize: TradeXTypography.bodySmall),
+          ),
+        ),
       ],
     ),
   );
@@ -320,15 +290,8 @@ class FundedSectionTitle extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
-        ),
-        if (subtitle != null)
-          Text(
-            subtitle!,
-            style: const TextStyle(color: fundedMuted, fontSize: 12),
-          ),
+        Text(title, style: context.sectionHeading),
+        if (subtitle != null) Text(subtitle!, style: context.pageSubheading),
       ],
     ),
   );

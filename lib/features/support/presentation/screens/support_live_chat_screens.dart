@@ -198,11 +198,7 @@ class _LiveChatWaitingScreenState extends State<LiveChatWaitingScreen> {
         const SizedBox(height: 14),
         OutlinedButton.icon(
           onPressed: _cancelling ? null : _cancel,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: TradeXColors.error,
-            side: const BorderSide(color: TradeXColors.error),
-            minimumSize: const Size.fromHeight(54),
-          ),
+          style: context.dangerOutline,
           icon: const Icon(Icons.stop_circle_outlined),
           label: Text(_cancelling ? 'Cancelling…' : 'Cancel Request'),
         ),
@@ -428,7 +424,7 @@ class _LiveChatConversationScreenState
           onPressed: _ending ? null : _end,
           icon: const Icon(Icons.call_end_outlined),
           label: Text(_ending ? 'Ending…' : 'End live chat'),
-          style: TextButton.styleFrom(foregroundColor: TradeXColors.error),
+          style: context.dangerLink,
         ),
       ],
     ),

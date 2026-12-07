@@ -197,9 +197,11 @@ class _CopyTradeDashboardScreenState extends State<CopyTradeDashboardScreen>
     final submitted = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF071321),
+      backgroundColor: context.palette.background,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(26 * TradeXRadii.scale),
+        ),
       ),
       builder: (sheetContext) => Padding(
         padding: EdgeInsets.fromLTRB(
@@ -217,12 +219,12 @@ class _CopyTradeDashboardScreenState extends State<CopyTradeDashboardScreen>
               Text(
                 'Submit ${broker['broker_name'] ?? 'broker'} account',
                 style: Theme.of(sheetContext).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
+                    ?.copyWith(fontWeight: TradeXTypography.extraBold),
               ),
               const SizedBox(height: 6),
               Text(
                 '${broker['market_category'] ?? ''} · LIVE · ${broker['required_currency'] ?? 'USD'}',
-                style: const TextStyle(color: Colors.white60),
+                style: TextStyle(color: sheetContext.palette.secondaryText),
               ),
               const SizedBox(height: 18),
               TextFormField(
@@ -257,7 +259,10 @@ class _CopyTradeDashboardScreenState extends State<CopyTradeDashboardScreen>
               const SizedBox(height: 8),
               const Text(
                 'Do not enter your broker password or OTP.',
-                style: TextStyle(color: Colors.white54, fontSize: 12),
+                style: TextStyle(
+                  color: Colors.white54,
+                  fontSize: TradeXTypography.bodySmall,
+                ),
               ),
             ],
           ),
@@ -295,9 +300,11 @@ class _CopyTradeDashboardScreenState extends State<CopyTradeDashboardScreen>
     final submitted = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF071321),
+      backgroundColor: context.palette.background,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(26 * TradeXRadii.scale),
+        ),
       ),
       builder: (sheetContext) => Padding(
         padding: EdgeInsets.fromLTRB(
@@ -315,13 +322,13 @@ class _CopyTradeDashboardScreenState extends State<CopyTradeDashboardScreen>
               Text(
                 'Correct broker account number',
                 style: Theme.of(sheetContext).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
+                    ?.copyWith(fontWeight: TradeXTypography.extraBold),
               ),
               const SizedBox(height: 6),
               Text(
                 accountData['status_reason']?.toString() ??
                     'TradeX requested a corrected account number.',
-                style: const TextStyle(color: Color(0xFFFF9DA8)),
+                style: TextStyle(color: sheetContext.palette.error),
               ),
               const SizedBox(height: 18),
               TextFormField(
@@ -420,7 +427,7 @@ class _CopyTradeHero extends StatelessWidget {
         'Copy Trade ready',
         'Your verified account passed the activation gates.',
         Icons.verified_rounded,
-        const Color(0xFF19D6A3),
+        TradeXColorTones.teal530Variant2,
       ),
       'ACTIVATION_PENDING' => (
         'Eligibility review',
@@ -432,13 +439,13 @@ class _CopyTradeHero extends StatelessWidget {
         'Verification pending',
         'TradeX is checking your partner relationship and LIVE account.',
         Icons.hourglass_top_rounded,
-        const Color(0xFF4EA4FF),
+        TradeXColorTones.blue350Variant1,
       ),
       'ACTION_REQUIRED' => (
         'Action required',
         'Review the account status below and resubmit when requested.',
         Icons.error_outline_rounded,
-        const Color(0xFFFF6374),
+        TradeXColorTones.red310Variant2,
       ),
       'EDUCATION_PREMIUM_REQUIRED' => (
         'Premium required',
@@ -450,16 +457,19 @@ class _CopyTradeHero extends StatelessWidget {
         'Connect your account',
         'Open a supported account using the TradeX partner link.',
         Icons.link_rounded,
-        const Color(0xFF4EA4FF),
+        TradeXColorTones.blue350Variant1,
       ),
     };
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF0A2038), Color(0xFF06111D)],
+          colors: [
+            TradeXColorTones.blue870Variant1,
+            TradeXColorTones.blue930Variant1,
+          ],
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22 * TradeXRadii.scale),
         border: Border.all(color: color.withValues(alpha: .6)),
         boxShadow: [
           BoxShadow(color: color.withValues(alpha: .12), blurRadius: 24),
@@ -472,7 +482,7 @@ class _CopyTradeHero extends StatelessWidget {
             height: 52,
             decoration: BoxDecoration(
               color: color.withValues(alpha: .13),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(TradeXRadii.md),
             ),
             child: Icon(icon, color: color, size: 30),
           ),
@@ -484,8 +494,8 @@ class _CopyTradeHero extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 19,
+                    fontWeight: TradeXTypography.black,
+                    fontSize: 19 * TradeXTypography.scale,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -495,17 +505,21 @@ class _CopyTradeHero extends StatelessWidget {
                   premiumActive ? 'PREMIUM ACTIVE' : 'PREMIUM INACTIVE',
                   style: TextStyle(
                     color: premiumActive
-                        ? const Color(0xFF19D6A3)
+                        ? TradeXColorTones.teal530Variant2
                         : TradeXColors.gold,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontSize: TradeXTypography.caption,
+                    fontWeight: TradeXTypography.extraBold,
                     letterSpacing: .8,
                   ),
                 ),
               ],
             ),
           ),
-          if (ready) const Icon(Icons.check_circle, color: Color(0xFF19D6A3)),
+          if (ready)
+            const Icon(
+              Icons.check_circle,
+              color: TradeXColorTones.teal530Variant2,
+            ),
         ],
       ),
     );
@@ -539,7 +553,7 @@ class _CopyTradeMarketPicker extends StatelessWidget {
                 selectedColor: TradeXColors.gold,
                 labelStyle: TextStyle(
                   color: active ? Colors.black : Colors.white70,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: TradeXTypography.extraBold,
                 ),
               ),
             );
@@ -570,12 +584,18 @@ class _CopyTradeHeading extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+              style: const TextStyle(
+                fontSize: 17 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
+              ),
             ),
             const SizedBox(height: 3),
             Text(
               subtitle,
-              style: const TextStyle(color: Colors.white54, fontSize: 12),
+              style: const TextStyle(
+                color: Colors.white54,
+                fontSize: TradeXTypography.bodySmall,
+              ),
             ),
           ],
         ),
@@ -585,7 +605,7 @@ class _CopyTradeHeading extends StatelessWidget {
           trailing!,
           style: const TextStyle(
             color: TradeXColors.gold,
-            fontWeight: FontWeight.w900,
+            fontWeight: TradeXTypography.black,
           ),
         ),
     ],
@@ -612,18 +632,14 @@ class _CopyTradeAccountCard extends StatelessWidget {
         : <String, dynamic>{};
     final status = account['status']?.toString() ?? 'PENDING';
     final color = switch (status) {
-      'ACTIVE' => const Color(0xFF19D6A3),
-      'VERIFIED' => const Color(0xFF4EA4FF),
+      'ACTIVE' => TradeXColorTones.teal530Variant2,
+      'VERIFIED' => TradeXColorTones.blue350Variant1,
       'PENDING' || 'ESCALATED' => TradeXColors.gold,
-      _ => const Color(0xFFFF6374),
+      _ => TradeXColorTones.red310Variant2,
     };
     return Container(
       padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0A192A),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: .10)),
-      ),
+      decoration: context.cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -637,13 +653,15 @@ class _CopyTradeAccountCard extends StatelessWidget {
                   children: [
                     Text(
                       broker['name']?.toString() ?? 'Broker account',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                      style: const TextStyle(
+                        fontWeight: TradeXTypography.extraBold,
+                      ),
                     ),
                     Text(
                       '${account['market_category'] ?? '—'} · ${account['account_number_masked'] ?? '—'}',
                       style: const TextStyle(
                         color: Colors.white60,
-                        fontSize: 12,
+                        fontSize: TradeXTypography.bodySmall,
                       ),
                     ),
                   ],
@@ -653,15 +671,15 @@ class _CopyTradeAccountCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: .12),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(TradeXRadii.lg),
                   border: Border.all(color: color.withValues(alpha: .5)),
                 ),
                 child: Text(
                   status.replaceAll('_', ' '),
                   style: TextStyle(
                     color: color,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 10 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
               ),
@@ -687,7 +705,7 @@ class _CopyTradeAccountCard extends StatelessWidget {
                       activation['state']?.toString().replaceAll('_', ' ') ??
                       'NOT ELIGIBLE',
                   color: activation['copy_trade_ready'] == true
-                      ? const Color(0xFF19D6A3)
+                      ? TradeXColorTones.teal530Variant2
                       : Colors.white60,
                 ),
               ),
@@ -697,7 +715,10 @@ class _CopyTradeAccountCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               account['status_reason'].toString(),
-              style: const TextStyle(color: Color(0xFFFF9DA8), fontSize: 12),
+              style: const TextStyle(
+                color: TradeXColorTones.red190,
+                fontSize: TradeXTypography.bodySmall,
+              ),
             ),
           ],
           if (status == 'NEEDS_RESUBMISSION') ...[
@@ -732,14 +753,17 @@ class _CopyTradeStatusLine extends StatelessWidget {
     padding: const EdgeInsets.all(10),
     decoration: BoxDecoration(
       color: Colors.black.withValues(alpha: .18),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(TradeXRadii.sm),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(color: Colors.white54, fontSize: 10),
+          style: const TextStyle(
+            color: Colors.white54,
+            fontSize: 10 * TradeXTypography.scale,
+          ),
         ),
         const SizedBox(height: 3),
         Text(
@@ -748,8 +772,8 @@ class _CopyTradeStatusLine extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: color,
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
+            fontSize: TradeXTypography.caption,
+            fontWeight: TradeXTypography.extraBold,
           ),
         ),
       ],
@@ -775,11 +799,7 @@ class _CopyTradeBrokerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(15),
-    decoration: BoxDecoration(
-      color: const Color(0xFF091726),
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: TradeXColors.gold.withValues(alpha: .25)),
-    ),
+    decoration: context.cardDecoration(accent: context.palette.gold),
     child: Row(
       children: [
         _CopyTradeInitials(name: broker['broker_name']?.toString() ?? 'Broker'),
@@ -790,12 +810,15 @@ class _CopyTradeBrokerCard extends StatelessWidget {
             children: [
               Text(
                 broker['broker_name']?.toString() ?? 'Supported broker',
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                style: const TextStyle(fontWeight: TradeXTypography.extraBold),
               ),
               const SizedBox(height: 3),
               Text(
                 '${broker['market_category'] ?? '—'} · LIVE · ${broker['required_currency'] ?? 'USD'}',
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                style: const TextStyle(
+                  color: Colors.white54,
+                  fontSize: TradeXTypography.caption,
+                ),
               ),
             ],
           ),
@@ -834,15 +857,18 @@ class _CopyTradeInitials extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFFFFD45C), Color(0xFFB77A10)],
+          colors: [
+            TradeXColorTones.amber320Variant4,
+            TradeXColorTones.amber610,
+          ],
         ),
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
       ),
       child: Text(
         initials.isEmpty ? 'TX' : initials,
         style: const TextStyle(
           color: Colors.black,
-          fontWeight: FontWeight.w900,
+          fontWeight: TradeXTypography.black,
         ),
       ),
     );
@@ -858,8 +884,8 @@ class _CopyTradeEmpty extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      color: const Color(0xFF091522),
-      borderRadius: BorderRadius.circular(16),
+      color: TradeXColorTones.blue920Variant4,
+      borderRadius: BorderRadius.circular(TradeXRadii.md),
       border: Border.all(color: Colors.white.withValues(alpha: .08)),
     ),
     child: Row(

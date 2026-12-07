@@ -93,14 +93,17 @@ class _CryptoWatchlistScreenState extends State<CryptoWatchlistScreen> {
         children: [
           Text(
             'My Watchlist',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+            style: TextStyle(
+              fontSize: 18 * TradeXTypography.scale,
+              fontWeight: TradeXTypography.black,
+            ),
           ),
           Text(
             'Live crypto tracking',
             style: TextStyle(
               color: TradeXColors.secondaryText,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
+              fontSize: 10 * TradeXTypography.scale,
+              fontWeight: TradeXTypography.bold,
             ),
           ),
         ],
@@ -140,7 +143,7 @@ class _CryptoWatchlistScreenState extends State<CryptoWatchlistScreen> {
                   _errorMessage!,
                   style: const TextStyle(
                     color: Colors.orangeAccent,
-                    fontSize: 12,
+                    fontSize: TradeXTypography.bodySmall,
                   ),
                 ),
               ],
@@ -177,7 +180,7 @@ class _WatchlistSummary extends StatelessWidget {
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
       color: context.palette.surface,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
       border: Border.all(color: context.palette.border),
       boxShadow: TradeXElevation.surface(
         brightness: Theme.of(context).brightness,
@@ -191,7 +194,7 @@ class _WatchlistSummary extends StatelessWidget {
           height: 42,
           decoration: BoxDecoration(
             color: TradeXColors.goldBright.withValues(alpha: .13),
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
           ),
           child: const Icon(
             Icons.star_rounded,
@@ -207,8 +210,8 @@ class _WatchlistSummary extends StatelessWidget {
               Text(
                 '$count saved ${count == 1 ? 'coin' : 'coins'}',
                 style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 15 * TradeXTypography.scale,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
               const SizedBox(height: 3),
@@ -216,7 +219,7 @@ class _WatchlistSummary extends StatelessWidget {
                 'Spot & Futures · live market movement',
                 style: TextStyle(
                   color: TradeXColors.secondaryText,
-                  fontSize: 11,
+                  fontSize: TradeXTypography.caption,
                 ),
               ),
             ],
@@ -225,8 +228,8 @@ class _WatchlistSummary extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
           decoration: BoxDecoration(
-            color: const Color(0xFF20B486).withValues(alpha: .1),
-            borderRadius: BorderRadius.circular(20),
+            color: TradeXColorTones.teal580.withValues(alpha: .1),
+            borderRadius: BorderRadius.circular(TradeXRadii.lg),
           ),
           child: const Row(
             mainAxisSize: MainAxisSize.min,
@@ -236,9 +239,9 @@ class _WatchlistSummary extends StatelessWidget {
               Text(
                 'LIVE',
                 style: TextStyle(
-                  color: Color(0xFF20B486),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w900,
+                  color: TradeXColorTones.teal580,
+                  fontSize: 9 * TradeXTypography.scale,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
             ],
@@ -257,7 +260,7 @@ class _LiveDot extends StatelessWidget {
     width: 6,
     height: 6,
     decoration: const BoxDecoration(
-      color: Color(0xFF20B486),
+      color: TradeXColorTones.teal580,
       shape: BoxShape.circle,
     ),
   );
@@ -279,7 +282,7 @@ class _WatchlistCoinCard extends StatelessWidget {
     final trend = asset.resolvedTrend;
     final changeColor = _changeColor(asset.changePercent);
     return InkWell(
-      borderRadius: BorderRadius.circular(17),
+      borderRadius: BorderRadius.circular(17 * TradeXRadii.scale),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) =>
@@ -288,25 +291,7 @@ class _WatchlistCoinCard extends StatelessWidget {
       ),
       child: Ink(
         padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
-        decoration: BoxDecoration(
-          color: context.palette.surface,
-          gradient: context.isDarkMode
-              ? LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    context.palette.surfaceRaised,
-                    context.palette.surface,
-                  ],
-                )
-              : null,
-          borderRadius: BorderRadius.circular(17),
-          border: Border.all(color: context.palette.border),
-          boxShadow: TradeXElevation.surface(
-            brightness: Theme.of(context).brightness,
-            palette: context.palette,
-          ),
-        ),
+        decoration: context.cardDecoration(),
         child: Row(
           children: [
             _WatchlistCoinLogo(asset: asset),
@@ -319,7 +304,7 @@ class _WatchlistCoinCard extends StatelessWidget {
                     asset.symbol,
                     style: const TextStyle(
                       color: TradeXColors.goldBright,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -329,7 +314,7 @@ class _WatchlistCoinCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: TradeXColors.secondaryText,
-                      fontSize: 11,
+                      fontSize: TradeXTypography.caption,
                     ),
                   ),
                   const SizedBox(height: 7),
@@ -342,15 +327,15 @@ class _WatchlistCoinCard extends StatelessWidget {
               children: [
                 Text(
                   asset.price > 0 ? _price(asset.price) : 'Live price',
-                  style: const TextStyle(fontWeight: FontWeight.w900),
+                  style: const TextStyle(fontWeight: TradeXTypography.black),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '${asset.changePercent >= 0 ? '+' : ''}${asset.changePercent.toStringAsFixed(2)}%',
                   style: TextStyle(
                     color: changeColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
+                    fontSize: TradeXTypography.bodySmall,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
               ],
@@ -393,8 +378,8 @@ class _WatchlistCoinLogo extends StatelessWidget {
               asset.fallbackLabel,
               style: TextStyle(
                 color: context.palette.primaryText,
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
+                fontSize: TradeXTypography.caption,
+                fontWeight: TradeXTypography.black,
               ),
             )
           : Image.network(
@@ -406,8 +391,8 @@ class _WatchlistCoinLogo extends StatelessWidget {
                 asset.fallbackLabel,
                 style: TextStyle(
                   color: context.palette.primaryText,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
+                  fontSize: TradeXTypography.caption,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
             ),
@@ -423,23 +408,23 @@ class _WatchlistTrendBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (trend) {
-      'BULLISH' => const Color(0xFF35D39A),
-      'BEARISH' => const Color(0xFFFF5575),
-      _ => const Color(0xFF9BA8B8),
+      'BULLISH' => TradeXColorTones.teal480Variant1,
+      'BEARISH' => TradeXColorTones.red330,
+      _ => TradeXColorTones.slate340,
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .13),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(TradeXRadii.lg),
         border: Border.all(color: color.withValues(alpha: .25)),
       ),
       child: Text(
         trend,
         style: TextStyle(
           color: color,
-          fontSize: 8,
-          fontWeight: FontWeight.w900,
+          fontSize: 8 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.black,
           letterSpacing: .4,
         ),
       ),
@@ -473,7 +458,10 @@ class _EmptyWatchlist extends StatelessWidget {
           const SizedBox(height: 18),
           const Text(
             'Your watchlist is empty',
-            style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
+            style: TextStyle(
+              fontSize: 19 * TradeXTypography.scale,
+              fontWeight: TradeXTypography.black,
+            ),
           ),
           const SizedBox(height: 7),
           const Text(
@@ -506,7 +494,7 @@ CryptoAsset _placeholder(String marketKey) {
 }
 
 Color _changeColor(double value) =>
-    value >= 0 ? const Color(0xFF35D39A) : const Color(0xFFFF5575);
+    value >= 0 ? TradeXColorTones.teal480Variant1 : TradeXColorTones.red330;
 
 String _price(double price) {
   if (price >= 1000) return '\$${price.toStringAsFixed(2)}';

@@ -69,7 +69,10 @@ class _TradeHubTab extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [palette.background, palette.surfaceMuted],
+          colors: [
+            palette.background,
+            context.isDarkMode ? palette.surfaceMuted : palette.background,
+          ],
         ),
       ),
       child: ListView(
@@ -81,22 +84,11 @@ class _TradeHubTab extends StatelessWidget {
           TradeXSpacing.xxl,
         ),
         children: [
-          Text(
-            'Trade',
-            style: TextStyle(
-              color: palette.primaryText,
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
+          Text('Trade', style: context.pageHeading),
           const SizedBox(height: TradeXSpacing.xxs),
           Text(
             'Plan, manage and improve your trading journey',
-            style: TextStyle(
-              color: palette.secondaryText,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
+            style: context.pageSubheading,
           ),
           const SizedBox(height: TradeXSpacing.lg),
           FutureBuilder<bool>(
@@ -162,18 +154,7 @@ class _TradeHubCard extends StatelessWidget {
         borderRadius: TradeXRadii.card,
         child: Ink(
           padding: const EdgeInsets.all(TradeXSpacing.sm),
-          decoration: BoxDecoration(
-            color: palette.surface,
-            borderRadius: TradeXRadii.card,
-            border: Border.all(
-              color: palette.gold.withValues(alpha: .72),
-              width: 1.1,
-            ),
-            boxShadow: TradeXElevation.surface(
-              brightness: Theme.of(context).brightness,
-              palette: palette,
-            ),
-          ),
+          decoration: context.cardDecoration(accent: palette.gold),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,7 +179,7 @@ class _TradeHubCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   color: palette.primaryText,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
               const SizedBox(height: TradeXSpacing.xxs),

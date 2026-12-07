@@ -105,7 +105,7 @@ class _UniversalLessonViewerScreenState
               LearnRepository.text(lesson['title'], 'TradeX Lesson'),
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: context.palette.primaryText,
-                fontWeight: FontWeight.w900,
+                fontWeight: TradeXTypography.black,
               ),
             ),
             if (course.isNotEmpty || firstVideo.isNotEmpty) ...[
@@ -293,7 +293,7 @@ class _CompactLessonCourseInfo extends StatelessWidget {
         height: 38,
         decoration: BoxDecoration(
           color: context.palette.goldSoft,
-          borderRadius: BorderRadius.circular(11),
+          borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
         ),
         child: Icon(Icons.school_outlined, color: context.palette.goldText),
       ),
@@ -308,7 +308,7 @@ class _CompactLessonCourseInfo extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                 color: context.palette.primaryText,
-                fontWeight: FontWeight.w900,
+                fontWeight: TradeXTypography.black,
               ),
             ),
             if (LearnRepository.text(module['title']).isNotEmpty)
@@ -692,7 +692,10 @@ class _LessonMeta extends StatelessWidget {
       const SizedBox(width: 5),
       Text(
         label,
-        style: TextStyle(color: context.palette.secondaryText, fontSize: 12),
+        style: TextStyle(
+          color: context.palette.secondaryText,
+          fontSize: TradeXTypography.bodySmall,
+        ),
       ),
     ],
   );
@@ -785,7 +788,10 @@ class TextLessonRenderer extends StatelessWidget {
             const SizedBox(width: 9),
             const Text(
               'Lesson Notes',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+              style: TextStyle(
+                fontSize: 17 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
+              ),
             ),
           ],
         ),
@@ -806,7 +812,7 @@ class ImageLessonRenderer extends StatelessWidget {
   final ImageProvider image;
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(16),
+    borderRadius: BorderRadius.circular(TradeXRadii.md),
     child: Image(image: image, fit: BoxFit.contain),
   );
 }
@@ -841,7 +847,7 @@ class _VideoLessonRendererState extends State<VideoLessonRenderer> {
   @override
   Widget build(BuildContext context) => _PremiumCard(
     child: InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
       onTap: loading ? null : _openVideo,
       child: Row(
         children: [
@@ -850,7 +856,7 @@ class _VideoLessonRendererState extends State<VideoLessonRenderer> {
             height: 52,
             decoration: BoxDecoration(
               color: context.palette.goldSoft,
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
             ),
             child: Icon(
               Icons.play_circle_fill_rounded,
@@ -865,13 +871,15 @@ class _VideoLessonRendererState extends State<VideoLessonRenderer> {
               children: [
                 Text(
                   LearnRepository.text(widget.video['title'], 'Secure video'),
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                    fontWeight: TradeXTypography.extraBold,
+                  ),
                 ),
                 Text(
                   '${LearnRepository.number(widget.video['duration_seconds']) ~/ 60} min • streaming only',
                   style: const TextStyle(
                     color: TradeXColors.secondaryText,
-                    fontSize: 12,
+                    fontSize: TradeXTypography.bodySmall,
                   ),
                 ),
               ],

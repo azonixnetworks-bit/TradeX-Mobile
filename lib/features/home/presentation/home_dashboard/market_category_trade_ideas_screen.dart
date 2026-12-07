@@ -79,7 +79,7 @@ class _MarketCategoryTradeIdeasScreenState
           '${widget.category} Trade Ideas',
           style: TextStyle(
             color: context.palette.primaryText,
-            fontWeight: FontWeight.w900,
+            fontWeight: TradeXTypography.black,
           ),
         ),
       ),
@@ -269,14 +269,7 @@ class _CategoryFilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => OutlinedButton(
     onPressed: onTap,
-    style: OutlinedButton.styleFrom(
-      foregroundColor: const Color(0xFF171308),
-      backgroundColor: selected ? context.palette.gold : Colors.white,
-      side: BorderSide(color: context.palette.gold, width: 1.15),
-      shape: const StadiumBorder(),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
-    ),
+    style: context.selectionButton(selected, pill: true),
     child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
   );
 }

@@ -80,7 +80,7 @@ class _CalculatorDashboard extends StatelessWidget {
           style: TextStyle(
             color: context.palette.secondaryText,
             height: 1.45,
-            fontSize: 15,
+            fontSize: 15 * TradeXTypography.scale,
           ),
         ),
         if (catalog.isOffline || catalog.isStale) ...[
@@ -176,16 +176,16 @@ class _HeroCard extends StatelessWidget {
                 'Trade Smarter —',
                 style: TextStyle(
                   color: context.palette.goldText,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
+                  fontSize: TradeXTypography.headlineSmall,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
               Text(
                 'Manage Your Risk',
                 style: TextStyle(
                   color: context.palette.primaryText,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
+                  fontSize: TradeXTypography.headlineSmall,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
               const SizedBox(height: 8),
@@ -238,8 +238,8 @@ class _DashboardMarketCard extends StatelessWidget {
                   title,
                   style: TextStyle(
                     color: context.palette.goldText,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
+                    fontSize: TradeXTypography.headlineSmall,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 const SizedBox(height: 5),

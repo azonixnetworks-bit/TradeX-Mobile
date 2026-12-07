@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:tradex_mobile/core/theme/tradex_colors.dart';
 
 /// Full-screen branded splash. Existing onFinished navigation is unchanged.
 class SplashScreen extends StatefulWidget {
@@ -35,10 +36,12 @@ class _SplashScreenState extends State<SplashScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: const Scaffold(
-        backgroundColor: Color(0xFF020A12),
+        backgroundColor: TradeXColorTones.blue960,
         body: SizedBox.expand(
           child: Image(
-            image: AssetImage('assets/branding/tradex_bull_bear_trading_emblem.png'),
+            image: AssetImage(
+              'assets/branding/tradex_bull_bear_trading_emblem.png',
+            ),
             fit: BoxFit.cover,
             alignment: Alignment.center,
             filterQuality: FilterQuality.high,

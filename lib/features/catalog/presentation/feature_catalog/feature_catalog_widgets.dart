@@ -29,7 +29,10 @@ class _FeatureScaffold extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+              style: const TextStyle(
+                fontSize: 18 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.extraBold,
+              ),
             ),
             Text(
               subtitle,
@@ -37,8 +40,8 @@ class _FeatureScaffold extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: palette.secondaryText,
-                fontSize: 11,
-                fontWeight: FontWeight.w400,
+                fontSize: TradeXTypography.caption,
+                fontWeight: TradeXTypography.regular,
               ),
             ),
           ],
@@ -98,7 +101,9 @@ class _FeatureGroup extends StatelessWidget {
                                   height: 40,
                                   decoration: BoxDecoration(
                                     color: palette.goldSoft,
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(
+                                      TradeXRadii.sm,
+                                    ),
                                   ),
                                   child: Icon(
                                     spec.icon,
@@ -119,7 +124,7 @@ class _FeatureGroup extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontWeight: FontWeight.w800,
+                                fontWeight: TradeXTypography.extraBold,
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -129,7 +134,7 @@ class _FeatureGroup extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: palette.secondaryText,
-                                fontSize: 12,
+                                fontSize: TradeXTypography.bodySmall,
                                 height: 1.25,
                               ),
                             ),
@@ -159,7 +164,7 @@ class _RecordCard extends StatelessWidget {
     final scalars = _visibleScalars(record).take(4).toList();
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
       child: Ink(
         padding: const EdgeInsets.all(16),
         decoration: _panelDecoration(context),
@@ -172,8 +177,8 @@ class _RecordCard extends StatelessWidget {
                   child: Text(
                     _titleFor(record),
                     style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 16,
+                      fontWeight: TradeXTypography.extraBold,
+                      fontSize: TradeXTypography.titleMedium,
                     ),
                   ),
                 ),
@@ -191,7 +196,10 @@ class _RecordCard extends StatelessWidget {
                   '${_label(entry.key)}: ${_display(entry.value)}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: palette.secondaryText, fontSize: 12),
+                  style: TextStyle(
+                    color: palette.secondaryText,
+                    fontSize: TradeXTypography.bodySmall,
+                  ),
                 ),
               ),
           ],
@@ -237,7 +245,7 @@ class _ObjectPanel extends StatelessWidget {
                   child: Text(
                     _display(entries[i].value),
                     textAlign: TextAlign.end,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: const TextStyle(fontWeight: TradeXTypography.bold),
                   ),
                 ),
               ],
@@ -331,8 +339,8 @@ class _TradingRoutineView extends StatelessWidget {
                     Text(
                       '$percent%',
                       style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 18 * TradeXTypography.scale,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                   ],
@@ -346,8 +354,8 @@ class _TradingRoutineView extends StatelessWidget {
                     const Text(
                       'Daily Routine Progress',
                       style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
+                        fontSize: TradeXTypography.titleMedium,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -371,7 +379,7 @@ class _TradingRoutineView extends StatelessWidget {
                             '$streak day streak',
                             style: TextStyle(
                               color: context.palette.goldText,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: TradeXTypography.extraBold,
                             ),
                           ),
                         ],
@@ -607,7 +615,10 @@ class _TradingRoutineSetupState extends State<_TradingRoutineSetup> {
         Text(
           'This is a discipline and risk-planning tool. It does not provide trade signals or guarantee results.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: context.palette.secondaryText, fontSize: 11),
+          style: TextStyle(
+            color: context.palette.secondaryText,
+            fontSize: TradeXTypography.caption,
+          ),
         ),
       ],
     ),
@@ -631,8 +642,8 @@ class _TradingRoutineSetupState extends State<_TradingRoutineSetup> {
               title,
               style: TextStyle(
                 color: context.palette.primaryText,
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
+                fontSize: TradeXTypography.titleMedium,
+                fontWeight: TradeXTypography.black,
               ),
             ),
           ],
@@ -751,7 +762,7 @@ class _RoutineSectionCard extends StatelessWidget {
               height: 38,
               decoration: BoxDecoration(
                 color: context.palette.goldSoft,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(TradeXRadii.sm),
               ),
               child: Icon(
                 Icons.track_changes_rounded,
@@ -763,8 +774,8 @@ class _RoutineSectionCard extends StatelessWidget {
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 15 * TradeXTypography.scale,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
             ),

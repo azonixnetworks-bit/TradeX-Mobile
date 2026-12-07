@@ -282,7 +282,7 @@ class _BlinkingAttentionDotState extends State<_BlinkingAttentionDot>
         width: 6,
         height: 6,
         decoration: const BoxDecoration(
-          color: Color(0xFFE53935),
+          color: TradeXColorTones.red450,
           shape: BoxShape.circle,
         ),
       ),
@@ -326,7 +326,7 @@ class _CustomerProfileHero extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22 * TradeXRadii.scale),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -383,8 +383,8 @@ class _CustomerProfileHero extends StatelessWidget {
                                 : profile.name[0].toUpperCase(),
                             style: const TextStyle(
                               color: TradeXColors.goldBright,
-                              fontSize: 25,
-                              fontWeight: FontWeight.w900,
+                              fontSize: 25 * TradeXTypography.scale,
+                              fontWeight: TradeXTypography.black,
                             ),
                           )
                         : null,
@@ -422,8 +422,8 @@ class _CustomerProfileHero extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: palette.primaryText,
-                    fontSize: 19,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 19 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -431,7 +431,10 @@ class _CustomerProfileHero extends StatelessWidget {
                   profile.email,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: palette.secondaryText, fontSize: 11),
+                  style: TextStyle(
+                    color: palette.secondaryText,
+                    fontSize: TradeXTypography.caption,
+                  ),
                 ),
                 const SizedBox(height: 9),
                 Wrap(
@@ -486,7 +489,7 @@ class _ProfileStatusCard extends StatelessWidget {
           title,
           style: const TextStyle(
             color: TradeXColors.primaryText,
-            fontWeight: FontWeight.w900,
+            fontWeight: TradeXTypography.black,
           ),
         ),
         const SizedBox(height: 6),
@@ -495,7 +498,7 @@ class _ProfileStatusCard extends StatelessWidget {
           textAlign: TextAlign.center,
           style: const TextStyle(
             color: TradeXColors.secondaryText,
-            fontSize: 12,
+            fontSize: TradeXTypography.bodySmall,
           ),
         ),
         const SizedBox(height: 14),

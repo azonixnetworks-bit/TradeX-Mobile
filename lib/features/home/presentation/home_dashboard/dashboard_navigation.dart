@@ -111,7 +111,7 @@ class _DashboardNavBarState extends State<_DashboardNavBar> {
                           key: const ValueKey('dashboard-nav-surface'),
                           decoration: BoxDecoration(
                             color: dark
-                                ? const Color(0xFF0A100E)
+                                ? TradeXColorTones.slate950
                                 : theme.colorScheme.surface,
                             boxShadow: [
                               BoxShadow(
@@ -139,10 +139,13 @@ class _DashboardNavBarState extends State<_DashboardNavBar> {
                           gradient: const LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [Color(0xFFFFE58E), TradeXColors.gold],
+                            colors: [
+                              TradeXColorTones.amber220,
+                              TradeXColors.gold,
+                            ],
                           ),
                           border: Border.all(
-                            color: const Color(0xFFFFF1AD),
+                            color: TradeXColorTones.yellow160,
                             width: 1.4,
                           ),
                           boxShadow: [
@@ -157,7 +160,7 @@ class _DashboardNavBarState extends State<_DashboardNavBar> {
                         ),
                         child: Icon(
                           _tabItems[widget.selectedIndex].icon,
-                          color: const Color(0xFF171308),
+                          color: TradeXColorTones.amber940Variant1,
                           size: 29,
                         ),
                       ),
@@ -176,7 +179,9 @@ class _DashboardNavBarState extends State<_DashboardNavBar> {
                               child: InkWell(
                                 key: ValueKey('dashboard-nav-item-$index'),
                                 onTap: () => widget.onChanged(index),
-                                borderRadius: BorderRadius.circular(24),
+                                borderRadius: BorderRadius.circular(
+                                  TradeXRadii.xl,
+                                ),
                                 child: Padding(
                                   padding: const EdgeInsets.only(top: 4),
                                   child: Column(
@@ -217,8 +222,10 @@ class _DashboardNavBarState extends State<_DashboardNavBar> {
                                                   style: const TextStyle(
                                                     color:
                                                         TradeXColors.goldBright,
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w900,
+                                                    fontSize: TradeXTypography
+                                                        .bodySmall,
+                                                    fontWeight:
+                                                        TradeXTypography.black,
                                                   ),
                                                 )
                                               : const SizedBox.shrink(),

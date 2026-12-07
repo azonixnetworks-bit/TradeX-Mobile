@@ -58,6 +58,7 @@ part 'home_dashboard/dashboard_shell.dart';
 part 'home_dashboard/home_services_section.dart';
 part 'home_dashboard/market_clock_section.dart';
 part 'home_dashboard/market_screener_section.dart';
+part 'home_dashboard/home_screener_cubit.dart';
 part 'home_dashboard/market_news_section.dart';
 part 'home_dashboard/home_learning_section.dart';
 part 'home_dashboard/live_trade_ideas_section.dart';

@@ -67,9 +67,9 @@ class _PremiumAccessScreenState extends State<PremiumAccessScreen> {
                           ],
                         ),
                         style: TextStyle(
-                          fontSize: 25,
+                          fontSize: 25 * TradeXTypography.scale,
                           height: 1.05,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: TradeXTypography.black,
                         ),
                       ),
                     ),
@@ -114,15 +114,6 @@ class _PremiumAccessScreenState extends State<PremiumAccessScreen> {
                 icon: const Icon(Icons.arrow_forward_rounded),
                 label: Text(
                   active ? 'Manage Premium Access' : 'Subscribe securely',
-                ),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(54),
-                  backgroundColor: context.palette.gold,
-                  foregroundColor: context.palette.primaryButtonText,
-                  textStyle: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
-                  ),
                 ),
               ),
             ],
@@ -231,7 +222,7 @@ class _PremiumAccessScreenState extends State<PremiumAccessScreen> {
                 Text(
                   'Choose Your Language',
                   style: Theme.of(context).textTheme.headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w900),
+                      ?.copyWith(fontWeight: TradeXTypography.black),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -345,13 +336,16 @@ class _PremiumBenefitRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
+              Text(
+                title,
+                style: const TextStyle(fontWeight: TradeXTypography.black),
+              ),
               const SizedBox(height: 2),
               Text(
                 subtitle,
                 style: TextStyle(
                   color: context.palette.secondaryText,
-                  fontSize: 11,
+                  fontSize: TradeXTypography.caption,
                 ),
               ),
             ],
@@ -419,7 +413,7 @@ class _PremiumPriceBlock extends StatelessWidget {
           Text(
             LearnRepository.text(product['name'], 'TradeX Education Premium'),
             textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w800),
+            style: const TextStyle(fontWeight: TradeXTypography.extraBold),
           ),
           const SizedBox(height: 5),
           Text.rich(
@@ -435,14 +429,17 @@ class _PremiumPriceBlock extends StatelessWidget {
                     text: ' / ${period.toLowerCase()}',
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
+                      fontSize: 15 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.medium,
                     ),
                   ),
               ],
             ),
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900),
+            style: const TextStyle(
+              fontSize: 28 * TradeXTypography.scale,
+              fontWeight: TradeXTypography.black,
+            ),
           ),
         ],
       ),
@@ -474,7 +471,7 @@ class _PremiumVerificationStatus extends StatelessWidget {
             children: [
               const Text(
                 'Membership status',
-                style: TextStyle(fontWeight: FontWeight.w800),
+                style: TextStyle(fontWeight: TradeXTypography.extraBold),
               ),
               const SizedBox(height: 2),
               Text(
@@ -484,7 +481,7 @@ class _PremiumVerificationStatus extends StatelessWidget {
                 ),
                 style: TextStyle(
                   color: context.palette.secondaryText,
-                  fontSize: 12,
+                  fontSize: TradeXTypography.bodySmall,
                 ),
               ),
             ],

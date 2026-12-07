@@ -129,7 +129,7 @@ class _RuleCard extends StatelessWidget {
             height: 48,
             decoration: BoxDecoration(
               color: color.withValues(alpha: .1),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
             ),
             child: Icon(Icons.gpp_good_outlined, color: color),
           ),
@@ -141,8 +141,8 @@ class _RuleCard extends StatelessWidget {
                 Text(
                   rule.programName ?? 'News Trading Rule',
                   style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
+                    fontSize: TradeXTypography.titleMedium,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -154,7 +154,7 @@ class _RuleCard extends StatelessWidget {
                   style: const TextStyle(
                     color: fundedMuted,
                     height: 1.3,
-                    fontSize: 12,
+                    fontSize: TradeXTypography.bodySmall,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -210,7 +210,9 @@ class FundedRuleDetailsScreen extends StatelessWidget {
                     height: 50,
                     decoration: BoxDecoration(
                       color: fundedGold.withValues(alpha: .12),
-                      borderRadius: BorderRadius.circular(15),
+                      borderRadius: BorderRadius.circular(
+                        15 * TradeXRadii.scale,
+                      ),
                     ),
                     child: const Icon(
                       Icons.rule_folder_outlined,
@@ -222,8 +224,8 @@ class FundedRuleDetailsScreen extends StatelessWidget {
                     child: Text(
                       rule.programName ?? 'News Trading Rule',
                       style: const TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 21 * TradeXTypography.scale,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                   ),
@@ -334,7 +336,7 @@ class FundedRuleDetailsScreen extends StatelessWidget {
             children: [
               const Text(
                 'Verification',
-                style: TextStyle(fontWeight: FontWeight.w900),
+                style: TextStyle(fontWeight: TradeXTypography.black),
               ),
               const SizedBox(height: 10),
               if (rule.sourceReference != null)
@@ -380,14 +382,17 @@ class _CompactPartnerHeader extends StatelessWidget {
               Text(
                 partner.name,
                 style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 17 * TradeXTypography.scale,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
               const SizedBox(height: 3),
               Text(
                 '${partner.rules.length} active news rule${partner.rules.length == 1 ? '' : 's'}',
-                style: const TextStyle(color: fundedMuted, fontSize: 12),
+                style: const TextStyle(
+                  color: fundedMuted,
+                  fontSize: TradeXTypography.bodySmall,
+                ),
               ),
             ],
           ),
@@ -415,10 +420,19 @@ class _WindowCard extends StatelessWidget {
       children: [
         Icon(icon, color: fundedGold),
         const SizedBox(height: 10),
-        Text(label, style: const TextStyle(color: fundedMuted, fontSize: 12)),
+        Text(
+          label,
+          style: const TextStyle(
+            color: fundedMuted,
+            fontSize: TradeXTypography.bodySmall,
+          ),
+        ),
         Text(
           value,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+          style: const TextStyle(
+            fontSize: TradeXTypography.titleLarge,
+            fontWeight: TradeXTypography.black,
+          ),
         ),
       ],
     ),
@@ -446,15 +460,15 @@ class _BooleanRule extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: const TextStyle(fontWeight: TradeXTypography.bold),
             ),
           ),
           Text(
             blocked ? 'BLOCKED' : 'ALLOWED',
             style: TextStyle(
               color: blocked ? TradeXColors.error : TradeXColors.success,
-              fontWeight: FontWeight.w900,
-              fontSize: 11,
+              fontWeight: TradeXTypography.black,
+              fontSize: TradeXTypography.caption,
             ),
           ),
         ],
@@ -483,7 +497,7 @@ class _KeyValue extends StatelessWidget {
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: const TextStyle(fontWeight: FontWeight.w800),
+            style: const TextStyle(fontWeight: TradeXTypography.extraBold),
           ),
         ),
       ],

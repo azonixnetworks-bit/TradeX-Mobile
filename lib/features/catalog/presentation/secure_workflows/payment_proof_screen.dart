@@ -390,7 +390,7 @@ class _ManualPaymentInstructionsState
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(TradeXRadii.md),
         border: Border.all(color: TradeXColors.gold.withValues(alpha: .55)),
       ),
       child: SelectionArea(
@@ -410,8 +410,8 @@ class _ManualPaymentInstructionsState
                         ? 'Bank transfer details'
                         : 'USDT TRC20 deposit details',
                     style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
+                      fontSize: 17 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                 ),
@@ -430,14 +430,16 @@ class _ManualPaymentInstructionsState
                         field.$1,
                         style: const TextStyle(
                           color: TradeXColors.secondaryText,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: TradeXTypography.bold,
                         ),
                       ),
                     ),
                     Expanded(
                       child: Text(
                         field.$2,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: const TextStyle(
+                          fontWeight: TradeXTypography.extraBold,
+                        ),
                       ),
                     ),
                   ],
@@ -451,7 +453,7 @@ class _ManualPaymentInstructionsState
                     : 'Order expires in ${_duration(remaining!)} (${_dateTime(expiresAt)})',
                 style: TextStyle(
                   color: expired ? TradeXColors.error : TradeXColors.goldBright,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
             ],
@@ -460,7 +462,7 @@ class _ManualPaymentInstructionsState
               type == 'BANK'
                   ? 'Complete the bank transfer and submit the receipt within 30 minutes for prompt verification.'
                   : 'Send only USDT using the TRC20 network. Then submit the exact amount and 64-character transaction hash within 30 minutes.',
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: const TextStyle(fontWeight: TradeXTypography.bold),
             ),
           ],
         ),

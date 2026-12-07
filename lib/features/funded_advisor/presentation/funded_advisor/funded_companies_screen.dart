@@ -37,7 +37,6 @@ class _FundedCompaniesScreenState extends State<_FundedCompaniesScreen>
       if (!state.hasCatalog &&
           state.status != FundedAdvisorStatus.errorNoCache) {
         return const Scaffold(
-          backgroundColor: TradeXColors.background,
           body: SafeArea(
             child: Center(child: CircularProgressIndicator(color: fundedGold)),
           ),
@@ -78,13 +77,13 @@ class _FundedCompaniesScreenState extends State<_FundedCompaniesScreen>
                 filled: true,
                 fillColor: Theme.of(context).colorScheme.surface,
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(TradeXRadii.md),
                   borderSide: BorderSide(
                     color: Theme.of(context).colorScheme.outlineVariant,
                   ),
                 ),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(TradeXRadii.md),
                 ),
               ),
             ),
@@ -161,8 +160,8 @@ class _PartnerCard extends StatelessWidget {
                     child: Text(
                       partner.name,
                       style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 17 * TradeXTypography.scale,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                   ),
@@ -217,12 +216,15 @@ class _PartnerLogo extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: fundedGold.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(TradeXRadii.md),
         border: Border.all(color: TradeXColors.goldSoft),
       ),
       child: Text(
         partner.initials,
-        style: const TextStyle(color: fundedGold, fontWeight: FontWeight.w900),
+        style: const TextStyle(
+          color: fundedGold,
+          fontWeight: TradeXTypography.black,
+        ),
       ),
     );
     final logoUrl = partner.logoUrl;
@@ -232,7 +234,7 @@ class _PartnerLogo extends StatelessWidget {
       builder: (context, snapshot) {
         if (!snapshot.hasData) return fallback;
         return ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(TradeXRadii.md),
           child: Image.memory(
             snapshot.data!,
             width: size,

@@ -143,7 +143,7 @@ class _VerificationStepRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: context.palette.surfaceMuted,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
         border: Border.all(color: context.palette.border),
       ),
       child: Row(
@@ -160,7 +160,7 @@ class _VerificationStepRow extends StatelessWidget {
                   title,
                   style: TextStyle(
                     color: context.palette.primaryText,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: TradeXTypography.extraBold,
                   ),
                 ),
 
@@ -170,7 +170,7 @@ class _VerificationStepRow extends StatelessWidget {
                   subtitle,
                   style: TextStyle(
                     color: context.palette.secondaryText,
-                    fontSize: 12,
+                    fontSize: TradeXTypography.bodySmall,
                   ),
                 ),
               ],

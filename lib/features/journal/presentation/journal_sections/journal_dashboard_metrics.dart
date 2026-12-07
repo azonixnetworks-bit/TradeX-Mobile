@@ -16,13 +16,13 @@ class JournalPeriodSelector extends StatelessWidget {
     padding: const EdgeInsets.only(left: 10, right: 4),
     decoration: BoxDecoration(
       color: context.palette.surfaceMuted,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(10 * TradeXRadii.scale),
       border: Border.all(color: context.palette.border),
     ),
     child: DropdownButtonHideUnderline(
       child: DropdownButton<String>(
         value: value,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(TradeXRadii.sm),
         dropdownColor: context.palette.surfaceRaised,
         icon: Icon(
           Icons.keyboard_arrow_down_rounded,
@@ -31,8 +31,8 @@ class JournalPeriodSelector extends StatelessWidget {
         ),
         style: TextStyle(
           color: context.palette.primaryText,
-          fontSize: 10.5,
-          fontWeight: FontWeight.w700,
+          fontSize: 10.5 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.bold,
         ),
         items: const [
           DropdownMenuItem(value: 'today', child: Text('Today')),
@@ -157,9 +157,9 @@ class NetPnlCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: accent,
-              fontSize: 25,
+              fontSize: 25 * TradeXTypography.scale,
               height: 1,
-              fontWeight: FontWeight.w900,
+              fontWeight: TradeXTypography.black,
             ),
           ),
           const SizedBox(height: TradeXSpacing.xs),
@@ -236,9 +236,9 @@ class WinRateCard extends StatelessWidget {
                       key: const ValueKey('journal-win-rate'),
                       style: TextStyle(
                         color: context.palette.primaryText,
-                        fontSize: 27,
+                        fontSize: 27 * TradeXTypography.scale,
                         height: 1,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                     const SizedBox(height: TradeXSpacing.xs),
@@ -311,9 +311,9 @@ class OpenTradesCard extends StatelessWidget {
                       key: const ValueKey('journal-open-trades'),
                       style: TextStyle(
                         color: context.palette.primaryText,
-                        fontSize: 28,
+                        fontSize: 28 * TradeXTypography.scale,
                         height: 1,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                     const SizedBox(height: TradeXSpacing.xs),
@@ -321,7 +321,7 @@ class OpenTradesCard extends StatelessWidget {
                       'Total Open',
                       style: TextStyle(
                         color: context.palette.secondaryText,
-                        fontSize: 11,
+                        fontSize: TradeXTypography.caption,
                       ),
                     ),
                   ],
@@ -379,9 +379,9 @@ class PlanFollowedCard extends StatelessWidget {
                     key: const ValueKey('journal-plan-followed'),
                     style: const TextStyle(
                       color: _dashboardGold,
-                      fontSize: 27,
+                      fontSize: 27 * TradeXTypography.scale,
                       height: 1,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                   const SizedBox(height: TradeXSpacing.xs),
@@ -393,7 +393,7 @@ class PlanFollowedCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 10.5,
+                      fontSize: 10.5 * TradeXTypography.scale,
                     ),
                   ),
                 ],
@@ -439,8 +439,8 @@ class EquityCurveCard extends StatelessWidget {
                 'Recent Equity Curve',
                 style: TextStyle(
                   color: context.palette.primaryText,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 17 * TradeXTypography.scale,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
             ),
@@ -450,7 +450,10 @@ class EquityCurveCard extends StatelessWidget {
         const SizedBox(height: TradeXSpacing.xxs),
         Text(
           currency == null ? 'Realized P&L' : 'Realized P&L · $currency',
-          style: TextStyle(color: context.palette.secondaryText, fontSize: 10),
+          style: TextStyle(
+            color: context.palette.secondaryText,
+            fontSize: 10 * TradeXTypography.scale,
+          ),
         ),
         const SizedBox(height: TradeXSpacing.sm),
         SizedBox(
@@ -462,7 +465,7 @@ class EquityCurveCard extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 12,
+                      fontSize: TradeXTypography.bodySmall,
                     ),
                   ),
                 )

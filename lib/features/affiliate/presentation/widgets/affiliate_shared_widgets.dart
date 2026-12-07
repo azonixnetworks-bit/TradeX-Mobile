@@ -15,31 +15,15 @@ class SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     final body = Container(
       padding: padding,
-      decoration: BoxDecoration(
-        color: palette.surface,
-        gradient: context.isDarkMode
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [palette.surfaceRaised, palette.surface],
-              )
-            : null,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor ?? palette.border),
-        boxShadow: TradeXElevation.surface(
-          brightness: Theme.of(context).brightness,
-          palette: palette,
-        ),
-      ),
+      decoration: context.cardDecoration(accent: borderColor),
       child: child,
     );
     if (onTap == null) return body;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
       child: body,
     );
   }
@@ -57,24 +41,11 @@ class GoldActionButton extends StatelessWidget {
   final bool compact;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(colors: [_gold, Color(0xFFF0A900)]),
-      borderRadius: BorderRadius.circular(14),
-      boxShadow: const [BoxShadow(color: Color(0x50FFC83D), blurRadius: 14)],
-    ),
-    child: ElevatedButton.icon(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.transparent,
-        shadowColor: Colors.transparent,
-        foregroundColor: Colors.black,
-        minimumSize: compact ? const Size(100, 46) : const Size(150, 50),
-        padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 20),
-      ),
-      icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-      label: Text(label, style: const TextStyle(fontWeight: FontWeight.w900)),
-    ),
+  Widget build(BuildContext context) => FilledButton.icon(
+    onPressed: onPressed,
+    style: compact ? context.compactWidePrimary : null,
+    icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+    label: Text(label),
   );
 }
 
@@ -88,12 +59,16 @@ class StatusChip extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
     decoration: BoxDecoration(
       color: color.withValues(alpha: .14),
-      borderRadius: BorderRadius.circular(9),
+      borderRadius: BorderRadius.circular(9 * TradeXRadii.scale),
       border: Border.all(color: color.withValues(alpha: .7)),
     ),
     child: Text(
       label,
-      style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w800),
+      style: TextStyle(
+        color: color,
+        fontSize: 10 * TradeXTypography.scale,
+        fontWeight: TradeXTypography.extraBold,
+      ),
     ),
   );
 }
@@ -112,7 +87,10 @@ class PremiumGate extends StatelessWidget {
         const SizedBox(height: 14),
         const Text(
           'Premium Affiliate Access',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+          style: TextStyle(
+            fontSize: TradeXTypography.titleLarge,
+            fontWeight: TradeXTypography.black,
+          ),
         ),
         const SizedBox(height: 8),
         Text(
@@ -138,7 +116,7 @@ class LoadingSkeleton extends StatelessWidget {
           height: index == 0 ? 180 : 84,
           decoration: BoxDecoration(
             color: context.palette.surfaceRaised,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
             border: Border.all(color: context.palette.border),
           ),
           child: const Center(
@@ -217,15 +195,15 @@ class _FilterButton extends StatelessWidget {
     duration: const Duration(milliseconds: 160),
     decoration: BoxDecoration(
       gradient: selected
-          ? const LinearGradient(colors: [_gold, Color(0xFFF0A900)])
+          ? const LinearGradient(colors: [_gold, TradeXColorTones.amber530])
           : null,
       color: selected ? null : context.palette.surfaceMuted,
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
       border: Border.all(color: selected ? _gold : context.palette.border),
     ),
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Text(
@@ -233,7 +211,7 @@ class _FilterButton extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: selected ? Colors.black : context.palette.primaryText,
-            fontWeight: FontWeight.w800,
+            fontWeight: TradeXTypography.extraBold,
           ),
         ),
       ),
@@ -260,7 +238,7 @@ class _InitialAvatar extends StatelessWidget {
       foregroundColor: _gold,
       child: Text(
         initials.isEmpty ? '?' : initials,
-        style: const TextStyle(fontWeight: FontWeight.w900),
+        style: const TextStyle(fontWeight: TradeXTypography.black),
       ),
     );
   }
@@ -275,9 +253,9 @@ class _GoldIcon extends StatelessWidget {
     width: size + 20,
     height: size + 20,
     decoration: BoxDecoration(
-      color: const Color(0x28FFC83D),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: const Color(0x66D4AF37)),
+      color: TradeXColorTones.amber380Alpha16,
+      borderRadius: BorderRadius.circular(TradeXRadii.sm),
+      border: Border.all(color: TradeXColorTones.amber480Alpha40),
     ),
     child: Icon(icon, color: _gold, size: size),
   );
@@ -325,7 +303,7 @@ class _PaymentMethodIcon extends StatelessWidget {
       padding: const EdgeInsets.all(9),
       decoration: BoxDecoration(
         color: TradeXColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(TradeXRadii.sm),
         border: Border.all(color: TradeXColors.border),
       ),
       child: SvgPicture.asset(
@@ -363,11 +341,14 @@ class _MenuTile extends StatelessWidget {
   );
 }
 
-const _sectionTitle = TextStyle(fontSize: 18, fontWeight: FontWeight.w900);
+const _sectionTitle = TextStyle(
+  fontSize: 18 * TradeXTypography.scale,
+  fontWeight: TradeXTypography.black,
+);
 
 BoxDecoration _fieldDecoration(BuildContext context) => BoxDecoration(
   color: context.palette.surfaceMuted,
-  borderRadius: BorderRadius.circular(12),
+  borderRadius: BorderRadius.circular(TradeXRadii.sm),
   border: Border.all(color: context.palette.border),
 );
 
@@ -383,7 +364,7 @@ BoxDecoration _dashboardCardDecoration(
           colors: [context.palette.surfaceRaised, context.palette.surface],
         )
       : null,
-  borderRadius: BorderRadius.circular(18),
+  borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
   border: Border.all(
     color: goldAccent ? context.palette.gold : context.palette.border,
   ),

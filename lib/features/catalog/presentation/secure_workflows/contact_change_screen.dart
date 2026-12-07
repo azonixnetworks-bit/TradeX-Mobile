@@ -257,7 +257,7 @@ class _ContactProgress extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(TradeXRadii.md),
         border: Border.all(color: palette.border),
       ),
       child: Row(
@@ -327,7 +327,7 @@ class _ContactStep extends StatelessWidget {
                   number,
                   style: TextStyle(
                     color: highlighted ? Colors.white : palette.secondaryText,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
         ),
@@ -336,8 +336,8 @@ class _ContactStep extends StatelessWidget {
           label,
           style: TextStyle(
             color: highlighted ? palette.goldText : palette.secondaryText,
-            fontSize: 10,
-            fontWeight: FontWeight.w800,
+            fontSize: 10 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.extraBold,
           ),
         ),
       ],

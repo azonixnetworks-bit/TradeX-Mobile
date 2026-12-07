@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'widgets/auth_form_components.dart';
 
+import 'package:tradex_mobile/core/theme/tradex_design_system.dart';
+import 'package:tradex_mobile/core/theme/tradex_colors.dart';
+
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({
     super.key,
@@ -87,7 +90,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           'Already have an account? ',
           style: TextStyle(
             color: const Color.fromARGB(255, 0, 0, 0),
-            fontSize: 14,
+            fontSize: TradeXTypography.bodyMedium,
           ),
         ),
         GestureDetector(
@@ -95,9 +98,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: const Text(
             'Sign In',
             style: TextStyle(
-              color: Color(0xFF916100),
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
+              color: TradeXColorTones.amber720,
+              fontSize: TradeXTypography.bodyMedium,
+              fontWeight: TradeXTypography.bold,
             ),
           ),
         ),
@@ -211,17 +214,17 @@ class _PasswordChecklist extends StatelessWidget {
                   check.$2 ? Icons.check_circle_rounded : Icons.circle_outlined,
                   size: 15,
                   color: check.$2
-                      ? const Color(0xFF18D77A)
-                      : const Color(0xFF344054),
+                      ? TradeXColorTones.teal530Variant1
+                      : TradeXColorTones.slate730Variant2,
                 ),
                 const SizedBox(width: 4),
                 Text(
                   check.$1,
                   style: TextStyle(
                     color: check.$2
-                        ? const Color(0xFF16834A)
-                        : const Color(0xFF344054),
-                    fontSize: 11,
+                        ? TradeXColorTones.teal700
+                        : TradeXColorTones.slate730Variant2,
+                    fontSize: TradeXTypography.caption,
                   ),
                 ),
               ],

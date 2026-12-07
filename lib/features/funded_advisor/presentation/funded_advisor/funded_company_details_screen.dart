@@ -34,8 +34,8 @@ class FundedCompanyDetailsScreen extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
+                          fontSize: TradeXTypography.headlineSmall,
+                          fontWeight: TradeXTypography.black,
                         ),
                       ),
                       const SizedBox(height: 5),
@@ -43,7 +43,7 @@ class FundedCompanyDetailsScreen extends StatelessWidget {
                         '${partner.challengeTypes.length} program option${partner.challengeTypes.length == 1 ? '' : 's'} · ${partner.accountSizes.length} account size${partner.accountSizes.length == 1 ? '' : 's'}',
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontSize: 12,
+                          fontSize: TradeXTypography.bodySmall,
                         ),
                       ),
                       if (partner.isFeatured) ...[
@@ -75,14 +75,14 @@ class FundedCompanyDetailsScreen extends StatelessWidget {
                     children: [
                       Text(
                         'No Trade Zone',
-                        style: TextStyle(fontWeight: FontWeight.w900),
+                        style: TextStyle(fontWeight: TradeXTypography.black),
                       ),
                       SizedBox(height: 3),
                       Text(
                         'View live high-impact news warnings and this company\'s official restrictions.',
                         style: TextStyle(
                           color: context.palette.secondaryText,
-                          fontSize: 12,
+                          fontSize: TradeXTypography.bodySmall,
                           height: 1.35,
                         ),
                       ),
@@ -107,7 +107,7 @@ class FundedCompanyDetailsScreen extends StatelessWidget {
                     child: Text(
                       partner.offerText!,
                       style: const TextStyle(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: TradeXTypography.extraBold,
                         height: 1.4,
                       ),
                     ),
@@ -250,7 +250,10 @@ class _LinkTile extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+            style: const TextStyle(
+              fontWeight: TradeXTypography.extraBold,
+              fontSize: TradeXTypography.bodySmall,
+            ),
           ),
         ],
       ),
@@ -283,7 +286,7 @@ class _ValueSection extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(fontWeight: FontWeight.w900),
+                style: const TextStyle(fontWeight: TradeXTypography.black),
               ),
             ),
           ],

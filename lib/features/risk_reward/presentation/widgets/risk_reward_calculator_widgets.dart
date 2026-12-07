@@ -116,7 +116,7 @@ class _InstrumentSearchFieldState extends State<_InstrumentSearchField> {
                   constraints: const BoxConstraints(maxHeight: 288),
                   decoration: BoxDecoration(
                     color: context.palette.surfaceRaised,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
                     border: Border.all(color: context.palette.border),
                     boxShadow: TradeXElevation.floating(
                       brightness: Theme.of(context).brightness,
@@ -141,7 +141,9 @@ class _InstrumentSearchFieldState extends State<_InstrumentSearchField> {
                           ),
                           title: Text(
                             item.symbol,
-                            style: const TextStyle(fontWeight: FontWeight.w800),
+                            style: const TextStyle(
+                              fontWeight: TradeXTypography.extraBold,
+                            ),
                           ),
                           subtitle: Text(
                             item.name,
@@ -200,7 +202,7 @@ class _LivePriceStatus extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 9, 6, 9),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(TradeXRadii.sm),
         border: Border.all(color: color.withValues(alpha: .35)),
       ),
       child: Row(
@@ -224,8 +226,8 @@ class _LivePriceStatus extends StatelessWidget {
               message,
               style: TextStyle(
                 color: color,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontSize: TradeXTypography.bodySmall,
+                fontWeight: TradeXTypography.bold,
               ),
             ),
           ),
@@ -326,7 +328,7 @@ class _StockSearchField extends StatelessWidget {
       child: Material(
         color: context.palette.surfaceRaised,
         elevation: 10,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520, maxHeight: 260),
           child: ListView.builder(
@@ -379,14 +381,14 @@ class _TradeSideControl extends StatelessWidget {
         color: active
             ? color.withValues(alpha: .15)
             : context.palette.surfaceRaised,
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
         border: Border.all(
           color: active ? color : context.palette.borderStrong,
         ),
       ),
       child: InkWell(
         onTap: enabled && onSelected != null ? () => onSelected!(value) : null,
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 13),
           child: Text(
@@ -394,7 +396,7 @@ class _TradeSideControl extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: context.palette.primaryText,
-              fontWeight: FontWeight.w900,
+              fontWeight: TradeXTypography.black,
             ),
           ),
         ),
@@ -431,7 +433,7 @@ class _CalculatorField extends StatelessWidget {
       onChanged: onChanged,
       style: TextStyle(
         color: context.palette.primaryText,
-        fontWeight: FontWeight.w700,
+        fontWeight: TradeXTypography.bold,
       ),
       decoration: _inputDecoration(context, label, icon),
     ),
@@ -481,7 +483,7 @@ class _AutoLeverageCard extends StatelessWidget {
           height: 44,
           decoration: BoxDecoration(
             color: TradeXColors.gold.withValues(alpha: .12),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(TradeXRadii.sm),
             border: Border.all(
               color: TradeXColors.goldSoft.withValues(alpha: .55),
             ),
@@ -498,7 +500,7 @@ class _AutoLeverageCard extends StatelessWidget {
             children: [
               const Text(
                 'Calculated Leverage',
-                style: TextStyle(fontWeight: FontWeight.w900),
+                style: TextStyle(fontWeight: TradeXTypography.black),
               ),
               const SizedBox(height: 3),
               Text(
@@ -507,7 +509,7 @@ class _AutoLeverageCard extends StatelessWidget {
                     : '${stopDistancePercent!.toStringAsFixed(2)}% stop distance • safety buffer included',
                 style: const TextStyle(
                   color: TradeXColors.secondaryText,
-                  fontSize: 12,
+                  fontSize: TradeXTypography.bodySmall,
                   height: 1.35,
                 ),
               ),
@@ -521,8 +523,8 @@ class _AutoLeverageCard extends StatelessWidget {
             color: leverage == null
                 ? TradeXColors.tertiaryText
                 : TradeXColors.goldBright,
-            fontSize: 25,
-            fontWeight: FontWeight.w900,
+            fontSize: 25 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.black,
           ),
         ),
       ],
@@ -572,7 +574,7 @@ class _StatusNotice extends StatelessWidget {
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
       color: context.palette.goldSoft,
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
       border: Border.all(color: context.palette.gold.withValues(alpha: .5)),
     ),
     child: Row(
@@ -604,7 +606,7 @@ class _ErrorNotice extends StatelessWidget {
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
       color: TradeXColors.error.withValues(alpha: .1),
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
       border: Border.all(color: TradeXColors.error.withValues(alpha: .7)),
     ),
     child: Row(
@@ -694,8 +696,8 @@ class _SectionTitle extends StatelessWidget {
     text,
     style: TextStyle(
       color: context.palette.primaryText,
-      fontSize: 18,
-      fontWeight: FontWeight.w900,
+      fontSize: 18 * TradeXTypography.scale,
+      fontWeight: TradeXTypography.black,
     ),
   );
 }
@@ -713,7 +715,10 @@ class _EmptyProviderState extends StatelessWidget {
         const SizedBox(height: 10),
         const Text(
           'Verified provider unavailable',
-          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
+          style: TextStyle(
+            fontWeight: TradeXTypography.black,
+            fontSize: 17 * TradeXTypography.scale,
+          ),
         ),
         const SizedBox(height: 6),
         Text(
@@ -759,7 +764,9 @@ class _JsonDetailCard extends StatelessWidget {
                       child: Text(
                         _displayValue(entry.value),
                         textAlign: TextAlign.right,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                        style: const TextStyle(
+                          fontWeight: TradeXTypography.bold,
+                        ),
                       ),
                     ),
                   ],
@@ -784,12 +791,12 @@ class _SideBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(TradeXRadii.lg),
         border: Border.all(color: color),
       ),
       child: Text(
         side.toUpperCase(),
-        style: TextStyle(color: color, fontWeight: FontWeight.w900),
+        style: TextStyle(color: color, fontWeight: TradeXTypography.black),
       ),
     );
   }
@@ -847,14 +854,16 @@ class _SavedCalculationTile extends StatelessWidget {
                   item.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                    fontWeight: TradeXTypography.extraBold,
+                  ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   '${item.type.replaceAll('_', ' ')}${item.createdAt == null ? '' : '  •  ${_shortDate(item.createdAt!)}'}',
                   style: const TextStyle(
                     color: TradeXColors.secondaryText,
-                    fontSize: 12,
+                    fontSize: TradeXTypography.bodySmall,
                   ),
                 ),
               ],
@@ -878,14 +887,16 @@ InputDecoration _inputDecoration(
   fillColor: context.palette.surfaceRaised,
   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
   enabledBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(14),
+    borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
     borderSide: BorderSide(color: context.palette.borderStrong),
   ),
   focusedBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(14),
+    borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
     borderSide: BorderSide(color: context.palette.goldText, width: 1.4),
   ),
-  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+  border: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
+  ),
 );
 
 Future<void> _open(BuildContext context, Widget screen) {

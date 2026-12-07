@@ -160,7 +160,9 @@ class _ZoomableAnalysisState extends State<_ZoomableAnalysis> {
     fit: StackFit.expand,
     children: [
       ClipRRect(
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(19)),
+        borderRadius: const BorderRadius.vertical(
+          bottom: Radius.circular(19 * TradeXRadii.scale),
+        ),
         child: InteractiveViewer(
           transformationController: _controller,
           minScale: 1,
@@ -259,7 +261,7 @@ class _TabButton extends StatelessWidget {
           color: selected
               ? context.palette.primaryButtonText
               : context.palette.primaryText,
-          fontWeight: FontWeight.w800,
+          fontWeight: TradeXTypography.extraBold,
         ),
       ),
     ),

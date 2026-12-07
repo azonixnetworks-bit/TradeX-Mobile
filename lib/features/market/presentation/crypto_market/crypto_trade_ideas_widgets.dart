@@ -121,7 +121,9 @@ class _CryptoTradeIdeasSectionState extends State<_CryptoTradeIdeasSection> {
                         color: index == _currentPage
                             ? TradeXColors.goldBright
                             : Colors.white.withValues(alpha: .22),
-                        borderRadius: BorderRadius.circular(99),
+                        borderRadius: BorderRadius.circular(
+                          99 * TradeXRadii.scale,
+                        ),
                       ),
                     ),
                     if (index < ideas.length - 1) const SizedBox(width: 5),
@@ -131,8 +133,8 @@ class _CryptoTradeIdeasSectionState extends State<_CryptoTradeIdeasSection> {
                     '${_currentPage + 1} / ${ideas.length}',
                     style: const TextStyle(
                       color: TradeXColors.secondaryText,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 10 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.extraBold,
                     ),
                   ),
                 ],
@@ -162,8 +164,8 @@ class _CryptoTradeIdeasMessage extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      color: const Color(0xFF101925),
-      borderRadius: BorderRadius.circular(18),
+      color: TradeXColorTones.blue900Variant2,
+      borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
       border: Border.all(color: Colors.white.withValues(alpha: .07)),
     ),
     child: Column(
@@ -202,9 +204,9 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final direction = idea.direction.toUpperCase();
     final directionColor = direction == 'BUY'
-        ? const Color(0xFF35D49A)
+        ? TradeXColorTones.teal480Variant2
         : direction == 'SELL'
-        ? const Color(0xFFFF626B)
+        ? TradeXColorTones.red310Variant1
         : TradeXColors.goldBright;
     final target = idea.targets.isEmpty ? '—' : idea.targets.first.price;
     final symbol = _tradeIdeaSymbol(idea.symbol);
@@ -226,18 +228,10 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
                     ),
                   ),
                 ),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
           child: Ink(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [TradeXColors.surfaceRaised, TradeXColors.surface],
-              ),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: directionColor.withValues(alpha: .35)),
-            ),
+            decoration: context.cardDecoration(accent: context.palette.gold),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -250,7 +244,7 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: directionColor.withValues(alpha: .13),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(TradeXRadii.lg),
                         border: Border.all(
                           color: directionColor.withValues(alpha: .45),
                         ),
@@ -259,8 +253,8 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
                         direction,
                         style: TextStyle(
                           color: directionColor,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w900,
+                          fontSize: 10 * TradeXTypography.scale,
+                          fontWeight: TradeXTypography.black,
                         ),
                       ),
                     ),
@@ -276,8 +270,8 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
                           color: position == 0
                               ? TradeXColors.goldBright
                               : TradeXColors.secondaryText,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w900,
+                          fontSize: 9 * TradeXTypography.scale,
+                          fontWeight: TradeXTypography.black,
                           letterSpacing: .5,
                         ),
                       ),
@@ -287,8 +281,8 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
                       idea.timeframe,
                       style: const TextStyle(
                         color: TradeXColors.secondaryText,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                        fontSize: TradeXTypography.caption,
+                        fontWeight: TradeXTypography.extraBold,
                       ),
                     ),
                   ],
@@ -300,8 +294,8 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 18 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 if (idea.instrumentName.isNotEmpty)
@@ -311,7 +305,7 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: TradeXColors.secondaryText,
-                      fontSize: 11,
+                      fontSize: TradeXTypography.caption,
                     ),
                   ),
                 const Spacer(),
@@ -332,7 +326,7 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
                             ? 'TARGET'
                             : idea.targets.first.label,
                         value: target,
-                        color: const Color(0xFF35D49A),
+                        color: TradeXColorTones.teal480Variant2,
                       ),
                     ),
                   ],
@@ -350,8 +344,8 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
                       'Open TradingView chart',
                       style: TextStyle(
                         color: TradeXColors.goldBright,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                        fontSize: TradeXTypography.caption,
+                        fontWeight: TradeXTypography.extraBold,
                       ),
                     ),
                     const Spacer(),
@@ -392,8 +386,8 @@ class _TradeIdeaValue extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(
           color: TradeXColors.secondaryText,
-          fontSize: 8,
-          fontWeight: FontWeight.w800,
+          fontSize: 8 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.extraBold,
           letterSpacing: .5,
         ),
       ),
@@ -404,8 +398,8 @@ class _TradeIdeaValue extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.w900,
+          fontSize: TradeXTypography.caption,
+          fontWeight: TradeXTypography.black,
         ),
       ),
     ],

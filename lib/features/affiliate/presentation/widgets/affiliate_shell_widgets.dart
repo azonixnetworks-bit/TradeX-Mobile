@@ -62,8 +62,8 @@ class AffiliateScaffold extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
+                    fontSize: TradeXTypography.headlineSmall,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
               )
@@ -86,11 +86,20 @@ class AffiliateScaffold extends StatelessWidget {
         if (!dashboardHeader) ...[
           Text(
             title,
-            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900),
+            style: const TextStyle(
+              fontSize: 28 * TradeXTypography.scale,
+              fontWeight: TradeXTypography.black,
+            ),
           ),
           const SizedBox(height: 4),
         ],
-        Text(subtitle, style: const TextStyle(color: _muted, fontSize: 14)),
+        Text(
+          subtitle,
+          style: const TextStyle(
+            color: _muted,
+            fontSize: TradeXTypography.bodyMedium,
+          ),
+        ),
         const SizedBox(height: 20),
         child,
       ],
@@ -186,7 +195,7 @@ class AffiliateHero extends StatelessWidget {
                   colors: [palette.surfaceRaised, palette.surface],
                 )
               : null,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(22 * TradeXRadii.scale),
           border: Border.all(color: palette.gold, width: 1.2),
           boxShadow: TradeXElevation.surface(
             brightness: Theme.of(context).brightness,
@@ -215,7 +224,7 @@ class AffiliateHero extends StatelessWidget {
                 height: compact ? 66 : 74,
                 decoration: BoxDecoration(
                   color: palette.goldSoft,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(TradeXRadii.lg),
                   border: Border.all(
                     color: palette.gold.withValues(alpha: .55),
                   ),
@@ -236,8 +245,8 @@ class AffiliateHero extends StatelessWidget {
                     'TURN',
                     style: TextStyle(
                       color: palette.goldText,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
+                      fontSize: TradeXTypography.titleLarge,
+                      fontWeight: TradeXTypography.black,
                       height: 1,
                     ),
                   ),
@@ -249,7 +258,7 @@ class AffiliateHero extends StatelessWidget {
                     style: TextStyle(
                       color: palette.primaryText,
                       fontSize: compact ? 18 : 21,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: TradeXTypography.black,
                       height: 1.05,
                     ),
                   ),
@@ -261,7 +270,7 @@ class AffiliateHero extends StatelessWidget {
                     style: TextStyle(
                       color: palette.goldText,
                       fontSize: compact ? 18 : 21,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: TradeXTypography.black,
                       height: 1.05,
                     ),
                   ),
@@ -314,7 +323,7 @@ class _DashboardMetricCard extends StatelessWidget {
     width: width,
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
       child: Container(
         height: 122,
         padding: const EdgeInsets.fromLTRB(15, 14, 12, 14),
@@ -329,7 +338,7 @@ class _DashboardMetricCard extends StatelessWidget {
                 height: 46,
                 decoration: BoxDecoration(
                   color: context.palette.goldSoft,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
                 ),
                 child: Icon(icon, color: context.palette.goldText, size: 25),
               ),
@@ -345,8 +354,8 @@ class _DashboardMetricCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 13 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.semibold,
                     ),
                   ),
                 ),
@@ -357,8 +366,8 @@ class _DashboardMetricCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: context.palette.primaryText,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 24 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 if (subtitle != null) ...[
@@ -369,7 +378,7 @@ class _DashboardMetricCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 11,
+                      fontSize: TradeXTypography.caption,
                     ),
                   ),
                 ],
@@ -394,7 +403,7 @@ class _CommissionRewardBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(18),
+    borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
     child: Container(
       height: 92,
       padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
@@ -406,7 +415,7 @@ class _CommissionRewardBanner extends StatelessWidget {
             height: 58,
             decoration: BoxDecoration(
               color: context.palette.goldSoft,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(TradeXRadii.md),
             ),
             child: Icon(
               Icons.card_giftcard_rounded,
@@ -426,8 +435,8 @@ class _CommissionRewardBanner extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: context.palette.primaryText,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 15 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -437,7 +446,7 @@ class _CommissionRewardBanner extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: context.palette.secondaryText,
-                    fontSize: 11.5,
+                    fontSize: 11.5 * TradeXTypography.scale,
                   ),
                 ),
               ],
@@ -496,13 +505,19 @@ class AffiliateMetricCard extends StatelessWidget {
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
+              style: const TextStyle(
+                fontSize: 24 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
+              ),
             ),
             if (subtitle != null) ...[
               const SizedBox(height: 4),
               Text(
                 subtitle!,
-                style: const TextStyle(color: _gold, fontSize: 12),
+                style: const TextStyle(
+                  color: _gold,
+                  fontSize: TradeXTypography.bodySmall,
+                ),
               ),
             ],
           ],
@@ -551,8 +566,8 @@ class ReferralLinkPanel extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: context.palette.primaryText,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 17 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.extraBold,
                     letterSpacing: 1.2,
                   ),
                 ),
@@ -573,7 +588,7 @@ class ReferralLinkPanel extends StatelessWidget {
               child: _ShareButton(
                 'WhatsApp',
                 Icons.chat_rounded,
-                const Color(0xFF25D366),
+                TradeXColorTones.green510,
                 onWhatsApp,
                 assetPath: _AffiliateAssets.whatsapp,
               ),
@@ -583,7 +598,7 @@ class ReferralLinkPanel extends StatelessWidget {
               child: _ShareButton(
                 'Telegram',
                 Icons.send_rounded,
-                const Color(0xFF229ED9),
+                TradeXColorTones.cyan510,
                 onTelegram,
               ),
             ),
@@ -633,7 +648,7 @@ class _ShareButton extends StatelessWidget {
     excludeSemantics: true,
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(TradeXRadii.sm),
       child: Container(
         constraints: const BoxConstraints(minHeight: 68),
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
@@ -646,7 +661,10 @@ class _ShareButton extends StatelessWidget {
             else
               SvgPicture.asset(assetPath!, width: 24, height: 24),
             const SizedBox(height: 5),
-            Text(label, style: const TextStyle(fontSize: 10)),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 10 * TradeXTypography.scale),
+            ),
           ],
         ),
       ),

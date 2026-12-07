@@ -85,16 +85,17 @@ void main() {
     );
     await tester.ensureVisible(reviewButton);
     final button = tester.widget<FilledButton>(reviewButton);
-    final palette = Theme.of(tester.element(reviewButton))
-        .extension<TradeXPalette>()!;
+    final theme = Theme.of(tester.element(reviewButton));
+    final palette = theme.extension<TradeXPalette>()!;
+    final style = theme.filledButtonTheme.style!.merge(button.style);
     expect(button.onPressed, isNull);
     expect(
-      button.style!.backgroundColor!.resolve({WidgetState.disabled}),
+      style.backgroundColor!.resolve({WidgetState.disabled}),
       palette.surfaceMuted,
     );
     expect(
-      button.style!.foregroundColor!.resolve({WidgetState.disabled}),
-      palette.secondaryText,
+      style.foregroundColor!.resolve({WidgetState.disabled}),
+      palette.tertiaryText,
     );
     await tester.ensureVisible(find.text('Two Step').first);
     await tester.tap(find.text('Two Step').first);

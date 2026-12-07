@@ -54,11 +54,17 @@ class CopyTradingLiveDashboardScreen extends StatelessWidget {
                 children: [
                   Text(
                     'Copy Trading Bot Health',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+                    style: TextStyle(
+                      fontSize: 17 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.black,
+                    ),
                   ),
                   Text(
                     'Bot telemetry endpoint unavailable',
-                    style: TextStyle(color: copyMuted, fontSize: 12),
+                    style: TextStyle(
+                      color: copyMuted,
+                      fontSize: TradeXTypography.bodySmall,
+                    ),
                   ),
                 ],
               ),

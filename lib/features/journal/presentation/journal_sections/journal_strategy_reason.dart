@@ -269,8 +269,8 @@ class _StrategyHeader extends StatelessWidget {
                   'Strategy & Reason',
                   style: TextStyle(
                     color: context.palette.primaryText,
-                    fontSize: 21,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 21 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 SizedBox(height: 2),
@@ -278,7 +278,7 @@ class _StrategyHeader extends StatelessWidget {
                   'Define your analysis and setup clearly',
                   style: TextStyle(
                     color: context.palette.secondaryText,
-                    fontSize: 12,
+                    fontSize: TradeXTypography.bodySmall,
                   ),
                 ),
               ],
@@ -320,13 +320,13 @@ class _TargetIcon extends StatelessWidget {
     decoration: BoxDecoration(
       shape: BoxShape.circle,
       gradient: const LinearGradient(
-        colors: [Color(0xFFE4BD61), Color(0xFFD4AF37)],
+        colors: [TradeXColorTones.amber360, TradeXColorTones.amber480],
       ),
       boxShadow: [
         BoxShadow(color: _strategyGold.withValues(alpha: .35), blurRadius: 16),
       ],
     ),
-    child: const Icon(Icons.adjust_rounded, color: Color(0xFF11151B)),
+    child: const Icon(Icons.adjust_rounded, color: TradeXColorTones.slate910),
   );
 }
 
@@ -340,7 +340,7 @@ class _TemplateLabel extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
       decoration: BoxDecoration(
         color: context.palette.surfaceMuted,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(TradeXRadii.sm),
         border: Border.all(color: _strategyGold.withValues(alpha: .45)),
       ),
       child: Row(
@@ -352,8 +352,8 @@ class _TemplateLabel extends StatelessWidget {
             'Template',
             style: TextStyle(
               color: context.palette.primaryText,
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
+              fontSize: TradeXTypography.caption,
+              fontWeight: TradeXTypography.extraBold,
             ),
           ),
         ],

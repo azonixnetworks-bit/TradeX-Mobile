@@ -330,8 +330,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                   : 'Verification code',
               style: TextStyle(
                 color: context.palette.secondaryText,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontSize: TradeXTypography.bodySmall,
+                fontWeight: TradeXTypography.bold,
               ),
             ),
             const SizedBox(height: 8),
@@ -342,8 +342,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     'TRX',
                     style: TextStyle(
                       color: TradeXColors.goldBright,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
+                      fontSize: TradeXTypography.titleLarge,
+                      fontWeight: TradeXTypography.black,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -445,7 +445,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                             color: _secondsRemaining > 0
                                 ? TradeXColors.tertiaryText
                                 : TradeXColors.goldBright,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: TradeXTypography.bold,
                           ),
                         ),
                 ),
@@ -492,8 +492,8 @@ class _OtpCodeField extends StatelessWidget {
     textAlign: TextAlign.center,
     style: TextStyle(
       color: context.palette.primaryText,
-      fontSize: 18,
-      fontWeight: FontWeight.w800,
+      fontSize: 18 * TradeXTypography.scale,
+      fontWeight: TradeXTypography.extraBold,
       letterSpacing: 2,
     ),
     textInputAction: TextInputAction.next,
@@ -509,11 +509,11 @@ class _OtpCodeField extends StatelessWidget {
       fillColor: context.palette.surfaceMuted,
       contentPadding: const EdgeInsets.symmetric(vertical: 14),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(10 * TradeXRadii.scale),
         borderSide: BorderSide(color: context.palette.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(10 * TradeXRadii.scale),
         borderSide: const BorderSide(
           color: TradeXColors.goldBright,
           width: 1.5,

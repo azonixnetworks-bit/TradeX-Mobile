@@ -14,7 +14,7 @@ class _CryptoSegmentSwitcher extends StatelessWidget {
     padding: const EdgeInsets.all(3),
     decoration: BoxDecoration(
       color: context.palette.surfaceMuted,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(22 * TradeXRadii.scale),
       border: Border.all(color: context.palette.border),
     ),
     child: Row(
@@ -49,7 +49,7 @@ class _SegmentChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(18),
+    borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
     child: AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -57,7 +57,7 @@ class _SegmentChoice extends StatelessWidget {
         color: selected
             ? TradeXColors.goldBright.withValues(alpha: .13)
             : Colors.transparent,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
       ),
       child: Text(
         label,
@@ -65,8 +65,8 @@ class _SegmentChoice extends StatelessWidget {
           color: selected
               ? TradeXColors.goldBright
               : TradeXColors.secondaryText,
-          fontSize: 11,
-          fontWeight: FontWeight.w900,
+          fontSize: TradeXTypography.caption,
+          fontWeight: TradeXTypography.black,
         ),
       ),
     ),
@@ -82,12 +82,18 @@ class _AllCryptoHeader extends StatelessWidget {
       Expanded(
         child: Text(
           'All Crypto Coins',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+          style: TextStyle(
+            fontSize: TradeXTypography.titleMedium,
+            fontWeight: TradeXTypography.black,
+          ),
         ),
       ),
       Text(
         '24h Volume  ⌄',
-        style: TextStyle(color: TradeXColors.secondaryText, fontSize: 10),
+        style: TextStyle(
+          color: TradeXColors.secondaryText,
+          fontSize: 10 * TradeXTypography.scale,
+        ),
       ),
     ],
   );
@@ -112,7 +118,7 @@ class _CryptoSearchSuggestions extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       color: context.palette.surfaceRaised,
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
       border: Border.all(color: context.palette.border),
       boxShadow: TradeXElevation.floating(
         brightness: Theme.of(context).brightness,
@@ -148,7 +154,7 @@ class _CryptoSearchSuggestions extends StatelessWidget {
                         : 'No coins found for "$query"',
                     style: const TextStyle(
                       color: TradeXColors.secondaryText,
-                      fontSize: 11,
+                      fontSize: TradeXTypography.caption,
                     ),
                   ),
                 ),
@@ -167,7 +173,7 @@ class _CryptoSearchSuggestions extends StatelessWidget {
                   const Divider(
                     height: 1,
                     indent: 55,
-                    color: Color(0xFF213149),
+                    color: TradeXColorTones.blue790,
                   ),
               ],
             ],
@@ -210,8 +216,8 @@ class _CryptoSearchSuggestionRow extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: context.palette.primaryText,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w900,
+                              fontSize: TradeXTypography.bodySmall,
+                              fontWeight: TradeXTypography.black,
                             ),
                           ),
                         ),
@@ -228,7 +234,7 @@ class _CryptoSearchSuggestionRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: context.palette.secondaryText,
-                        fontSize: 9,
+                        fontSize: 9 * TradeXTypography.scale,
                       ),
                     ),
                   ],
@@ -242,8 +248,8 @@ class _CryptoSearchSuggestionRow extends StatelessWidget {
                     asset.price > 0 ? _price(asset.price) : '—',
                     style: TextStyle(
                       color: context.palette.primaryText,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
+                      fontSize: TradeXTypography.caption,
+                      fontWeight: TradeXTypography.extraBold,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -251,8 +257,8 @@ class _CryptoSearchSuggestionRow extends StatelessWidget {
                     '${asset.changePercent >= 0 ? '+' : ''}${asset.changePercent.toStringAsFixed(2)}%',
                     style: TextStyle(
                       color: changeColor,
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 9.5 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.extraBold,
                     ),
                   ),
                 ],
@@ -332,7 +338,7 @@ class _CryptoCoinCarousel extends StatelessWidget {
                           'Swipe to load next 5 coins',
                           style: TextStyle(
                             color: TradeXColors.secondaryText,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: TradeXTypography.bold,
                           ),
                         ),
                       ],
@@ -406,7 +412,7 @@ class _CoinRow extends StatelessWidget {
                     ],
                   )
                 : null,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
             border: Border.all(color: context.palette.border),
             boxShadow: TradeXElevation.surface(
               brightness: Theme.of(context).brightness,
@@ -435,8 +441,8 @@ class _CoinRow extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: context.palette.primaryText,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w900,
+                              fontSize: 13 * TradeXTypography.scale,
+                              fontWeight: TradeXTypography.black,
                             ),
                           ),
                         ),
@@ -453,7 +459,7 @@ class _CoinRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: context.palette.secondaryText,
-                        fontSize: 9.5,
+                        fontSize: 9.5 * TradeXTypography.scale,
                       ),
                     ),
                   ],
@@ -484,8 +490,8 @@ class _CoinRow extends StatelessWidget {
                       softWrap: false,
                       style: TextStyle(
                         color: context.palette.primaryText,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w900,
+                        fontSize: TradeXTypography.bodySmall,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -493,8 +499,8 @@ class _CoinRow extends StatelessWidget {
                       '${asset.changePercent >= 0 ? '+' : ''}${asset.changePercent.toStringAsFixed(2)}%',
                       style: TextStyle(
                         color: changeColor,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w900,
+                        fontSize: TradeXTypography.caption,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                   ],
@@ -568,15 +574,15 @@ class _WatchlistActionIcon extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 3),
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              color: Color(0xFFE63F65),
+              color: TradeXColorTones.red430,
               shape: BoxShape.circle,
             ),
             child: Text(
               count > 99 ? '99+' : '$count',
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 8,
-                fontWeight: FontWeight.w900,
+                fontSize: 8 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
               ),
             ),
           ),
@@ -593,20 +599,22 @@ class _MarketSegmentBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final futures = segment == 'FUTURES';
-    final color = futures ? const Color(0xFFB98CFF) : const Color(0xFF42D7A4);
+    final color = futures
+        ? TradeXColorTones.violet230Variant1
+        : TradeXColorTones.teal450Variant1;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(TradeXRadii.lg),
         border: Border.all(color: color.withValues(alpha: .3)),
       ),
       child: Text(
         futures ? 'FUTURES' : 'SPOT',
         style: TextStyle(
           color: color,
-          fontSize: 7,
-          fontWeight: FontWeight.w900,
+          fontSize: 7 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.black,
           letterSpacing: .35,
         ),
       ),

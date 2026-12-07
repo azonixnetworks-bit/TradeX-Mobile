@@ -29,15 +29,7 @@ class _CurriculumModuleCard extends StatelessWidget {
         ? 0
         : ((completed / lessons.length) * 100).round();
     return Container(
-      decoration: BoxDecoration(
-        color: context.palette.surface,
-        borderRadius: TradeXRadii.card,
-        border: Border.all(color: context.palette.gold.withValues(alpha: .62)),
-        boxShadow: TradeXElevation.surface(
-          brightness: Theme.of(context).brightness,
-          palette: context.palette,
-        ),
-      ),
+      decoration: context.cardDecoration(accent: context.palette.gold),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
@@ -55,7 +47,9 @@ class _CurriculumModuleCard extends StatelessWidget {
                     height: 46,
                     decoration: BoxDecoration(
                       color: context.palette.goldSoft,
-                      borderRadius: BorderRadius.circular(13),
+                      borderRadius: BorderRadius.circular(
+                        13 * TradeXRadii.scale,
+                      ),
                     ),
                     child: Icon(
                       Icons.layers_outlined,
@@ -72,7 +66,7 @@ class _CurriculumModuleCard extends StatelessWidget {
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(
                                 color: context.palette.primaryText,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: TradeXTypography.black,
                               ),
                         ),
                         const SizedBox(height: 2),
@@ -90,7 +84,9 @@ class _CurriculumModuleCard extends StatelessWidget {
                             minHeight: 5,
                             color: context.palette.gold,
                             backgroundColor: context.palette.border,
-                            borderRadius: BorderRadius.circular(99),
+                            borderRadius: BorderRadius.circular(
+                              99 * TradeXRadii.scale,
+                            ),
                           ),
                         ],
                       ],
@@ -208,7 +204,7 @@ class _CurriculumLessonRow extends StatelessWidget {
                 'Completed',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: context.palette.success,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: TradeXTypography.extraBold,
                 ),
               )
             else if (inProgress)
@@ -216,7 +212,7 @@ class _CurriculumLessonRow extends StatelessWidget {
                 'Continue',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: context.palette.goldText,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: TradeXTypography.extraBold,
                 ),
               ),
           ],
@@ -288,7 +284,7 @@ class _ProgressSummary extends StatelessWidget {
       children: [
         const Text(
           'Overall Learning Progress',
-          style: TextStyle(fontWeight: FontWeight.w900),
+          style: TextStyle(fontWeight: TradeXTypography.black),
         ),
         const SizedBox(height: 10),
         LinearProgressIndicator(
@@ -316,14 +312,14 @@ class _StatusBadge extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
       border: Border.all(color: _gold),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(TradeXRadii.lg),
     ),
     child: Text(
       label,
       style: const TextStyle(
         color: _gold,
-        fontSize: 10,
-        fontWeight: FontWeight.w900,
+        fontSize: 10 * TradeXTypography.scale,
+        fontWeight: TradeXTypography.black,
       ),
     ),
   );
@@ -366,7 +362,7 @@ class _ErrorState extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: TradeXColors.secondaryText,
-              fontSize: 12,
+              fontSize: TradeXTypography.bodySmall,
             ),
           ),
           if (onRetry != null)

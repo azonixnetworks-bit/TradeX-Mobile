@@ -9,7 +9,9 @@ class _CoinTrendPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final random = math.Random(seed);
-    final color = positive ? const Color(0xFF20D8A0) : const Color(0xFFFF626B);
+    final color = positive
+        ? TradeXColorTones.teal510Variant2
+        : TradeXColorTones.red310Variant1;
     final path = Path();
     const points = 7;
     for (var index = 0; index < points; index++) {
@@ -105,8 +107,9 @@ class _MarketError extends StatelessWidget {
   );
 }
 
-Color _changeColor(double value) =>
-    value >= 0 ? const Color(0xFF35D49A) : const Color(0xFFFF626B);
+Color _changeColor(double value) => value >= 0
+    ? TradeXColorTones.teal480Variant2
+    : TradeXColorTones.red310Variant1;
 
 String _compact(double value) {
   if (value >= 1000000000000) {

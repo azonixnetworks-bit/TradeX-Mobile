@@ -55,8 +55,8 @@ class InvestmentAgreementsRiskScreen extends StatelessWidget {
                           'Risk acceptance',
                           style: TextStyle(
                             color: _investmentText,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 18 * TradeXTypography.scale,
+                            fontWeight: TradeXTypography.black,
                           ),
                         ),
                       ),
@@ -101,8 +101,8 @@ class InvestmentAgreementsRiskScreen extends StatelessWidget {
                           'Investment agreement',
                           style: TextStyle(
                             color: _investmentText,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 18 * TradeXTypography.scale,
+                            fontWeight: TradeXTypography.black,
                           ),
                         ),
                       ),
@@ -234,7 +234,7 @@ class _DocumentStep extends StatelessWidget {
         label,
         style: TextStyle(
           color: complete ? _investmentGreen : _investmentMuted,
-          fontWeight: FontWeight.w700,
+          fontWeight: TradeXTypography.bold,
         ),
       ),
     ],
@@ -288,7 +288,7 @@ class _RiskDisclosureList extends StatelessWidget {
               risk.$1,
               style: const TextStyle(
                 color: _investmentText,
-                fontWeight: FontWeight.w800,
+                fontWeight: TradeXTypography.extraBold,
               ),
             ),
             children: [

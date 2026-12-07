@@ -23,7 +23,7 @@ class _LiveStatusBanner extends StatelessWidget {
       color: error
           ? TradeXColors.error.withValues(alpha: .08)
           : TradeXColors.gold.withValues(alpha: .07),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(TradeXRadii.md),
       border: Border.all(
         color: error
             ? TradeXColors.error.withValues(alpha: .65)
@@ -44,7 +44,7 @@ class _LiveStatusBanner extends StatelessWidget {
             style: const TextStyle(
               color: TradeXColors.secondaryText,
               height: 1.35,
-              fontSize: 12,
+              fontSize: TradeXTypography.bodySmall,
             ),
           ),
         ),
@@ -86,8 +86,8 @@ class _LiveAgentHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: TradeXColors.primaryText,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                  fontSize: TradeXTypography.titleMedium,
+                  fontWeight: TradeXTypography.extraBold,
                 ),
               ),
               const SizedBox(height: 4),
@@ -95,8 +95,8 @@ class _LiveAgentHeader extends StatelessWidget {
                 state == 'active' ? '● Online · Live chat' : '● Connected',
                 style: const TextStyle(
                   color: TradeXColors.success,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                  fontSize: TradeXTypography.bodySmall,
+                  fontWeight: TradeXTypography.bold,
                 ),
               ),
             ],
@@ -138,8 +138,8 @@ class _LiveMessageBubble extends StatelessWidget {
                   : [TradeXColors.surfaceMuted, TradeXColors.surfaceRaised],
             ),
             borderRadius: BorderRadius.only(
-              topLeft: const Radius.circular(16),
-              topRight: const Radius.circular(16),
+              topLeft: const Radius.circular(TradeXRadii.md),
+              topRight: const Radius.circular(TradeXRadii.md),
               bottomLeft: Radius.circular(mine ? 16 : 4),
               bottomRight: Radius.circular(mine ? 4 : 16),
             ),
@@ -156,7 +156,7 @@ class _LiveMessageBubble extends StatelessWidget {
                   message.message,
                   style: const TextStyle(
                     color: TradeXColors.primaryText,
-                    fontSize: 14,
+                    fontSize: TradeXTypography.bodyMedium,
                     height: 1.4,
                   ),
                 ),
@@ -166,7 +166,7 @@ class _LiveMessageBubble extends StatelessWidget {
                 '$hour:$minute',
                 style: const TextStyle(
                   color: TradeXColors.tertiaryText,
-                  fontSize: 10,
+                  fontSize: 10 * TradeXTypography.scale,
                 ),
               ),
             ],
@@ -204,7 +204,9 @@ class _LiveComposer extends StatelessWidget {
       hintText: enabled ? 'Type your message…' : 'Conversation ended',
       filled: true,
       fillColor: TradeXColors.surfaceRaised,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
+      ),
       suffixIcon: IconButton(
         tooltip: 'Send message',
         onPressed: enabled && !sending ? onSend : null,

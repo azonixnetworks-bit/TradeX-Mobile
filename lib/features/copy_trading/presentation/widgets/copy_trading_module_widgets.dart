@@ -28,9 +28,18 @@ class _HomeMetric extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+            style: const TextStyle(
+              fontSize: TradeXTypography.titleLarge,
+              fontWeight: TradeXTypography.black,
+            ),
           ),
-          Text(label, style: const TextStyle(color: copyMuted, fontSize: 12)),
+          Text(
+            label,
+            style: const TextStyle(
+              color: copyMuted,
+              fontSize: TradeXTypography.bodySmall,
+            ),
+          ),
         ],
       ),
     ),
@@ -70,18 +79,24 @@ class _AccountCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 17 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 Text(
                   '${account.marketCategory} · ${account.accountNumberMasked}',
-                  style: const TextStyle(color: copyMuted, fontSize: 12),
+                  style: const TextStyle(
+                    color: copyMuted,
+                    fontSize: TradeXTypography.bodySmall,
+                  ),
                 ),
                 const SizedBox(height: 5),
                 const Text(
                   'cTrader Copy',
-                  style: TextStyle(color: copyGold, fontSize: 11),
+                  style: TextStyle(
+                    color: copyGold,
+                    fontSize: TradeXTypography.caption,
+                  ),
                 ),
               ],
             ),
@@ -116,11 +131,17 @@ class _QuickAction extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
+              Text(
+                title,
+                style: const TextStyle(fontWeight: TradeXTypography.black),
+              ),
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: const TextStyle(color: copyMuted, fontSize: 12),
+                style: const TextStyle(
+                  color: copyMuted,
+                  fontSize: TradeXTypography.bodySmall,
+                ),
               ),
             ],
           ),
@@ -150,7 +171,7 @@ class _MarketSelector extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.only(right: market == 'DERIV' ? 0 : 7),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(15 * TradeXRadii.scale),
                     onTap: () => onChanged(market),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 180),
@@ -158,16 +179,21 @@ class _MarketSelector extends StatelessWidget {
                       decoration: BoxDecoration(
                         gradient: selected
                             ? const LinearGradient(
-                                colors: [Color(0xFFFFD45B), Color(0xFFD79B00)],
+                                colors: [
+                                  TradeXColorTones.amber320Variant3,
+                                  TradeXColorTones.amber580Variant5,
+                                ],
                               )
                             : null,
                         color: selected
                             ? null
                             : Theme.of(context).colorScheme.surface,
-                        borderRadius: BorderRadius.circular(15),
+                        borderRadius: BorderRadius.circular(
+                          15 * TradeXRadii.scale,
+                        ),
                         border: Border.all(
                           color: selected
-                              ? const Color(0xFFD79B00)
+                              ? TradeXColorTones.amber580Variant5
                               : Theme.of(context).colorScheme.outlineVariant,
                         ),
                       ),
@@ -179,7 +205,9 @@ class _MarketSelector extends StatelessWidget {
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: context.palette.goldSoft,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(
+                                TradeXRadii.sm,
+                              ),
                             ),
                             child: Icon(
                               switch (market) {
@@ -195,8 +223,8 @@ class _MarketSelector extends StatelessWidget {
                           Text(
                             market[0] + market.substring(1).toLowerCase(),
                             style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                              fontSize: TradeXTypography.caption,
+                              fontWeight: TradeXTypography.extraBold,
                               color: selected
                                   ? Colors.black
                                   : Theme.of(context)
@@ -255,8 +283,8 @@ class _BrokerDirectoryCard extends StatelessWidget {
                     Text(
                       name,
                       style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 18 * TradeXTypography.scale,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -267,7 +295,10 @@ class _BrokerDirectoryCard extends StatelessWidget {
                     const SizedBox(height: 5),
                     const Text(
                       'TradeX configured · LIVE account required',
-                      style: TextStyle(color: copyGold, fontSize: 11),
+                      style: TextStyle(
+                        color: copyGold,
+                        fontSize: TradeXTypography.caption,
+                      ),
                     ),
                   ],
                 ),
@@ -358,9 +389,9 @@ class _VerificationSteps extends StatelessWidget {
                     '${index + 1}',
                     style: TextStyle(
                       color: active
-                          ? const Color(0xFF8A6200)
+                          ? TradeXColorTones.amber730Variant1
                           : Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                 ),
@@ -370,7 +401,7 @@ class _VerificationSteps extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: active ? copyGold : copyMuted,
-                    fontSize: 10,
+                    fontSize: 10 * TradeXTypography.scale,
                   ),
                 ),
               ],
@@ -464,13 +495,16 @@ class _TimelineRow extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 18),
           child: Text(
             title,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: const TextStyle(fontWeight: TradeXTypography.bold),
           ),
         ),
       ),
       Text(
         state.replaceAll('_', ' '),
-        style: TextStyle(color: active ? copyGold : copyMuted, fontSize: 11),
+        style: TextStyle(
+          color: active ? copyGold : copyMuted,
+          fontSize: TradeXTypography.caption,
+        ),
       ),
     ],
   );
@@ -491,7 +525,7 @@ class _ReadOnlyField extends StatelessWidget {
     padding: const EdgeInsets.all(13),
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
       border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
     ),
     child: Row(
@@ -504,9 +538,15 @@ class _ReadOnlyField extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(color: copyMuted, fontSize: 11),
+                style: const TextStyle(
+                  color: copyMuted,
+                  fontSize: TradeXTypography.caption,
+                ),
               ),
-              Text(value, style: const TextStyle(fontWeight: FontWeight.w800)),
+              Text(
+                value,
+                style: const TextStyle(fontWeight: TradeXTypography.extraBold),
+              ),
             ],
           ),
         ),
@@ -542,8 +582,8 @@ class _CompactAccountHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 18 * TradeXTypography.scale,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
               Text(
@@ -552,7 +592,10 @@ class _CompactAccountHeader extends StatelessWidget {
               ),
               const Text(
                 'cTrader Copy',
-                style: TextStyle(color: copyGold, fontSize: 11),
+                style: TextStyle(
+                  color: copyGold,
+                  fontSize: TradeXTypography.caption,
+                ),
               ),
             ],
           ),
@@ -594,7 +637,7 @@ class _SetupStep extends StatelessWidget {
               number,
               style: const TextStyle(
                 color: copyGold,
-                fontWeight: FontWeight.w900,
+                fontWeight: TradeXTypography.black,
               ),
             ),
           ),
@@ -608,11 +651,17 @@ class _SetupStep extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
+              Text(
+                title,
+                style: const TextStyle(fontWeight: TradeXTypography.black),
+              ),
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: const TextStyle(color: copyMuted, fontSize: 12),
+                style: const TextStyle(
+                  color: copyMuted,
+                  fontSize: TradeXTypography.bodySmall,
+                ),
               ),
             ],
           ),
@@ -636,7 +685,7 @@ class _TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(26),
+    borderRadius: BorderRadius.circular(26 * TradeXRadii.scale),
     onTap: onTap,
     child: AnimatedContainer(
       duration: const Duration(milliseconds: 180),
@@ -644,10 +693,10 @@ class _TabButton extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: selected
             ? const LinearGradient(
-                colors: [Color(0xFFFFDE67), Color(0xFFFFB913)],
+                colors: [TradeXColorTones.amber300, TradeXColorTones.amber460],
               )
             : null,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(26 * TradeXRadii.scale),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -658,7 +707,7 @@ class _TabButton extends StatelessWidget {
             label,
             style: TextStyle(
               color: selected ? Colors.black : copyMuted,
-              fontWeight: FontWeight.w900,
+              fontWeight: TradeXTypography.black,
             ),
           ),
         ],
@@ -676,10 +725,13 @@ class _UnavailableSetting extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     contentPadding: EdgeInsets.zero,
     leading: Icon(icon, color: copyGold),
-    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+    title: Text(
+      title,
+      style: const TextStyle(fontWeight: TradeXTypography.extraBold),
+    ),
     subtitle: const Text(
       'Backend endpoint unavailable',
-      style: TextStyle(color: copyMuted, fontSize: 11),
+      style: TextStyle(color: copyMuted, fontSize: TradeXTypography.caption),
     ),
     trailing: Switch(value: false, onChanged: null),
   );

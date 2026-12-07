@@ -226,12 +226,18 @@ class _ReferralStat extends StatelessWidget {
       const SizedBox(height: 5),
       Text(
         value,
-        style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900),
+        style: const TextStyle(
+          fontSize: 21 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.black,
+        ),
       ),
       Text(
         label,
         textAlign: TextAlign.center,
-        style: TextStyle(color: context.palette.secondaryText, fontSize: 11),
+        style: TextStyle(
+          color: context.palette.secondaryText,
+          fontSize: TradeXTypography.caption,
+        ),
       ),
     ],
   );
@@ -246,9 +252,9 @@ class _ShareReferralButton extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       gradient: LinearGradient(
-        colors: [context.palette.gold, const Color(0xFFB57A0A)],
+        colors: [context.palette.gold, TradeXColorTones.amber630Variant1],
       ),
-      borderRadius: BorderRadius.circular(15),
+      borderRadius: BorderRadius.circular(15 * TradeXRadii.scale),
     ),
     child: FilledButton.icon(
       onPressed: onPressed,
@@ -260,13 +266,7 @@ class _ShareReferralButton extends StatelessWidget {
         excludeFromSemantics: true,
       ),
       label: const Text('Share Referral Link'),
-      style: FilledButton.styleFrom(
-        backgroundColor: Colors.transparent,
-        shadowColor: Colors.transparent,
-        foregroundColor: context.palette.primaryButtonText,
-        minimumSize: const Size.fromHeight(54),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-      ),
+      style: context.overlayAction,
     ),
   );
 }
@@ -299,14 +299,16 @@ class ReferralTile extends StatelessWidget {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                    fontWeight: TradeXTypography.extraBold,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Joined ${_date(data['joined_at'])}',
                   style: TextStyle(
                     color: context.palette.secondaryText,
-                    fontSize: 12,
+                    fontSize: TradeXTypography.bodySmall,
                   ),
                 ),
               ],
@@ -325,7 +327,10 @@ class ReferralTile extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 '$sales ${sales == 1 ? 'sale' : 'sales'}',
-                style: TextStyle(color: context.palette.gold, fontSize: 11),
+                style: TextStyle(
+                  color: context.palette.gold,
+                  fontSize: TradeXTypography.caption,
+                ),
               ),
             ],
           ),

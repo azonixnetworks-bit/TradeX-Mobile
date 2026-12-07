@@ -53,7 +53,10 @@ class _InvestmentApplyScreenState extends State<InvestmentApplyScreen> {
                 const SizedBox(height: 12),
                 const Text(
                   'Complete KYC before investing',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                  style: TextStyle(
+                    fontSize: 18 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -80,7 +83,10 @@ class _InvestmentApplyScreenState extends State<InvestmentApplyScreen> {
           children: [
             const Text(
               'USDT TRC20 Investment',
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
+              style: TextStyle(
+                fontSize: 19 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
+              ),
             ),
             const SizedBox(height: 6),
             Text(
@@ -135,7 +141,10 @@ class _InvestmentApplyScreenState extends State<InvestmentApplyScreen> {
           children: [
             const Text(
               'Risk disclosure',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+              style: TextStyle(
+                fontSize: 17 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
+              ),
             ),
             const SizedBox(height: 8),
             for (final statement in widget.onboarding.riskStatements)
@@ -187,7 +196,10 @@ class _InvestmentApplyScreenState extends State<InvestmentApplyScreen> {
           children: [
             const Text(
               'Send USDT using TRC20 only',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+              style: TextStyle(
+                fontSize: 18 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
+              ),
             ),
             const SizedBox(height: 8),
             Text('Exact amount: ${_money(application.amount, 'USDT')}'),

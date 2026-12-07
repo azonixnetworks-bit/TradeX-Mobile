@@ -11,6 +11,8 @@ import '../domain/services/google_identity_service.dart';
 import '../domain/services/quick_unlock_service.dart';
 import 'quick_unlock_screen.dart';
 
+import 'package:tradex_mobile/core/theme/tradex_colors.dart';
+
 enum _LoginStage { method, credentials, totp, quickSetup }
 
 enum _LoginKind { email, google, mobile }
@@ -288,11 +290,15 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
     showSearch: true,
     favorite: const ['LK', 'IN', 'AE', 'GB', 'US'],
     countryListTheme: CountryListThemeData(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(22 * TradeXRadii.scale),
+      ),
       inputDecoration: InputDecoration(
         hintText: 'Search country or dialing code',
         prefixIcon: const Icon(Icons.search),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(TradeXRadii.sm),
+        ),
       ),
     ),
     onSelect: (country) => setState(() {
@@ -448,14 +454,16 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
                               duration: const Duration(milliseconds: 220),
                               child: Card(
                                 key: ValueKey(_stage),
-                                color: const Color(0xFFFFFFFF),
+                                color: TradeXLightColors.surface,
                                 elevation: 7,
-                                shadowColor: const Color(0xFF18213A)
+                                shadowColor: TradeXColorTones.blue840
                                     .withValues(alpha: .12),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(28),
+                                  borderRadius: BorderRadius.circular(
+                                    28 * TradeXRadii.scale,
+                                  ),
                                   side: const BorderSide(
-                                    color: Color(0xFFE7E9EE),
+                                    color: TradeXColorTones.slate80,
                                   ),
                                 ),
                                 child: Padding(
@@ -482,9 +490,9 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
                             const Text(
                               'SECURE • PRIVATE • PROTECTED',
                               style: TextStyle(
-                                color: Color(0xFFB87A05),
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
+                                color: TradeXColorTones.amber630Variant4,
+                                fontSize: 10 * TradeXTypography.scale,
+                                fontWeight: TradeXTypography.bold,
                                 letterSpacing: 2.2,
                               ),
                             ),
@@ -517,7 +525,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
         onPressed: _busy ? null : _startGoogle,
         icon: const Icon(Icons.g_mobiledata_rounded, size: 30),
         label: const Text('Continue with Google'),
-        style: _methodOutlinedButtonStyle,
+        style: context.authenticationMethod(primary: false),
       ),
       const SizedBox(height: 12),
       FilledButton.icon(
@@ -531,7 +539,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
               },
         icon: const Icon(Icons.mail_outline_rounded),
         label: const Text('Continue with Email'),
-        style: _methodFilledButtonStyle,
+        style: context.authenticationMethod(primary: true),
       ),
       const SizedBox(height: 12),
       OutlinedButton.icon(
@@ -545,7 +553,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
               },
         icon: const Icon(Icons.phone_android_rounded),
         label: const Text('Continue with Mobile'),
-        style: _methodOutlinedButtonStyle,
+        style: context.authenticationMethod(primary: false),
       ),
       const SizedBox(height: 12),
       SwitchListTile.adaptive(
@@ -708,7 +716,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
               : _kind == _LoginKind.mobile
               ? _loginWithMobile
               : _continueEmail,
-          style: _buttonStyle,
+
           child: _busy
               ? const SizedBox.square(
                   dimension: 20,
@@ -729,7 +737,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
         const Icon(
           Icons.verified_user_outlined,
           size: 46,
-          color: Color(0xFFD39A20),
+          color: TradeXColorTones.amber520Variant1,
         ),
         const SizedBox(height: 14),
         const Text(
@@ -796,7 +804,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
         FilledButton(
           key: const Key('verify_totp'),
           onPressed: _busy ? null : _verifyTotp,
-          style: _buttonStyle,
+
           child: _busy
               ? const SizedBox.square(
                   dimension: 22,
@@ -816,7 +824,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
         const Icon(
           Icons.fingerprint_rounded,
           size: 54,
-          color: Color(0xFFD39A20),
+          color: TradeXColorTones.amber520Variant1,
         ),
         const SizedBox(height: 12),
         const Text(
@@ -901,7 +909,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
         FilledButton(
           key: const Key('save_quick_unlock'),
           onPressed: _busy ? null : _saveQuickSetup,
-          style: _buttonStyle,
+
           child: Text(
             _enableFingerprint || _enablePin
                 ? 'Enable & Continue'
@@ -925,61 +933,32 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: Colors.redAccent,
-              fontWeight: FontWeight.w600,
+              fontWeight: TradeXTypography.semibold,
             ),
           ),
         );
 }
 
 const _titleStyle = TextStyle(
-  fontSize: 25,
-  fontWeight: FontWeight.w800,
+  fontSize: 25 * TradeXTypography.scale,
+  fontWeight: TradeXTypography.extraBold,
   letterSpacing: -.4,
 );
 const _heroTitleStyle = TextStyle(
-  color: Color(0xFF101827),
-  fontSize: 30,
-  fontWeight: FontWeight.w900,
+  color: TradeXColorTones.blue890Variant1,
+  fontSize: TradeXTypography.headlineLarge,
+  fontWeight: TradeXTypography.black,
   letterSpacing: -.8,
 );
 const _heroSubtitleStyle = TextStyle(
-  color: Color(0xFF68717F),
-  fontSize: 15,
+  color: TradeXColorTones.slate550,
+  fontSize: 15 * TradeXTypography.scale,
   height: 1.45,
 );
 const _subtitleStyle = TextStyle(
-  fontSize: 14,
+  fontSize: TradeXTypography.bodyMedium,
   height: 1.45,
-  color: Color(0xFF6C7482),
-);
-final _buttonStyle = ButtonStyle(
-  minimumSize: const WidgetStatePropertyAll(Size.fromHeight(52)),
-  shape: WidgetStatePropertyAll(
-    RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-  ),
-);
-final _methodOutlinedButtonStyle = ButtonStyle(
-  minimumSize: const WidgetStatePropertyAll(Size.fromHeight(64)),
-  foregroundColor: const WidgetStatePropertyAll(Color(0xFF7A5905)),
-  backgroundColor: const WidgetStatePropertyAll(Color(0xFFFAF8F1)),
-  textStyle: const WidgetStatePropertyAll(
-    TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-  ),
-  side: const WidgetStatePropertyAll(BorderSide(color: Color(0xFFD6D3CA))),
-  shape: WidgetStatePropertyAll(
-    RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
-  ),
-);
-final _methodFilledButtonStyle = ButtonStyle(
-  minimumSize: const WidgetStatePropertyAll(Size.fromHeight(64)),
-  foregroundColor: const WidgetStatePropertyAll(Color(0xFF17130A)),
-  backgroundColor: const WidgetStatePropertyAll(Color(0xFFE0B93F)),
-  textStyle: const WidgetStatePropertyAll(
-    TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-  ),
-  shape: WidgetStatePropertyAll(
-    RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
-  ),
+  color: TradeXColorTones.slate530,
 );
 
 class _BrandHeader extends StatelessWidget {
@@ -993,7 +972,7 @@ class _BrandHeader extends StatelessWidget {
         errorBuilder: (_, _, _) => const Icon(
           Icons.candlestick_chart_rounded,
           size: 54,
-          color: Color(0xFFD39A20),
+          color: TradeXColorTones.amber520Variant1,
         ),
       ),
     ],
@@ -1010,7 +989,11 @@ class _AuthBackground extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFF9FAFC), Color(0xFFF2F4F8), Color(0xFFF9FAFC)],
+          colors: [
+            TradeXColorTones.blue20,
+            TradeXColorTones.slate40Variant1,
+            TradeXColorTones.blue20,
+          ],
           stops: [0, .62, 1],
         ),
       ),
@@ -1024,7 +1007,7 @@ class _AuthBackdropPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final chart = Paint()
-      ..color = const Color(0xFFD8B454).withValues(alpha: .08)
+      ..color = TradeXColorTones.amber410Variant1.withValues(alpha: .08)
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
     final chartPath = Path()
@@ -1037,7 +1020,7 @@ class _AuthBackdropPainter extends CustomPainter {
     canvas.drawPath(chartPath, chart);
 
     final wave = Paint()
-      ..color = const Color(0xFFD6B767).withValues(alpha: .07)
+      ..color = TradeXColorTones.amber380.withValues(alpha: .07)
       ..style = PaintingStyle.fill;
     final wavePath = Path()
       ..moveTo(0, size.height)

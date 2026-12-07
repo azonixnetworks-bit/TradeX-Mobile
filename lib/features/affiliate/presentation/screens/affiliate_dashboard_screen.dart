@@ -398,7 +398,7 @@ class _DashboardBalanceCard extends StatelessWidget {
                 'Available Balance',
                 style: TextStyle(
                   color: context.palette.secondaryText,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: TradeXTypography.bold,
                 ),
               ),
               const SizedBox(height: 3),
@@ -412,8 +412,8 @@ class _DashboardBalanceCard extends StatelessWidget {
                 Text(
                   balance!,
                   style: const TextStyle(
-                    fontSize: 25,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 25 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
             ],

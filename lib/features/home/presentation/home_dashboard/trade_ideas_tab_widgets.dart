@@ -19,11 +19,11 @@ class _MarketFilterBar extends StatelessWidget {
           final selected = index == 0;
           return InkWell(
             onTap: () => onActionTap('${markets[index]} trade ideas'),
-            borderRadius: BorderRadius.circular(99),
+            borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
             child: Ink(
               padding: const EdgeInsets.symmetric(horizontal: 15),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(99),
+                borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
                 color: selected
                     ? TradeXColors.goldBright
                     : TradeXColors.surfaceRaised,
@@ -38,10 +38,10 @@ class _MarketFilterBar extends StatelessWidget {
                   markets[index],
                   style: TextStyle(
                     color: selected
-                        ? const Color(0xFF171308)
+                        ? TradeXColorTones.amber940Variant1
                         : TradeXColors.primaryText,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
+                    fontSize: TradeXTypography.bodySmall,
+                    fontWeight: TradeXTypography.extraBold,
                   ),
                 ),
               ),
@@ -84,7 +84,7 @@ class _ExpandedIdeaCard extends StatelessWidget {
         : TradeXColors.error;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(TradeXRadii.lg),
       child: Ink(
         padding: const EdgeInsets.all(16),
         decoration: _panelDecoration(context),
@@ -96,8 +96,8 @@ class _ExpandedIdeaCard extends StatelessWidget {
                   symbol,
                   style: const TextStyle(
                     color: TradeXColors.primaryText,
-                    fontSize: 19,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 19 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -156,7 +156,7 @@ class _ExpandedIdeaCard extends StatelessWidget {
                   'Updated moments ago',
                   style: TextStyle(
                     color: TradeXColors.secondaryText,
-                    fontSize: 11,
+                    fontSize: TradeXTypography.caption,
                   ),
                 ),
                 Spacer(),
@@ -190,7 +190,7 @@ class _IdeaValue extends StatelessWidget {
           label,
           style: const TextStyle(
             color: TradeXColors.secondaryText,
-            fontSize: 10,
+            fontSize: 10 * TradeXTypography.scale,
           ),
         ),
         const SizedBox(height: 3),
@@ -198,8 +198,8 @@ class _IdeaValue extends StatelessWidget {
           value,
           style: TextStyle(
             color: color ?? TradeXColors.primaryText,
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
+            fontSize: 13 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.extraBold,
           ),
         ),
       ],
@@ -219,15 +219,15 @@ class _SmallPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
         border: Border.all(color: color.withValues(alpha: .43)),
       ),
       child: Text(
         label,
         style: TextStyle(
           color: color,
-          fontSize: 9,
-          fontWeight: FontWeight.w900,
+          fontSize: 9 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.black,
         ),
       ),
     );

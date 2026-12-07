@@ -168,14 +168,14 @@ class _InvestmentTransactionsScreenState
                               transaction.type,
                               style: const TextStyle(
                                 color: _investmentText,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: TradeXTypography.black,
                               ),
                             ),
                             Text(
                               '${transaction.reference} · ${transaction.network ?? '—'} · ${_date(transaction.createdAt)}',
                               style: const TextStyle(
                                 color: _investmentMuted,
-                                fontSize: 12,
+                                fontSize: TradeXTypography.bodySmall,
                               ),
                             ),
                           ],
@@ -188,7 +188,7 @@ class _InvestmentTransactionsScreenState
                             _money(transaction.amount, transaction.currency),
                             style: const TextStyle(
                               color: _investmentText,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: TradeXTypography.black,
                             ),
                           ),
                           const SizedBox(height: 5),
@@ -229,8 +229,8 @@ class _InvestmentTransactionsScreenState
                       transaction.reference,
                       style: const TextStyle(
                         color: _investmentText,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
+                        fontSize: TradeXTypography.titleLarge,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                   ),
@@ -260,7 +260,7 @@ class _InvestmentTransactionsScreenState
                     transaction.reference,
                     style: const TextStyle(
                       color: _investmentText,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: TradeXTypography.extraBold,
                     ),
                   ),
                   if (transaction.referenceCopyAllowed)
@@ -278,7 +278,10 @@ class _InvestmentTransactionsScreenState
               ),
               const Text(
                 'Sensitive IDs and wallet addresses are masked by default.',
-                style: TextStyle(color: _investmentMuted, fontSize: 12),
+                style: TextStyle(
+                  color: _investmentMuted,
+                  fontSize: TradeXTypography.bodySmall,
+                ),
               ),
             ],
           ),

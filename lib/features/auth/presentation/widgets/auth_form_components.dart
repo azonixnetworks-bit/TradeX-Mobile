@@ -124,9 +124,9 @@ class TradeXAuthPage extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: textTheme.headlineMedium?.copyWith(
                                   color: highContrastText
-                                      ? const Color(0xFF111827)
+                                      ? TradeXColorTones.blue890Variant2
                                       : null,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: TradeXTypography.extraBold,
                                   letterSpacing: -.4,
                                 ),
                               ),
@@ -148,7 +148,7 @@ class TradeXAuthPage extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: textTheme.bodyMedium?.copyWith(
                             color: highContrastText
-                                ? const Color(0xFF344054)
+                                ? TradeXColorTones.slate730Variant2
                                 : palette.secondaryText,
                           ),
                         ),
@@ -164,10 +164,10 @@ class TradeXAuthPage extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: highContrastText
-                                ? const Color(0xFF344054)
+                                ? TradeXColorTones.slate730Variant2
                                 : palette.goldText,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 10 * TradeXTypography.scale,
+                            fontWeight: TradeXTypography.semibold,
                             letterSpacing: 3.1,
                           ),
                         ),
@@ -206,34 +206,10 @@ class TradeXAuthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        gradient: context.isDarkMode
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [palette.surfaceRaised, palette.surface],
-              )
-            : null,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: context.isDarkMode ? palette.borderStrong : palette.border,
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(
-              alpha: context.isDarkMode ? .2 : .07,
-            ),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
+      decoration: context.cardDecoration(),
       child: child,
     );
   }
@@ -302,22 +278,24 @@ class TradeXAuthField extends StatelessWidget {
       textCapitalization: textCapitalization,
       cursorColor: palette.goldText,
       style: TextStyle(
-        color: highContrastText ? const Color(0xFF182230) : palette.primaryText,
-        fontSize: 14,
+        color: highContrastText
+            ? TradeXColorTones.blue860Variant2
+            : palette.primaryText,
+        fontSize: TradeXTypography.bodyMedium,
       ),
       decoration: InputDecoration(
         counterText: '',
         labelText: label,
         labelStyle: TextStyle(
           color: highContrastText
-              ? const Color(0xFF344054)
+              ? TradeXColorTones.slate730Variant2
               : palette.secondaryText,
           fontWeight: highContrastText ? FontWeight.w600 : null,
         ),
         floatingLabelStyle: highContrastText
             ? const TextStyle(
-                color: Color(0xFF344054),
-                fontWeight: FontWeight.w600,
+                color: TradeXColorTones.slate730Variant2,
+                fontWeight: TradeXTypography.semibold,
               )
             : null,
         prefixIcon: Icon(icon, color: palette.goldText, size: 21),
@@ -325,8 +303,8 @@ class TradeXAuthField extends StatelessWidget {
         hintText: hintText,
         prefixStyle: const TextStyle(
           color: TradeXColors.goldBright,
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
+          fontSize: TradeXTypography.bodyMedium,
+          fontWeight: TradeXTypography.bold,
         ),
         suffixIcon: suffixIcon,
         filled: true,
@@ -336,26 +314,29 @@ class TradeXAuthField extends StatelessWidget {
           vertical: 17,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
           borderSide: BorderSide(color: palette.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
           borderSide: BorderSide(color: palette.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
           borderSide: BorderSide(color: palette.goldText, width: 1.3),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
           borderSide: const BorderSide(color: TradeXColors.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
           borderSide: const BorderSide(color: TradeXColors.error, width: 1.3),
         ),
-        errorStyle: const TextStyle(color: TradeXColors.error, fontSize: 11),
+        errorStyle: const TextStyle(
+          color: TradeXColors.error,
+          fontSize: TradeXTypography.caption,
+        ),
       ),
     );
   }
@@ -376,64 +357,28 @@ class TradeXGoldButton extends StatelessWidget {
   final IconData icon;
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 56,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [
-              Color(0xFFFFD760),
-              TradeXColors.goldBright,
-              Color(0xFFF0A500),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(15),
-          boxShadow: [
-            BoxShadow(
-              color: TradeXColors.goldBright.withValues(alpha: 0.22),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: FilledButton(
+      onPressed: loading ? null : onPressed,
+      child: loading
+          ? SizedBox.square(
+              dimension: 23,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.3,
+                color: context.palette.secondaryText,
+              ),
+            )
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(child: Text(label)),
+                const SizedBox(width: 9),
+                Icon(icon, size: 21),
+              ],
             ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: loading ? null : onPressed,
-            borderRadius: BorderRadius.circular(15),
-            child: Center(
-              child: loading
-                  ? const SizedBox(
-                      width: 23,
-                      height: 23,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.3,
-                        color: Colors.black,
-                      ),
-                    )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          label,
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(width: 9),
-                        Icon(icon, color: Colors.black, size: 21),
-                      ],
-                    ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+    ),
+  );
 }
 
 class TradeXErrorBanner extends StatelessWidget {
@@ -448,7 +393,7 @@ class TradeXErrorBanner extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: TradeXColors.error.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(10 * TradeXRadii.scale),
         border: Border.all(color: TradeXColors.error.withValues(alpha: 0.35)),
       ),
       child: Row(
@@ -462,7 +407,10 @@ class TradeXErrorBanner extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(color: TradeXColors.error, fontSize: 12),
+              style: const TextStyle(
+                color: TradeXColors.error,
+                fontSize: TradeXTypography.bodySmall,
+              ),
             ),
           ),
         ],
@@ -488,7 +436,7 @@ class TradeXInfoBanner extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: TradeXColors.gold.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(10 * TradeXRadii.scale),
         border: Border.all(color: TradeXColors.gold.withValues(alpha: 0.22)),
       ),
       child: Row(
@@ -501,7 +449,7 @@ class TradeXInfoBanner extends StatelessWidget {
               message,
               style: const TextStyle(
                 color: TradeXColors.secondaryText,
-                fontSize: 12,
+                fontSize: TradeXTypography.bodySmall,
                 height: 1.4,
               ),
             ),

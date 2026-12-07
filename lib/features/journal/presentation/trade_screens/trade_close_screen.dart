@@ -76,7 +76,12 @@ class _TradeJournalCloseScreenState extends State<TradeJournalCloseScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [context.palette.background, context.palette.surfaceMuted],
+          colors: [
+            context.palette.background,
+            context.isDarkMode
+                ? context.palette.surfaceMuted
+                : context.palette.background,
+          ],
         ),
       ),
       child: FutureBuilder<({TradeJournalMeta meta, TradeJournalEntry entry})>(
@@ -184,7 +189,7 @@ class _TradeJournalCloseScreenState extends State<TradeJournalCloseScreen> {
             padding: const EdgeInsets.all(13),
             decoration: BoxDecoration(
               color: closeTradeGold.withValues(alpha: .08),
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
               border: Border.all(color: closeTradeGold.withValues(alpha: .45)),
             ),
             child: const Row(
@@ -194,7 +199,10 @@ class _TradeJournalCloseScreenState extends State<TradeJournalCloseScreen> {
                 Expanded(
                   child: Text(
                     'This trade is not currently eligible to be closed.',
-                    style: TextStyle(color: closeTradeMuted, fontSize: 12),
+                    style: TextStyle(
+                      color: closeTradeMuted,
+                      fontSize: TradeXTypography.bodySmall,
+                    ),
                   ),
                 ),
               ],

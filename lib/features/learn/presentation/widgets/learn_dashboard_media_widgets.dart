@@ -33,7 +33,7 @@ class CourseThumbnail extends StatelessWidget {
           )
         : const _TradingThumbnailFallback();
     final image = ClipRRect(
-      borderRadius: BorderRadius.circular(15),
+      borderRadius: BorderRadius.circular(15 * TradeXRadii.scale),
       child: SizedBox(
         width: width,
         height: isCourseBanner ? null : height,
@@ -102,15 +102,15 @@ class CourseThumbnail extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: learnBackground.withValues(alpha: .88),
-                    borderRadius: BorderRadius.circular(99),
+                    borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
                     border: Border.all(color: learnBorder),
                   ),
                   child: Text(
                     _duration(durationSeconds),
                     style: const TextStyle(
                       color: learnText,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 9 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.extraBold,
                     ),
                   ),
                 ),
@@ -158,14 +158,17 @@ class LearningEmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: learnText,
-                fontWeight: FontWeight.w900,
+                fontWeight: TradeXTypography.black,
               ),
             ),
             const SizedBox(height: 5),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: learnMuted, fontSize: 11.5),
+              style: const TextStyle(
+                color: learnMuted,
+                fontSize: 11.5 * TradeXTypography.scale,
+              ),
             ),
             if (action != null) ...[
               const SizedBox(height: 10),
@@ -189,13 +192,17 @@ class _LearningBadge extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
     decoration: BoxDecoration(
       color: color.withValues(alpha: .1),
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
       border: Border.all(color: color),
     ),
     child: Text(
       label.toUpperCase(),
       maxLines: 1,
-      style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w900),
+      style: TextStyle(
+        color: color,
+        fontSize: 9 * TradeXTypography.scale,
+        fontWeight: TradeXTypography.black,
+      ),
     ),
   );
 }
@@ -212,7 +219,13 @@ class _CourseMeta extends StatelessWidget {
     children: [
       Icon(icon, size: 14, color: learnMuted),
       const SizedBox(width: 4),
-      Text(label, style: const TextStyle(color: learnMuted, fontSize: 9.5)),
+      Text(
+        label,
+        style: const TextStyle(
+          color: learnMuted,
+          fontSize: 9.5 * TradeXTypography.scale,
+        ),
+      ),
     ],
   );
 }
@@ -222,7 +235,7 @@ class _TradingThumbnailFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    color: const Color(0xFFFFFBF2),
+    color: TradeXColorTones.amber30,
     child: Stack(
       fit: StackFit.expand,
       children: [
@@ -237,9 +250,9 @@ class _TradingThumbnailFallback extends StatelessWidget {
             child: Text(
               'TradeX',
               style: TextStyle(
-                color: Color(0xFF292720),
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
+                color: TradeXColorTones.amber860,
+                fontSize: TradeXTypography.titleMedium,
+                fontWeight: TradeXTypography.black,
                 fontStyle: FontStyle.italic,
               ),
             ),

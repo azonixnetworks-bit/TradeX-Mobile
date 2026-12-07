@@ -72,9 +72,9 @@ class _SupportScaffold extends StatelessWidget {
                           eyebrow!,
                           style: TextStyle(
                             color: palette.goldText,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: TradeXTypography.extraBold,
                             letterSpacing: 3,
-                            fontSize: 11,
+                            fontSize: TradeXTypography.caption,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -82,7 +82,7 @@ class _SupportScaffold extends StatelessWidget {
                       Text(
                         title,
                         style: textTheme.headlineLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: TradeXTypography.extraBold,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -135,8 +135,8 @@ class _SupportActionCard extends StatelessWidget {
             title,
             style: TextStyle(
               color: palette.primaryText,
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
+              fontSize: 18 * TradeXTypography.scale,
+              fontWeight: TradeXTypography.black,
             ),
           ),
           const SizedBox(height: 6),
@@ -145,7 +145,7 @@ class _SupportActionCard extends StatelessWidget {
             style: TextStyle(
               color: palette.secondaryText,
               height: 1.35,
-              fontSize: 12,
+              fontSize: TradeXTypography.bodySmall,
             ),
           ),
           const SizedBox(height: 14),
@@ -167,26 +167,10 @@ class _SupportPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     return Container(
       width: double.infinity,
       padding: padding,
-      decoration: BoxDecoration(
-        color: palette.surface,
-        gradient: context.isDarkMode
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [palette.surfaceRaised, palette.surface],
-              )
-            : null,
-        borderRadius: TradeXRadii.card,
-        border: Border.all(color: palette.border),
-        boxShadow: TradeXElevation.surface(
-          brightness: Theme.of(context).brightness,
-          palette: palette,
-        ),
-      ),
+      decoration: context.cardDecoration(),
       child: child,
     );
   }
@@ -201,7 +185,7 @@ class _SupportUnavailableBanner extends StatelessWidget {
     padding: EdgeInsets.all(compact ? 12 : 14),
     decoration: BoxDecoration(
       color: TradeXColors.warning.withValues(alpha: .08),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
       border: Border.all(color: TradeXColors.warning.withValues(alpha: .45)),
     ),
     child: Row(
@@ -254,7 +238,7 @@ class _SupportUnavailableField extends StatelessWidget {
                 label,
                 style: TextStyle(
                   color: context.palette.primaryText,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: TradeXTypography.extraBold,
                 ),
               ),
               const SizedBox(height: 3),
@@ -262,7 +246,7 @@ class _SupportUnavailableField extends StatelessWidget {
                 helper,
                 style: TextStyle(
                   color: context.palette.secondaryText,
-                  fontSize: 11,
+                  fontSize: TradeXTypography.caption,
                 ),
               ),
             ],
@@ -299,8 +283,8 @@ class _UnavailableContent extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: context.palette.primaryText,
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
+            fontSize: 18 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.black,
           ),
         ),
         const SizedBox(height: 7),
@@ -340,7 +324,7 @@ class _SupportListTile extends StatelessWidget {
     color: Colors.transparent,
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
       child: _SupportPanel(
         padding: const EdgeInsets.all(13),
         child: Row(
@@ -355,14 +339,14 @@ class _SupportListTile extends StatelessWidget {
                     title,
                     style: TextStyle(
                       color: context.palette.primaryText,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: TradeXTypography.extraBold,
                     ),
                   ),
                   Text(
                     subtitle,
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 11,
+                      fontSize: TradeXTypography.caption,
                     ),
                   ),
                 ],
@@ -396,14 +380,17 @@ class _SupportMetric extends StatelessWidget {
         value,
         style: TextStyle(
           color: context.palette.primaryText,
-          fontSize: 19,
-          fontWeight: FontWeight.w900,
+          fontSize: 19 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.black,
         ),
       ),
       Text(
         label,
         textAlign: TextAlign.center,
-        style: TextStyle(color: context.palette.secondaryText, fontSize: 10),
+        style: TextStyle(
+          color: context.palette.secondaryText,
+          fontSize: 10 * TradeXTypography.scale,
+        ),
       ),
     ],
   );
@@ -420,15 +407,18 @@ class _QueueMetric extends StatelessWidget {
         value,
         style: TextStyle(
           color: context.palette.primaryText,
-          fontSize: 24,
-          fontWeight: FontWeight.w900,
+          fontSize: 24 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.black,
         ),
       ),
       const SizedBox(height: 4),
       Text(
         label,
         textAlign: TextAlign.center,
-        style: TextStyle(color: context.palette.secondaryText, fontSize: 10),
+        style: TextStyle(
+          color: context.palette.secondaryText,
+          fontSize: 10 * TradeXTypography.scale,
+        ),
       ),
     ],
   );
@@ -467,7 +457,7 @@ class _SupportSearchField extends StatelessWidget {
         filled: true,
         fillColor: palette.surfaceMuted,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(TradeXRadii.md),
           borderSide: BorderSide(color: palette.border),
         ),
       ),
@@ -504,7 +494,7 @@ class _SupportTextField extends StatelessWidget {
         filled: true,
         fillColor: palette.surfaceMuted,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(15 * TradeXRadii.scale),
           borderSide: BorderSide(color: palette.border),
         ),
       ),
@@ -527,7 +517,7 @@ class _SelectedAttachment extends StatelessWidget {
     child: Row(
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(10 * TradeXRadii.scale),
           child: Image.memory(bytes, width: 62, height: 62, fit: BoxFit.cover),
         ),
         const SizedBox(width: 12),
@@ -561,43 +551,24 @@ class _GoldButton extends StatelessWidget {
   final String? icon;
   final bool compact;
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: TradeXGradients.primaryGold,
-      borderRadius: TradeXRadii.control,
-      boxShadow: [
-        BoxShadow(
-          color: TradeXColors.goldBright.withValues(alpha: .18),
-          blurRadius: 16,
-        ),
-      ],
-    ),
-    child: FilledButton(
-      onPressed: onPressed,
-      style: FilledButton.styleFrom(
-        backgroundColor: Colors.transparent,
-        shadowColor: Colors.transparent,
-        foregroundColor: Colors.black,
-        minimumSize: Size.fromHeight(compact ? 44 : 54),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (icon != null) ...[
-            SupportSvgIcon(icon!, size: 20, color: Colors.black),
-            const SizedBox(width: 8),
-          ],
-          Flexible(
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w900),
-            ),
+  Widget build(BuildContext context) => FilledButton(
+    onPressed: onPressed,
+    style: compact ? context.compactPrimary : null,
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (icon != null) ...[
+          SupportSvgIcon(
+            icon!,
+            size: 20,
+            color: context.palette.primaryButtonText,
           ),
-          const SizedBox(width: 7),
-          const Icon(Icons.arrow_forward_rounded, size: 19),
+          const SizedBox(width: 8),
         ],
-      ),
+        Flexible(child: Text(label, textAlign: TextAlign.center)),
+        const SizedBox(width: 7),
+        const Icon(Icons.arrow_forward_rounded, size: 19),
+      ],
     ),
   );
 }
@@ -650,10 +621,7 @@ class _BackButton extends StatelessWidget {
       tooltip: 'Back',
       onPressed: onTap,
       icon: const SupportSvgIcon('arrow_left.svg'),
-      style: IconButton.styleFrom(
-        minimumSize: const Size(48, 48),
-        side: BorderSide(color: TradeXColors.gold.withValues(alpha: .4)),
-      ),
+      style: context.surfaceIcon,
     ),
   );
 }
@@ -670,16 +638,7 @@ class _SectionHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Expanded(
-        child: Text(
-          title,
-          style: TextStyle(
-            color: context.palette.primaryText,
-            fontSize: 19,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-      ),
+      Expanded(child: Text(title, style: context.sectionHeading)),
       TextButton(onPressed: onTap, child: Text(action)),
     ],
   );
@@ -707,7 +666,7 @@ class _FilterChip extends StatelessWidget {
       side: BorderSide(color: selected ? palette.gold : palette.borderStrong),
       labelStyle: TextStyle(
         color: selected ? palette.primaryButtonText : palette.primaryText,
-        fontWeight: FontWeight.w700,
+        fontWeight: TradeXTypography.bold,
       ),
     );
   }
@@ -727,13 +686,13 @@ class _TabButton extends StatelessWidget {
     final palette = context.palette;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(TradeXRadii.sm),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 5),
         decoration: BoxDecoration(
           color: selected ? palette.goldSoft : palette.surfaceRaised,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(TradeXRadii.sm),
           border: Border.all(
             color: selected ? palette.gold : palette.borderStrong,
           ),
@@ -745,8 +704,8 @@ class _TabButton extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: selected ? palette.goldText : palette.secondaryText,
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
+            fontSize: TradeXTypography.caption,
+            fontWeight: TradeXTypography.extraBold,
           ),
         ),
       ),
@@ -771,7 +730,9 @@ class _DisabledComposer extends StatelessWidget {
       ),
       filled: true,
       fillColor: context.palette.surfaceRaised,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
+      ),
     ),
   );
 }

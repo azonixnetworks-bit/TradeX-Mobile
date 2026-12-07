@@ -26,8 +26,8 @@ class _Header extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: palette.primaryText,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 18 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
               ),
@@ -54,7 +54,7 @@ class _Header extends StatelessWidget {
                       '${_displayCategory(idea.category)}  •  ${idea.timeframe}',
                       style: TextStyle(
                         color: palette.secondaryText,
-                        fontSize: 12,
+                        fontSize: TradeXTypography.bodySmall,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -64,8 +64,8 @@ class _Header extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: palette.primaryText,
-                        fontSize: 27,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 27 * TradeXTypography.scale,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                     Text(
@@ -91,8 +91,8 @@ class _Header extends StatelessWidget {
                   idea.direction,
                   style: TextStyle(
                     color: accent,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 16,
+                    fontWeight: TradeXTypography.black,
+                    fontSize: TradeXTypography.titleMedium,
                   ),
                 ),
               ),

@@ -27,116 +27,52 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
 
   String _market = 'CRYPTO';
   String _stockRegion = 'INTERNATIONAL';
-  List<_HomeScreenerQuote> _quotes = const [];
+  late final _cache = _HomeScreenerCubit(widget.apiClient);
+  (String, String) get _marketKey =>
+      (_market, _market == 'STOCKS' ? _stockRegion : '');
   final ScrollController _marketTabsController = ScrollController();
   Timer? _timer;
   Timer? _searchDebounce;
   final _searchController = TextEditingController();
   String _search = '';
+  double _horizontalDragDistance = 0;
 
   void _changeSearch(String value) {
     final search = value.trim().toUpperCase();
     if (search == _search) return;
     _searchDebounce?.cancel();
-    setState(() {
-      _search = search;
-      _resetCatalog();
-    });
+    setState(() => _search = search);
     _searchDebounce = Timer(const Duration(milliseconds: 300), () {
       _searchDebounce = null;
-      _fetchCatalog();
+      unawaited(_loadCatalog());
     });
   }
 
-  final _catalog = <String, _HomeScreenerQuote>{};
-  int _catalogGeneration = 0;
-  int _page = 1;
-  String _segment = 'SPOT';
-  bool _more = true;
-  bool _fetchingCatalog = false;
-  bool _catalogFailed = false;
-
-  void _resetCatalog() {
-    _catalogGeneration++;
-    _catalog.clear();
-    _page = 1;
-    _segment = 'SPOT';
-    _more = true;
-    _fetchingCatalog = false;
-    _catalogFailed = false;
-    _updatedAt = null;
+  Future<void> _loadCatalog({bool nextPage = false}) {
+    if (_searchDebounce?.isActive == true) return Future<void>.value();
+    return _cache.loadCatalog(_marketKey, _search, nextPage: nextPage);
   }
-
-  Future<void> _fetchCatalog() async {
-    if (_fetchingCatalog || !_more || _searchDebounce?.isActive == true) return;
-    final generation = _catalogGeneration;
-    final region = _market == 'STOCKS' ? '&region=$_stockRegion' : '';
-    final segment = _market == 'CRYPTO' ? '&segment=$_segment' : '';
-    setState(() {
-      _fetchingCatalog = true;
-      _catalogFailed = false;
-    });
-    try {
-      final response = await widget.apiClient.getJson(
-        '/api/v1/screener/symbols?market=$_market$region$segment'
-        '&page=$_page&per_page=50&search=${Uri.encodeQueryComponent(_search)}',
-      );
-      if (!mounted || generation != _catalogGeneration) return;
-      final data = _screenerMap(response['data']);
-      setState(() {
-        for (final json in _screenerRows(data['symbols'])) {
-          final quote = _HomeScreenerQuote.fromJson({
-            ...json,
-            if (_market == 'CRYPTO') 'segment': _segment,
-          });
-          if (quote.symbol.isNotEmpty) _catalog[quote.identity] = quote;
-        }
-        if (_screenerMap(data['pagination'])['has_more'] == true) {
-          _page++;
-        } else if (_market == 'CRYPTO' && _segment == 'SPOT') {
-          _segment = 'FUTURES';
-          _page = 1;
-        } else {
-          _more = false;
-        }
-        _fetchingCatalog = false;
-      });
-      if (_more && _page == 1) await _fetchCatalog();
-    } catch (_) {
-      if (!mounted || generation != _catalogGeneration) return;
-      setState(() {
-        _fetchingCatalog = false;
-        _catalogFailed = true;
-      });
-    }
-  }
-
-  bool _loading = true;
-  int _requestVersion = 0;
-  String? _error;
-  DateTime? _updatedAt;
-  double _horizontalDragDistance = 0;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _load();
+    unawaited(_loadMarket());
     _startTimer();
+    WidgetsBinding.instance.addObserver(this);
   }
 
   void _startTimer() {
     _timer?.cancel();
     _timer = Timer.periodic(
-      const Duration(seconds: 15),
-      (_) => _load(silent: true),
+      _HomeScreenerCubit.refreshInterval,
+      (_) => _cache.refreshQuotes(_marketKey, force: true),
     );
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _load(silent: true);
+      unawaited(_cache.refreshQuotes(_marketKey, force: true));
       _startTimer();
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden ||
@@ -146,79 +82,20 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
     }
   }
 
-  Future<void> _load({bool silent = false}) async {
-    final requestVersion = ++_requestVersion;
-    if (!silent && mounted) {
-      setState(() {
-        _loading = true;
-        _error = null;
-      });
-    }
-    final requestedMarket = _market;
-    final requestedStockRegion = _stockRegion;
-    final stockQuery = requestedMarket == 'STOCKS'
-        ? '&region=$requestedStockRegion'
-        : '';
-    final timeframe =
-        requestedMarket == 'STOCKS' && requestedStockRegion != 'INTERNATIONAL'
-        ? 'D1'
-        : 'H1';
-    try {
-      final response = await widget.apiClient.getJson(
-        '/api/v1/screener/results?market=$requestedMarket'
-        '&timeframe=$timeframe$stockQuery'
-        '&sort=change_percent&order=desc',
-      );
-      final data = _screenerMap(response['data']);
-      final rows = _screenerRows(data['results'])
-          .map(_HomeScreenerQuote.fromJson)
-          .where((quote) => quote.symbol.isNotEmpty)
-          .toList(growable: false);
-      if (!mounted ||
-          requestVersion != _requestVersion ||
-          requestedMarket != _market ||
-          requestedStockRegion != _stockRegion) {
-        return;
-      }
-      setState(() {
-        _quotes = rows;
-        _loading = false;
-        _error = null;
-        _updatedAt = DateTime.tryParse(
-          data['generated_at_utc']?.toString() ?? '',
-        )?.toLocal();
-      });
-    } catch (_) {
-      if (!mounted ||
-          requestVersion != _requestVersion ||
-          requestedMarket != _market ||
-          requestedStockRegion != _stockRegion) {
-        return;
-      }
-      setState(() {
-        _loading = false;
-        if (_quotes.isEmpty) {
-          _error = '$requestedMarket live data is temporarily unavailable.';
-        }
-      });
-    } finally {
-      if (mounted && requestVersion == _requestVersion && !silent) {
-        await _fetchCatalog();
-      }
+  Future<void> _loadMarket({bool force = false}) async {
+    final key = _marketKey;
+    final search = _search;
+    await _cache.refreshQuotes(key, force: force);
+    if (mounted && key == _marketKey && search == _search) {
+      await _loadCatalog();
     }
   }
 
   void _selectMarket(String market) {
     if (market == _market) return;
-    setState(() {
-      _market = market;
-      _resetCatalog();
-      _quotes = const [];
-      _loading = true;
-      _error = null;
-    });
+    setState(() => _market = market);
     _revealSelectedMarket(market);
-    _load();
+    unawaited(_loadMarket());
   }
 
   void _revealSelectedMarket(String market) {
@@ -246,14 +123,8 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
 
   void _selectStockRegion(String region) {
     if (region == _stockRegion) return;
-    setState(() {
-      _stockRegion = region;
-      _resetCatalog();
-      _quotes = const [];
-      _loading = true;
-      _error = null;
-    });
-    _load();
+    setState(() => _stockRegion = region);
+    unawaited(_loadMarket());
   }
 
   void _openChart(_HomeScreenerQuote quote) {
@@ -280,6 +151,7 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
     _timer?.cancel();
     _searchDebounce?.cancel();
     _searchController.dispose();
+    unawaited(_cache.close());
     _marketTabsController.dispose();
     super.dispose();
   }
@@ -303,8 +175,8 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
                   'Market Screener',
                   style: TextStyle(
                     color: palette.primaryText,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 17 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
               ),
@@ -312,7 +184,7 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                 decoration: BoxDecoration(
                   color: palette.success.withValues(alpha: .1),
-                  borderRadius: BorderRadius.circular(99),
+                  borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
                   border: Border.all(
                     color: palette.success.withValues(alpha: .5),
                   ),
@@ -321,8 +193,8 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
                   'QUOTES · 15S',
                   style: TextStyle(
                     color: palette.success,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 9 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
               ),
@@ -353,7 +225,7 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
           ),
           if (_search.isNotEmpty) ...[
             const SizedBox(height: 8),
-            _buildMarketBody(palette),
+            _marketBody(palette),
           ],
           const SizedBox(height: 12),
           SizedBox(
@@ -379,8 +251,8 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
                   ),
                   labelStyle: TextStyle(
                     color: selected ? Colors.black : palette.primaryText,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontSize: TradeXTypography.caption,
+                    fontWeight: TradeXTypography.extraBold,
                   ),
                   onSelected: (_) => _selectMarket(market.$1),
                 );
@@ -414,8 +286,8 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
                     ),
                     labelStyle: TextStyle(
                       color: selected ? Colors.black : palette.primaryText,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 10.5 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.extraBold,
                     ),
                     onSelected: (_) => _selectStockRegion(region.$1),
                   );
@@ -440,7 +312,7 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
                   _moveMarket(-1);
                 }
               },
-              child: _buildMarketBody(palette),
+              child: _marketBody(palette),
             ),
           ],
         ],
@@ -448,44 +320,67 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
     );
   }
 
-  Widget _buildMarketBody(TradeXPalette palette) {
-    if (_search.isEmpty && _loading && _quotes.isEmpty) {
+  Widget _marketBody(TradeXPalette palette) =>
+      BlocBuilder<_HomeScreenerCubit, _HomeScreenerCache>(
+        bloc: _cache,
+        builder: (context, state) {
+          final quotes = state.quotes[_marketKey];
+          final catalog = state.catalogs[(_marketKey, _search)];
+          return _buildMarketBody(palette, quotes, catalog);
+        },
+      );
+
+  Widget _buildMarketBody(
+    TradeXPalette palette,
+    _ScreenerQuotes? quotePage,
+    _ScreenerCatalog? catalog,
+  ) {
+    final quotes = quotePage?.rows ?? const <_HomeScreenerQuote>[];
+    final catalogRows = catalog?.rows ?? const <String, _HomeScreenerQuote>{};
+    final loading = quotePage == null;
+    final updatedAt = quotePage?.updatedAt;
+    final hasMore = catalog?.hasMore ?? true;
+    final catalogFailed = catalog?.failed ?? false;
+    if (_search.isEmpty && loading && catalogRows.isEmpty) {
       return const SizedBox(
         height: 150,
         child: Center(child: CircularProgressIndicator()),
       );
     }
     if (_search.isEmpty &&
-        _error != null &&
-        _quotes.isEmpty &&
-        _catalog.isEmpty) {
-      return _HomeScreenerMessage(message: _error!, onRetry: _load);
+        quotePage?.failed == true &&
+        quotes.isEmpty &&
+        catalogRows.isEmpty) {
+      return _HomeScreenerMessage(
+        message: '$_market live data is temporarily unavailable.',
+        onRetry: () => _loadMarket(force: true),
+      );
     }
-    if (_search.isEmpty && _quotes.isEmpty && _catalog.isEmpty) {
+    if (_search.isEmpty && quotes.isEmpty && catalogRows.isEmpty) {
       return const _HomeScreenerMessage(
         message: 'No live instruments are available for this market.',
       );
     }
 
     final byIdentity = {
-      for (final quote in _quotes)
+      for (final quote in quotes)
         if (quote.symbol.contains(_search) ||
-            _catalog.containsKey(quote.identity))
+            catalogRows.containsKey(quote.identity))
           quote.identity: quote,
     };
-    for (final entry in _catalog.entries) {
+    for (final entry in catalogRows.entries) {
       byIdentity.putIfAbsent(entry.key, () => entry.value);
     }
     final rows = byIdentity.values.toList(growable: false);
     if (_search.isNotEmpty && rows.isEmpty) {
-      if (_catalogFailed) {
+      if (catalogFailed) {
         return _HomeScreenerMessage(
           message: 'Search is temporarily unavailable.',
-          onRetry: ({bool silent = false}) => _fetchCatalog(),
+          onRetry: () => _loadCatalog(nextPage: true),
         );
       }
       return _HomeScreenerMessage(
-        message: _more
+        message: hasMore
             ? 'Searching instruments...'
             : 'No matching instruments.',
       );
@@ -505,16 +400,19 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: palette.secondaryText,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontSize: TradeXTypography.caption,
+                  fontWeight: TradeXTypography.bold,
                 ),
               ),
             ),
             const SizedBox(width: 8),
-            if (_search.isEmpty && _updatedAt != null)
+            if (_search.isEmpty && updatedAt != null)
               Text(
-                'Updated ${_screenerTime(_updatedAt!)}',
-                style: TextStyle(color: palette.secondaryText, fontSize: 10),
+                'Updated ${_screenerTime(updatedAt!)}',
+                style: TextStyle(
+                  color: palette.secondaryText,
+                  fontSize: 10 * TradeXTypography.scale,
+                ),
               ),
           ],
         ),
@@ -524,13 +422,14 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
           height: visibleRows * 53.0,
           child: NotificationListener<ScrollUpdateNotification>(
             onNotification: (event) {
-              if (event.metrics.extentAfter < 530 && !_catalogFailed) {
-                _fetchCatalog();
+              if (event.metrics.extentAfter < 530 && !catalogFailed) {
+                _loadCatalog(nextPage: true);
               }
               return false;
             },
             child: ListView.separated(
               key: ValueKey('home-screener-results-${_market.toLowerCase()}'),
+              primary: false,
               physics: const BouncingScrollPhysics(),
               itemCount: rows.length,
               separatorBuilder: (_, _) =>
@@ -542,10 +441,10 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
             ),
           ),
         ),
-        if (_catalogFailed || (_more && rows.length <= visibleRows))
+        if (catalogFailed || (hasMore && rows.length <= visibleRows))
           TextButton(
-            onPressed: _fetchingCatalog ? null : _fetchCatalog,
-            child: Text(_catalogFailed ? 'Retry instruments' : 'Load more'),
+            onPressed: () => _loadCatalog(nextPage: true),
+            child: Text(catalogFailed ? 'Retry instruments' : 'Load more'),
           ),
       ],
     );
@@ -572,7 +471,7 @@ class _HomeScreenerRow extends StatelessWidget {
         'home-screener-quote-${quote.segment == 'FUTURES' ? quote.identity : quote.symbol}',
       ),
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(TradeXRadii.sm),
       child: SizedBox(
         height: 52,
         child: Row(
@@ -583,14 +482,14 @@ class _HomeScreenerRow extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: palette.goldSoft,
-                borderRadius: BorderRadius.circular(11),
+                borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
               ),
               child: Text(
                 quote.symbol.substring(0, math.min(3, quote.symbol.length)),
                 style: TextStyle(
                   color: palette.goldText,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 10 * TradeXTypography.scale,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
             ),
@@ -606,8 +505,8 @@ class _HomeScreenerRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: palette.primaryText,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w900,
+                      fontSize: 13 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                   Text(
@@ -615,8 +514,8 @@ class _HomeScreenerRow extends StatelessWidget {
                     maxLines: 1,
                     style: TextStyle(
                       color: palette.secondaryText,
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 9.5 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.bold,
                     ),
                   ),
                 ],
@@ -627,8 +526,8 @@ class _HomeScreenerRow extends StatelessWidget {
               _screenerPrice(quote.price),
               style: TextStyle(
                 color: palette.primaryText,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
+                fontSize: TradeXTypography.bodySmall,
+                fontWeight: TradeXTypography.extraBold,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -642,8 +541,8 @@ class _HomeScreenerRow extends StatelessWidget {
                 textAlign: TextAlign.right,
                 style: TextStyle(
                   color: movement,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
+                  fontSize: TradeXTypography.caption,
+                  fontWeight: TradeXTypography.black,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -665,7 +564,7 @@ class _HomeScreenerMessage extends StatelessWidget {
   const _HomeScreenerMessage({required this.message, this.onRetry});
 
   final String message;
-  final Future<void> Function({bool silent})? onRetry;
+  final Future<void> Function()? onRetry;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -681,7 +580,7 @@ class _HomeScreenerMessage extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: context.palette.secondaryText,
-              fontSize: 12,
+              fontSize: TradeXTypography.bodySmall,
             ),
           ),
           if (onRetry != null)

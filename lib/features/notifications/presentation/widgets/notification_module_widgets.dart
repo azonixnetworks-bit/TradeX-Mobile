@@ -90,8 +90,8 @@ class _PageHeading extends StatelessWidget {
         eyebrow,
         style: const TextStyle(
           color: TradeXColors.goldBright,
-          fontSize: 12,
-          fontWeight: FontWeight.w900,
+          fontSize: TradeXTypography.bodySmall,
+          fontWeight: TradeXTypography.black,
           letterSpacing: .55,
         ),
       ),
@@ -99,42 +99,18 @@ class _PageHeading extends StatelessWidget {
       Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                color: TradeXColors.primaryText,
-                fontSize: 32,
-                height: 1.05,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ),
+          Expanded(child: Text(title, style: context.pageHeading)),
           if (onAction != null)
             IconButton(
               onPressed: onAction,
               tooltip: actionTooltip,
-              style: IconButton.styleFrom(
-                minimumSize: const Size(50, 50),
-                backgroundColor: context.palette.surfaceRaised,
-                side: BorderSide(color: context.palette.border),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
+              style: context.surfaceIcon,
               icon: Icon(actionIcon, color: TradeXColors.goldBright, size: 24),
             ),
         ],
       ),
       const SizedBox(height: 8),
-      Text(
-        subtitle,
-        style: const TextStyle(
-          color: TradeXColors.secondaryText,
-          fontSize: 16,
-          height: 1.35,
-        ),
-      ),
+      Text(subtitle, style: context.pageSubheading),
       const SizedBox(height: 18),
       const Divider(color: TradeXColors.border),
     ],
@@ -152,21 +128,17 @@ class _BackHeading extends StatelessWidget {
       IconButton(
         onPressed: () => Navigator.pop(context),
         tooltip: 'Back',
-        style: IconButton.styleFrom(
-          minimumSize: const Size(48, 48),
-          backgroundColor: context.palette.surfaceRaised,
-          side: BorderSide(color: context.palette.border),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-        ),
+        style: context.surfaceIcon,
         icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
       ),
       const SizedBox(width: 12),
       Expanded(
         child: Text(
           title,
-          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900),
+          style: const TextStyle(
+            fontSize: TradeXTypography.headlineMedium,
+            fontWeight: TradeXTypography.black,
+          ),
         ),
       ),
     ],
@@ -189,7 +161,7 @@ class _UnreadSummary extends StatelessWidget {
           tone: _NotificationTone(
             label: 'Unread',
             color: TradeXColors.goldBright,
-            background: Color(0xFF362B16),
+            background: TradeXColorTones.amber850Variant2,
             icon: Icons.notifications_active_outlined,
           ),
         ),
@@ -202,16 +174,16 @@ class _UnreadSummary extends StatelessWidget {
                 'UNREAD ALERTS',
                 style: TextStyle(
                   color: TradeXColors.goldBright,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
+                  fontSize: TradeXTypography.bodySmall,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 '$count new notification${count == 1 ? '' : 's'}',
                 style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
+                  fontSize: TradeXTypography.headlineSmall,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
               const SizedBox(height: 3),
@@ -295,24 +267,11 @@ class _FilterButton extends StatelessWidget {
     width: width,
     child: FilledButton(
       onPressed: onTap,
-      style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(48),
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        backgroundColor: selected
-            ? const Color(0xFFF0BE50)
-            : context.palette.surfaceMuted,
-        foregroundColor: selected
-            ? Colors.black
-            : context.palette.secondaryText,
-        side: BorderSide(
-          color: selected ? TradeXColors.goldSoft : context.palette.border,
-        ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
+      style: context.selectionButton(selected),
       child: FittedBox(
         child: Text(
           '$label${suffix == null ? '' : '  $suffix'}',
-          style: const TextStyle(fontWeight: FontWeight.w800),
+          style: const TextStyle(fontWeight: TradeXTypography.extraBold),
         ),
       ),
     ),
@@ -332,7 +291,10 @@ class _SectionHeader extends StatelessWidget {
       Expanded(
         child: Text(
           title,
-          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900),
+          style: const TextStyle(
+            fontSize: 21 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.black,
+          ),
         ),
       ),
       if (action != null)
@@ -378,7 +340,7 @@ class _NotificationTile extends StatelessWidget {
                       _relativeTime(notification.publishedAt),
                       style: const TextStyle(
                         color: TradeXColors.tertiaryText,
-                        fontSize: 12,
+                        fontSize: TradeXTypography.bodySmall,
                       ),
                     ),
                   ],
@@ -389,9 +351,9 @@ class _NotificationTile extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 17,
+                    fontSize: 17 * TradeXTypography.scale,
                     height: 1.2,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 if (notification.body.isNotEmpty) ...[
@@ -445,18 +407,10 @@ class _PremiumCard extends StatelessWidget {
     color: Colors.transparent,
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(TradeXRadii.lg),
       child: Ink(
         padding: padding,
-        decoration: BoxDecoration(
-          color: color ?? context.palette.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: borderColor ?? context.palette.border),
-          boxShadow: TradeXElevation.surface(
-            brightness: Theme.of(context).brightness,
-            palette: context.palette,
-          ),
-        ),
+        decoration: context.cardDecoration(),
         child: child,
       ),
     ),
@@ -509,13 +463,17 @@ class _Badge extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
     decoration: BoxDecoration(
       color: color.withValues(alpha: .17),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(TradeXRadii.xs),
     ),
     child: Text(
       label.replaceAll('_', ' '),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w900),
+      style: TextStyle(
+        color: color,
+        fontSize: TradeXTypography.caption,
+        fontWeight: TradeXTypography.black,
+      ),
     ),
   );
 }
@@ -544,7 +502,10 @@ class _InfoRow extends StatelessWidget {
         ),
         Text(
           value,
-          style: TextStyle(color: valueColor, fontWeight: FontWeight.w800),
+          style: TextStyle(
+            color: valueColor,
+            fontWeight: TradeXTypography.extraBold,
+          ),
         ),
       ],
     ),
@@ -559,7 +520,10 @@ class _PreferenceHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     title,
-    style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900),
+    style: const TextStyle(
+      fontSize: 21 * TradeXTypography.scale,
+      fontWeight: TradeXTypography.black,
+    ),
   );
 }
 
@@ -604,8 +568,8 @@ class _PreferenceTile extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 17 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -613,7 +577,7 @@ class _PreferenceTile extends StatelessWidget {
                   subtitle,
                   style: const TextStyle(
                     color: TradeXColors.secondaryText,
-                    fontSize: 13,
+                    fontSize: 13 * TradeXTypography.scale,
                   ),
                 ),
               ],
@@ -623,7 +587,7 @@ class _PreferenceTile extends StatelessWidget {
             value: value,
             onChanged: onChanged,
             activeTrackColor: TradeXColors.goldBright,
-            activeThumbColor: const Color(0xFFFFF1C7),
+            activeThumbColor: TradeXColorTones.amber110,
           ),
         ],
       ),
@@ -656,8 +620,8 @@ class _StatusRow extends StatelessWidget {
         Text(
           value,
           style: TextStyle(
-            color: active ? const Color(0xFF5CE2AE) : TradeXColors.goldBright,
-            fontWeight: FontWeight.w900,
+            color: active ? TradeXColorTones.teal380 : TradeXColors.goldBright,
+            fontWeight: TradeXTypography.black,
           ),
         ),
       ],
@@ -712,7 +676,10 @@ class _EmptyState extends StatelessWidget {
         SizedBox(height: 14),
         Text(
           'You are all caught up',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+          style: TextStyle(
+            fontSize: TradeXTypography.titleLarge,
+            fontWeight: TradeXTypography.black,
+          ),
         ),
         SizedBox(height: 6),
         Text(
@@ -741,32 +708,32 @@ class _NotificationTone {
 
 const _goldTone = _NotificationTone(
   label: 'TRADE IDEAS',
-  color: Color(0xFFF0BE50),
-  background: Color(0xFF352A15),
+  color: TradeXColorTones.amber370,
+  background: TradeXColorTones.amber850Variant1,
   icon: Icons.show_chart_rounded,
 );
 const _redTone = _NotificationTone(
   label: 'SECURITY',
-  color: Color(0xFFFF7474),
-  background: Color(0xFF402123),
+  color: TradeXColorTones.red270Variant1,
+  background: TradeXColorTones.red810,
   icon: Icons.warning_amber_rounded,
 );
 const _greenTone = _NotificationTone(
   label: 'ACCOUNT',
-  color: Color(0xFF5CE2AE),
-  background: Color(0xFF12372C),
+  color: TradeXColorTones.teal380,
+  background: TradeXColorTones.teal860,
   icon: Icons.done_rounded,
 );
 const _blueTone = _NotificationTone(
   label: 'LEARNING',
-  color: Color(0xFF7CB9FF),
-  background: Color(0xFF172E49),
+  color: TradeXColorTones.blue260,
+  background: TradeXColorTones.blue810Variant1,
   icon: Icons.menu_book_rounded,
 );
 const _purpleTone = _NotificationTone(
   label: 'AFFILIATE',
-  color: Color(0xFFC98CFF),
-  background: Color(0xFF342044),
+  color: TradeXColorTones.violet230Variant2,
+  background: TradeXColorTones.violet800,
   icon: Icons.groups_rounded,
 );
 
@@ -775,8 +742,8 @@ _NotificationTone _toneFor(TradeXNotification notification) =>
       'TRADE_IDEA' => _goldTone,
       'SYSTEM' => const _NotificationTone(
         label: 'SYSTEM',
-        color: Color(0xFF7CB9FF),
-        background: Color(0xFF172E49),
+        color: TradeXColorTones.blue260,
+        background: TradeXColorTones.blue810Variant1,
         icon: Icons.settings_outlined,
       ),
       'SECURITY' => _redTone,
@@ -784,14 +751,14 @@ _NotificationTone _toneFor(TradeXNotification notification) =>
       'AFFILIATE' => _purpleTone,
       'PAYMENT' => const _NotificationTone(
         label: 'PAYMENT',
-        color: Color(0xFF5CE2AE),
-        background: Color(0xFF12372C),
+        color: TradeXColorTones.teal380,
+        background: TradeXColorTones.teal860,
         icon: Icons.account_balance_wallet_outlined,
       ),
       _ => const _NotificationTone(
         label: 'UPDATE',
         color: TradeXColors.goldBright,
-        background: Color(0xFF352A15),
+        background: TradeXColorTones.amber850Variant1,
         icon: Icons.notifications_none_rounded,
       ),
     };

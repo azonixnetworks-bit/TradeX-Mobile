@@ -68,8 +68,8 @@ class _NotificationPreferencesScreenState
                     _ToneIcon(
                       tone: _NotificationTone(
                         label: 'Settings',
-                        color: Color(0xFF5CE2AE),
-                        background: Color(0xFF103A2D),
+                        color: TradeXColorTones.teal380,
+                        background: TradeXColorTones.teal850,
                         icon: Icons.done_rounded,
                       ),
                     ),
@@ -81,8 +81,8 @@ class _NotificationPreferencesScreenState
                           Text(
                             'Notification settings',
                             style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
+                              fontSize: 18 * TradeXTypography.scale,
+                              fontWeight: TradeXTypography.black,
                             ),
                           ),
                           SizedBox(height: 4),

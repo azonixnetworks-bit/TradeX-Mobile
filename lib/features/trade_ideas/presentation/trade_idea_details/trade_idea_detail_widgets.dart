@@ -65,7 +65,7 @@ class _Timeline extends StatelessWidget {
                         item.type.replaceAll('_', ' '),
                         style: TextStyle(
                           color: context.palette.primaryText,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: TradeXTypography.extraBold,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -84,7 +84,7 @@ class _Timeline extends StatelessWidget {
                     _date(item.createdAt!),
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 10,
+                      fontSize: 10 * TradeXTypography.scale,
                     ),
                   ),
               ],
@@ -175,15 +175,7 @@ class _SocialButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => OutlinedButton.icon(
     onPressed: onTap,
-    style: OutlinedButton.styleFrom(
-      foregroundColor: selected
-          ? context.palette.goldText
-          : context.palette.primaryText,
-      side: BorderSide(
-        color: selected ? context.palette.gold : context.palette.borderStrong,
-      ),
-      padding: const EdgeInsets.symmetric(vertical: 12),
-    ),
+    style: context.selectionButton(selected),
     icon: Icon(icon, size: 18),
     label: Text(label),
   );
@@ -221,15 +213,10 @@ class _PrimaryActions extends StatelessWidget {
                       ),
                     ),
                   ),
-            style: FilledButton.styleFrom(
-              backgroundColor: context.palette.gold,
-              foregroundColor: context.palette.primaryButtonText,
-              padding: const EdgeInsets.symmetric(vertical: 15),
-            ),
             icon: const Icon(Icons.candlestick_chart_rounded),
             label: const Text(
               'Open TradingView',
-              style: TextStyle(fontWeight: FontWeight.w900),
+              style: TextStyle(fontWeight: TradeXTypography.black),
             ),
           ),
         ),
@@ -238,10 +225,6 @@ class _PrimaryActions extends StatelessWidget {
           flex: 2,
           child: OutlinedButton.icon(
             onPressed: () => _share(context, repository, detail),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 15),
-              side: BorderSide(color: context.palette.borderStrong),
-            ),
             icon: const Icon(Icons.ios_share_rounded),
             label: const Text('Share'),
           ),
@@ -261,17 +244,7 @@ class _Panel extends StatelessWidget {
     final palette = context.palette;
     return Container(
       padding: const EdgeInsets.all(TradeXSpacing.md),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [palette.surfaceRaised, palette.surface],
-        ),
-        borderRadius: TradeXRadii.card,
-        border: Border.all(color: palette.gold.withValues(alpha: .62)),
-        boxShadow: TradeXElevation.surface(
-          brightness: Theme.of(context).brightness,
-          palette: palette,
-        ),
-      ),
+      decoration: context.cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -283,8 +256,8 @@ class _Panel extends StatelessWidget {
                 title,
                 style: TextStyle(
                   color: palette.primaryText,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 18 * TradeXTypography.scale,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
             ],
@@ -323,7 +296,7 @@ class _DetailRow extends StatelessWidget {
           value,
           style: TextStyle(
             color: color ?? context.palette.primaryText,
-            fontWeight: FontWeight.w900,
+            fontWeight: TradeXTypography.black,
           ),
         ),
         if (suffix != null) ...[
@@ -332,8 +305,8 @@ class _DetailRow extends StatelessWidget {
             suffix!,
             style: TextStyle(
               color: context.palette.goldText,
-              fontSize: 10,
-              fontWeight: FontWeight.w900,
+              fontSize: 10 * TradeXTypography.scale,
+              fontWeight: TradeXTypography.black,
             ),
           ),
         ],
@@ -434,8 +407,8 @@ Future<void> _share(
               'Share Trade Idea',
               style: TextStyle(
                 color: context.palette.primaryText,
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
+                fontSize: 18 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
               ),
             ),
             const SizedBox(height: 12),

@@ -162,8 +162,8 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: context.palette.primaryText,
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
+            fontSize: TradeXTypography.titleLarge,
+            fontWeight: TradeXTypography.extraBold,
           ),
         ),
         const SizedBox(height: 18),
@@ -212,7 +212,7 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: context.palette.primaryText,
-              fontSize: 25,
+              fontSize: 25 * TradeXTypography.scale,
               letterSpacing: 12,
             ),
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -239,7 +239,7 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: TradeXColors.error.withValues(alpha: .08),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(TradeXRadii.sm),
               border: Border.all(
                 color: TradeXColors.error.withValues(alpha: .3),
               ),
@@ -247,7 +247,10 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
             child: Text(
               _error!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: TradeXColors.error, fontSize: 12),
+              style: const TextStyle(
+                color: TradeXColors.error,
+                fontSize: TradeXTypography.bodySmall,
+              ),
             ),
           ),
         ],
@@ -260,7 +263,10 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
         Text(
           'Your quick-unlock credential stays protected on this device.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: context.palette.secondaryText, fontSize: 11),
+          style: TextStyle(
+            color: context.palette.secondaryText,
+            fontSize: TradeXTypography.caption,
+          ),
         ),
       ],
     );

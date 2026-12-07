@@ -118,8 +118,8 @@ class _CalculatorHero extends StatelessWidget {
             eyebrow!,
             style: const TextStyle(
               color: TradeXColors.gold,
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
+              fontSize: TradeXTypography.caption,
+              fontWeight: TradeXTypography.extraBold,
               letterSpacing: 1.7,
             ),
           ),
@@ -129,8 +129,8 @@ class _CalculatorHero extends StatelessWidget {
           title,
           style: TextStyle(
             color: context.palette.primaryText,
-            fontSize: 30,
-            fontWeight: FontWeight.w900,
+            fontSize: TradeXTypography.headlineLarge,
+            fontWeight: TradeXTypography.black,
             height: 1.08,
             letterSpacing: -.7,
           ),
@@ -140,7 +140,7 @@ class _CalculatorHero extends StatelessWidget {
           subtitle,
           style: TextStyle(
             color: context.palette.secondaryText,
-            fontSize: 14,
+            fontSize: TradeXTypography.bodyMedium,
             height: 1.35,
           ),
         ),
@@ -159,8 +159,8 @@ class _Eyebrow extends StatelessWidget {
     text,
     style: TextStyle(
       color: context.palette.goldText,
-      fontSize: 11,
-      fontWeight: FontWeight.w800,
+      fontSize: TradeXTypography.caption,
+      fontWeight: TradeXTypography.extraBold,
       letterSpacing: 3,
     ),
   );
@@ -177,28 +177,13 @@ class _GradientTitle extends StatelessWidget {
     spacing: 8,
     runSpacing: 2,
     children: [
-      Text(
-        first,
-        style: TextStyle(
-          color: context.palette.primaryText,
-          fontSize: 28,
-          fontWeight: FontWeight.w900,
-          height: 1.05,
-        ),
-      ),
+      Text(first, style: context.pageHeading),
       ShaderMask(
         blendMode: BlendMode.srcIn,
         shaderCallback: (bounds) => LinearGradient(
           colors: [context.palette.goldText, context.palette.gold],
         ).createShader(bounds),
-        child: Text(
-          second,
-          style: const TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.w900,
-            height: 1.05,
-          ),
-        ),
+        child: Text(second, style: context.pageHeading),
       ),
     ],
   );
@@ -210,14 +195,8 @@ class _PageSubtitle extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: TextStyle(
-      color: context.palette.secondaryText,
-      fontSize: 14,
-      height: 1.45,
-    ),
-  );
+  Widget build(BuildContext context) =>
+      Text(text, style: context.pageSubheading);
 }
 
 class _GoldCard extends StatelessWidget {
@@ -228,30 +207,14 @@ class _GoldCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
-    final decoration = BoxDecoration(
-      color: palette.surface,
-      gradient: context.isDarkMode
-          ? LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [palette.surfaceRaised, palette.surface],
-            )
-          : null,
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: palette.border),
-      boxShadow: TradeXElevation.surface(
-        brightness: Theme.of(context).brightness,
-        palette: palette,
-      ),
-    );
+    final decoration = context.cardDecoration();
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(TradeXRadii.lg),
       child: Ink(
         decoration: decoration,
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(TradeXRadii.lg),
           onTap: onTap,
           child: Padding(padding: const EdgeInsets.all(16), child: child),
         ),
@@ -316,11 +279,14 @@ class _SegmentedControl extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: active
                       ? const LinearGradient(
-                          colors: [TradeXColors.goldBright, Color(0xFFE0A51C)],
+                          colors: [
+                            TradeXColors.goldBright,
+                            TradeXColorTones.amber510,
+                          ],
                         )
                       : null,
                   color: active ? null : context.palette.surfaceMuted,
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
                   border: Border.all(
                     color: active
                         ? TradeXColors.goldBright
@@ -328,7 +294,7 @@ class _SegmentedControl extends StatelessWidget {
                   ),
                 ),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
                   onTap: () => onSelected(values[index]),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -343,7 +309,7 @@ class _SegmentedControl extends StatelessWidget {
                         color: active
                             ? Colors.black
                             : context.palette.primaryText,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: TradeXTypography.extraBold,
                         fontSize: values.length > 2 ? 12 : 14,
                       ),
                     ),

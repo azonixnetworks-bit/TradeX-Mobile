@@ -205,6 +205,25 @@ void main() {
       isTrue,
     );
 
+    int cryptoRequests(String endpoint) => api.requestedPaths
+        .where((path) => path.contains('/screener/$endpoint?market=CRYPTO'))
+        .length;
+    final catalogRequests = cryptoRequests('symbols');
+    final quoteRequests = cryptoRequests('results');
+    await tester.drag(
+      find.byKey(const ValueKey('home-screener-swipe-area')),
+      const Offset(220, 0),
+    );
+    await tester.pump();
+    expect(find.text('Showing 8 · 13 loaded'), findsOneWidget);
+    expect(cryptoRequests('symbols'), catalogRequests);
+    expect(cryptoRequests('results'), quoteRequests);
+
+    await tester.pump(const Duration(seconds: 15));
+    expect(cryptoRequests('results'), quoteRequests + 1);
+    expect(cryptoRequests('symbols'), catalogRequests);
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byKey(const ValueKey('home-screener-stocks')));
     await tester.pumpAndSettle();
     expect(
@@ -253,7 +272,12 @@ void main() {
     );
     final newsFlag = find.byKey(const ValueKey('market-news-flag-event-1'));
     expect(newsFlag, findsOneWidget);
-    expect(tester.getSize(newsFlag), const Size(38, 38));
+    expect(tester.widget<Text>(newsFlag).style?.fontSize, 30);
+    final pairs = find.byKey(const ValueKey('market-news-pairs-event-1'));
+    expect(
+      find.descendant(of: pairs, matching: find.text('EURUSD')),
+      findsOneWidget,
+    );
     expect(
       find.byKey(const ValueKey('market-news-values-event-1')),
       findsOneWidget,

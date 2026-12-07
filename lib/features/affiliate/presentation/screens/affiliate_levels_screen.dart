@@ -91,7 +91,7 @@ class LevelsContent extends StatelessWidget {
                           'Your Level',
                           style: TextStyle(
                             color: context.palette.goldText,
-                            fontSize: 12,
+                            fontSize: TradeXTypography.bodySmall,
                           ),
                         ),
                         Text(
@@ -102,15 +102,15 @@ class LevelsContent extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 23,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 23 * TradeXTypography.scale,
+                            fontWeight: TradeXTypography.black,
                           ),
                         ),
                         Text(
                           '${AffiliateRepository.text(current['standard_commission_percent'], '0.00')}% commission',
                           style: TextStyle(
                             color: context.palette.secondaryText,
-                            fontSize: 12,
+                            fontSize: TradeXTypography.bodySmall,
                           ),
                         ),
                       ],
@@ -120,7 +120,7 @@ class LevelsContent extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               ClipRRect(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(TradeXRadii.lg),
                 child: LinearProgressIndicator(
                   value: progress,
                   minHeight: 12,
@@ -140,7 +140,7 @@ class LevelsContent extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: context.palette.secondaryText,
-                        fontSize: 12,
+                        fontSize: TradeXTypography.bodySmall,
                       ),
                     ),
                   ),
@@ -149,7 +149,7 @@ class LevelsContent extends StatelessWidget {
                     '${(progress * 100).round()}%',
                     style: TextStyle(
                       color: context.palette.goldText,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                 ],
@@ -305,7 +305,10 @@ class _LevelTrackerNode extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'L${index + 1}',
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
+            style: const TextStyle(
+              fontSize: TradeXTypography.caption,
+              fontWeight: TradeXTypography.black,
+            ),
           ),
           Text(
             AffiliateRepository.text(data['name'], ''),
@@ -316,7 +319,7 @@ class _LevelTrackerNode extends StatelessWidget {
               color: current
                   ? context.palette.goldText
                   : context.palette.secondaryText,
-              fontSize: 10,
+              fontSize: 10 * TradeXTypography.scale,
             ),
           ),
         ],
@@ -357,7 +360,9 @@ class StageTile extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         border: current ? Border.all(color: _gold, width: 1.5) : null,
-        color: current ? const Color(0x1AFFC83D) : Colors.transparent,
+        color: current
+            ? TradeXColorTones.amber380Alpha10Variant2
+            : Colors.transparent,
       ),
       child: Row(
         children: [
@@ -383,7 +388,9 @@ class StageTile extends StatelessWidget {
                         AffiliateRepository.text(data['name']),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: const TextStyle(
+                          fontWeight: TradeXTypography.extraBold,
+                        ),
                       ),
                     ),
                     if (current) ...[
@@ -395,7 +402,10 @@ class StageTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   max == null ? '$min+ sales' : '$min - $max sales',
-                  style: const TextStyle(color: _muted, fontSize: 12),
+                  style: const TextStyle(
+                    color: _muted,
+                    fontSize: TradeXTypography.bodySmall,
+                  ),
                 ),
               ],
             ),
@@ -405,12 +415,15 @@ class StageTile extends StatelessWidget {
             children: [
               Text(
                 '${AffiliateRepository.text(data['standard_commission_percent'], '0.00')}%',
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                style: const TextStyle(fontWeight: TradeXTypography.extraBold),
               ),
               if (AffiliateRepository.money(milestone['gift']) > 0)
                 Text(
                   AffiliateRepository.moneyText(milestone['gift']),
-                  style: const TextStyle(color: _gold, fontSize: 12),
+                  style: const TextStyle(
+                    color: _gold,
+                    fontSize: TradeXTypography.bodySmall,
+                  ),
                 ),
             ],
           ),

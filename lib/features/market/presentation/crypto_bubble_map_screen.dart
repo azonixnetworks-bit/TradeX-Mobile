@@ -85,14 +85,17 @@ class _CryptoBubbleMapScreenState extends State<CryptoBubbleMapScreen>
           children: [
             Text(
               'Crypto Bubble Map',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+              style: TextStyle(
+                fontSize: 18 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
+              ),
             ),
             Text(
               'Live Crypto Map',
               style: TextStyle(
                 color: TradeXColors.secondaryText,
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
+                fontSize: 10 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.bold,
               ),
             ),
           ],
@@ -118,8 +121,8 @@ class _CryptoBubbleMapScreenState extends State<CryptoBubbleMapScreen>
                     'CRYPTO · BINANCE · 24H',
                     style: TextStyle(
                       color: TradeXColors.goldBright,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w900,
+                      fontSize: TradeXTypography.caption,
+                      fontWeight: TradeXTypography.black,
                       letterSpacing: 1.1,
                     ),
                   ),
@@ -158,8 +161,8 @@ class _CryptoBubbleMapScreenState extends State<CryptoBubbleMapScreen>
                         child: Text(
                           gainers ? 'Live Gainers Map' : 'Live Losers Map',
                           style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 24 * TradeXTypography.scale,
+                            fontWeight: TradeXTypography.black,
                           ),
                         ),
                       ),
@@ -173,8 +176,8 @@ class _CryptoBubbleMapScreenState extends State<CryptoBubbleMapScreen>
                         ),
                       _LegendDot(
                         color: gainers
-                            ? const Color(0xFF20D889)
-                            : const Color(0xFFFF535D),
+                            ? TradeXColorTones.teal510Variant1
+                            : TradeXColorTones.red340Variant1,
                         label: gainers ? 'Gain' : 'Loss',
                       ),
                     ],
@@ -186,7 +189,7 @@ class _CryptoBubbleMapScreenState extends State<CryptoBubbleMapScreen>
                     'Continuous live movement · refreshes every 15s · tap for chart',
                     style: TextStyle(
                       color: TradeXColors.secondaryText,
-                      fontSize: 12,
+                      fontSize: TradeXTypography.bodySmall,
                     ),
                   ),
                 ),
@@ -252,7 +255,7 @@ class _BubbleMapCanvas extends StatelessWidget {
             .toDouble();
         final fieldPadding = (averageRadius * .3).clamp(6.0, 16.0).toDouble();
         return ClipRRect(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(22 * TradeXRadii.scale),
           child: Container(
             decoration: BoxDecoration(
               color: context.palette.surface,
@@ -301,7 +304,10 @@ class _LegendDot extends StatelessWidget {
       const SizedBox(width: 4),
       Text(
         label,
-        style: const TextStyle(color: TradeXColors.secondaryText, fontSize: 10),
+        style: const TextStyle(
+          color: TradeXColors.secondaryText,
+          fontSize: 10 * TradeXTypography.scale,
+        ),
       ),
     ],
   );

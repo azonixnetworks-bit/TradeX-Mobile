@@ -30,8 +30,8 @@ class InvestmentProductsScreen extends StatelessWidget {
               'Explore investment products',
               style: TextStyle(
                 color: _investmentText,
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
+                fontSize: TradeXTypography.headlineSmall,
+                fontWeight: TradeXTypography.black,
               ),
             ),
             const SizedBox(height: 5),
@@ -89,8 +89,8 @@ class _InvestmentProductCard extends StatelessWidget {
                       product.name,
                       style: TextStyle(
                         color: available ? _investmentText : _investmentMuted,
-                        fontSize: 19,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 19 * TradeXTypography.scale,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                     if (product.description != null)
@@ -153,8 +153,8 @@ class _InvestmentProductCard extends StatelessWidget {
                                 product.name,
                                 style: const TextStyle(
                                   color: _investmentText,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w900,
+                                  fontSize: TradeXTypography.headlineSmall,
+                                  fontWeight: TradeXTypography.black,
                                 ),
                               ),
                               const SizedBox(height: 10),

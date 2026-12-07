@@ -583,7 +583,7 @@ class _SessionLoadingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      backgroundColor: Color(0xFF020A12),
+      backgroundColor: TradeXColorTones.blue960,
       body: SizedBox.expand(
         child: Image(
           image: AssetImage(
@@ -606,7 +606,6 @@ class _SessionErrorScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: TradeXColors.background,
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -623,7 +622,7 @@ class _SessionErrorScreen extends StatelessWidget {
                 Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: TradeXColors.primaryText),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                 ),
                 const SizedBox(height: 20),
                 FilledButton(onPressed: onRetry, child: const Text('Retry')),

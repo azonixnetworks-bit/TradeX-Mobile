@@ -26,7 +26,7 @@ class _TabScrollView extends StatelessWidget {
                 title,
                 style: typography.headlineSmall?.copyWith(
                   color: palette.primaryText,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
               const SizedBox(height: 5),
@@ -58,13 +58,16 @@ class _LearningProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(22 * TradeXRadii.scale),
       child: Ink(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(22 * TradeXRadii.scale),
           gradient: const LinearGradient(
-            colors: [Color(0xFF30240A), Color(0xFF131A16)],
+            colors: [
+              TradeXColorTones.amber890Variant3,
+              TradeXColorTones.teal910,
+            ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -77,8 +80,8 @@ class _LearningProgressCard extends StatelessWidget {
               'KEEP BUILDING YOUR EDGE',
               style: TextStyle(
                 color: TradeXColors.goldBright,
-                fontSize: 10,
-                fontWeight: FontWeight.w900,
+                fontSize: 10 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
                 letterSpacing: 1.1,
               ),
             ),
@@ -87,18 +90,23 @@ class _LearningProgressCard extends StatelessWidget {
               'Smart Money Concepts',
               style: TextStyle(
                 color: TradeXColors.primaryText,
-                fontSize: 21,
-                fontWeight: FontWeight.w900,
+                fontSize: 21 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
               ),
             ),
             const SizedBox(height: 5),
             const Text(
               'Module 3 · Lesson 2: Break of Structure',
-              style: TextStyle(color: TradeXColors.secondaryText, fontSize: 12),
+              style: TextStyle(
+                color: TradeXColors.secondaryText,
+                fontSize: TradeXTypography.bodySmall,
+              ),
             ),
             const SizedBox(height: 18),
             const ClipRRect(
-              borderRadius: BorderRadius.all(Radius.circular(99)),
+              borderRadius: BorderRadius.all(
+                Radius.circular(99 * TradeXRadii.scale),
+              ),
               child: LinearProgressIndicator(
                 value: .68,
                 minHeight: 8,
@@ -113,8 +121,8 @@ class _LearningProgressCard extends StatelessWidget {
                   '68% complete',
                   style: TextStyle(
                     color: TradeXColors.goldBright,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontSize: TradeXTypography.caption,
+                    fontWeight: TradeXTypography.extraBold,
                   ),
                 ),
                 const Spacer(),
@@ -189,7 +197,7 @@ class _ModuleList extends StatelessWidget {
                         color: locked
                             ? TradeXColors.secondaryText
                             : TradeXColors.primaryText,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: TradeXTypography.extraBold,
                       ),
                     ),
                   ),
@@ -201,8 +209,8 @@ class _ModuleList extends StatelessWidget {
                           : locked
                           ? TradeXColors.tertiaryText
                           : TradeXColors.goldBright,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 10 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.extraBold,
                     ),
                   ),
                   if (index != modules.length - 1) const SizedBox(width: 0),
@@ -226,7 +234,7 @@ class _RecommendedCourseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(TradeXRadii.lg),
       child: Ink(
         padding: const EdgeInsets.all(14),
         decoration: _panelDecoration(context),
@@ -242,7 +250,7 @@ class _RecommendedCourseCard extends StatelessWidget {
                     'Risk Management Mastery',
                     style: TextStyle(
                       color: TradeXColors.primaryText,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                   SizedBox(height: 5),
@@ -250,7 +258,7 @@ class _RecommendedCourseCard extends StatelessWidget {
                     'Protect capital before you pursue profit.',
                     style: TextStyle(
                       color: TradeXColors.secondaryText,
-                      fontSize: 11,
+                      fontSize: TradeXTypography.caption,
                       height: 1.35,
                     ),
                   ),
@@ -279,7 +287,7 @@ class _RiskNotice extends StatelessWidget {
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
         color: TradeXColors.warning.withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(15 * TradeXRadii.scale),
         border: Border.all(color: TradeXColors.warning.withValues(alpha: .35)),
       ),
       child: const Row(
@@ -291,8 +299,8 @@ class _RiskNotice extends StatelessWidget {
             child: Text(
               'Trade ideas are for educational purposes only. Trade at your own risk and always use your own analysis.',
               style: TextStyle(
-                color: Color(0xFFE9DDAE),
-                fontSize: 11,
+                color: TradeXColorTones.amber200Variant1,
+                fontSize: TradeXTypography.caption,
                 height: 1.35,
               ),
             ),

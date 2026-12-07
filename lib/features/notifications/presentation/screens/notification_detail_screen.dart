@@ -43,7 +43,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
               'View the complete message and available related action.',
               style: TextStyle(
                 color: context.palette.secondaryText,
-                fontSize: 14,
+                fontSize: TradeXTypography.bodyMedium,
                 height: 1.35,
               ),
             ),
@@ -66,7 +66,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                             _Badge(
                               label: item.priority,
                               color: item.priority == 'CRITICAL'
-                                  ? const Color(0xFFFF7272)
+                                  ? TradeXColorTones.red280
                                   : tone.color,
                             ),
                             _Badge(
@@ -83,9 +83,9 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                     item.title,
                     style: TextStyle(
                       color: context.palette.primaryText,
-                      fontSize: 28,
+                      fontSize: 28 * TradeXTypography.scale,
                       height: 1.15,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -93,7 +93,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                     _absoluteTime(item.publishedAt),
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 14,
+                      fontSize: TradeXTypography.bodyMedium,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -103,7 +103,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                     item.body,
                     style: TextStyle(
                       color: context.palette.primaryText,
-                      fontSize: 18,
+                      fontSize: 18 * TradeXTypography.scale,
                       height: 1.55,
                     ),
                   ),
@@ -112,8 +112,8 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                     'NOTIFICATION INFORMATION',
                     style: TextStyle(
                       color: context.palette.tertiaryText,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontSize: TradeXTypography.bodySmall,
+                      fontWeight: TradeXTypography.extraBold,
                       letterSpacing: .5,
                     ),
                   ),
@@ -122,7 +122,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                     label: 'Priority',
                     value: _titleCase(item.priority),
                     valueColor: item.priority == 'CRITICAL'
-                        ? const Color(0xFFFF7272)
+                        ? TradeXColorTones.red280
                         : context.palette.primaryText,
                   ),
                   _InfoRow(label: 'Category', value: tone.label),
@@ -136,31 +136,11 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
                 iconAlignment: IconAlignment.end,
                 icon: const Icon(Icons.arrow_forward_rounded),
                 label: const Text('Open related screen'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(58),
-                  backgroundColor: TradeXColors.goldBright,
-                  foregroundColor: Colors.black,
-                  textStyle: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
               ),
             ],
             const SizedBox(height: 12),
             OutlinedButton(
               onPressed: () => Navigator.pop(context),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(56),
-                foregroundColor: context.palette.primaryText,
-                side: BorderSide(color: context.palette.borderStrong),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
               child: const Text('Back to notifications'),
             ),
           ],

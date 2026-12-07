@@ -24,8 +24,8 @@ class _TradeHeader extends StatelessWidget {
                 : entry.symbol,
             style: const TextStyle(
               color: Colors.black,
-              fontSize: 11,
-              fontWeight: FontWeight.w900,
+              fontSize: TradeXTypography.caption,
+              fontWeight: TradeXTypography.black,
             ),
           ),
         ),
@@ -34,19 +34,10 @@ class _TradeHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                entry.symbol,
-                style: const TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
+              Text(entry.symbol, style: context.sectionHeading),
               Text(
                 '${titleCase(entry.market)} · ${titleCase(entry.direction)}',
-                style: const TextStyle(
-                  color: TradeXColors.secondaryText,
-                  fontSize: 11,
-                ),
+                style: context.pageSubheading,
               ),
             ],
           ),
@@ -74,12 +65,12 @@ class _PickerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(TradeXRadii.sm),
     child: Ink(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: context.palette.surfaceMuted,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(TradeXRadii.sm),
         border: Border.all(color: context.palette.border),
       ),
       child: Row(
@@ -94,12 +85,12 @@ class _PickerTile extends StatelessWidget {
                   label,
                   style: const TextStyle(
                     color: TradeXColors.secondaryText,
-                    fontSize: 9,
+                    fontSize: 9 * TradeXTypography.scale,
                   ),
                 ),
                 Text(
                   value,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontWeight: TradeXTypography.bold),
                 ),
               ],
             ),

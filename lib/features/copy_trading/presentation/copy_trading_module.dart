@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/theme/tradex_design_system.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../../core/domain/app_platform.dart';
@@ -9,6 +11,8 @@ import '../../../core/usecases/use_case.dart';
 import '../domain/entities/copy_trading_entities.dart';
 import '../domain/usecases/copy_trading_use_cases.dart';
 import 'copy_trading_widgets.dart';
+
+import 'package:tradex_mobile/core/theme/tradex_colors.dart';
 
 part 'screens/copy_trading_home_screen.dart';
 part 'screens/copy_trading_broker_directory_screen.dart';

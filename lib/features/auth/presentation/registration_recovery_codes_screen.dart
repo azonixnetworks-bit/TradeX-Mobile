@@ -55,7 +55,7 @@ class RegistrationRecoveryCodesScreen extends StatelessWidget {
             child: Text(
               'Your Recovery Codes (${recoveryCodes.codes.length})',
               style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800),
+                  ?.copyWith(fontWeight: TradeXTypography.extraBold),
             ),
           ),
           const SizedBox(height: 12),
@@ -75,7 +75,9 @@ class RegistrationRecoveryCodesScreen extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: context.palette.surfaceMuted,
-                        borderRadius: BorderRadius.circular(13),
+                        borderRadius: BorderRadius.circular(
+                          13 * TradeXRadii.scale,
+                        ),
                         border: Border.all(color: context.palette.border),
                       ),
                       child: SelectableText(
@@ -84,8 +86,8 @@ class RegistrationRecoveryCodesScreen extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: context.palette.primaryText,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 13 * TradeXTypography.scale,
+                          fontWeight: TradeXTypography.extraBold,
                           letterSpacing: .35,
                         ),
                       ),
@@ -99,11 +101,7 @@ class RegistrationRecoveryCodesScreen extends StatelessWidget {
             onPressed: () => _copyAll(context),
             icon: const Icon(Icons.copy_all_rounded),
             label: const Text('Copy All'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: context.palette.goldText,
-              side: BorderSide(color: context.palette.gold),
-              padding: const EdgeInsets.symmetric(vertical: 13),
-            ),
+            style: context.accentOutline,
           ),
           const SizedBox(height: 18),
           TradeXGoldButton(

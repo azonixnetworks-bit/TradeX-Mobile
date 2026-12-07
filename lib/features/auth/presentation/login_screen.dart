@@ -523,9 +523,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           'DISCIPLINE CREATES FREEDOM',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Color(0xFFB87A05),
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                            color: TradeXColorTones.amber630Variant4,
+                            fontSize: 10 * TradeXTypography.scale,
+                            fontWeight: TradeXTypography.bold,
                             letterSpacing: 3.8,
                           ),
                         ),

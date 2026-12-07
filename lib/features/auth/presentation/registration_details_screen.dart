@@ -7,6 +7,9 @@ import 'package:flutter/services.dart';
 import '../domain/repositories/auth_repositories.dart';
 import 'widgets/auth_form_components.dart';
 
+import 'package:tradex_mobile/core/theme/tradex_design_system.dart';
+import 'package:tradex_mobile/core/theme/tradex_colors.dart';
+
 class RegistrationDetailsScreen extends StatefulWidget {
   const RegistrationDetailsScreen({
     super.key,
@@ -98,13 +101,23 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
       showSearch: true,
       favorite: const ['LK', 'IN', 'AE', 'GB', 'US'],
       countryListTheme: CountryListThemeData(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(22 * TradeXRadii.scale),
+        ),
         backgroundColor: Colors.white,
-        textStyle: const TextStyle(color: Color(0xFF182230), fontSize: 15),
+        textStyle: const TextStyle(
+          color: TradeXColorTones.blue860Variant2,
+          fontSize: 15 * TradeXTypography.scale,
+        ),
         inputDecoration: InputDecoration(
           hintText: 'Search country or dialing code',
-          prefixIcon: const Icon(Icons.search, color: Color(0xFFC39319)),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          prefixIcon: const Icon(
+            Icons.search,
+            color: TradeXColorTones.amber570Variant2,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(TradeXRadii.sm),
+          ),
         ),
       ),
       onSelect: (country) {
@@ -247,7 +260,7 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
             vertical: 32,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(22 * TradeXRadii.scale),
           ),
           title: Text(snapshot.data?.title ?? fallbackTitle),
           content: SizedBox(
@@ -270,15 +283,18 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
                           Text(
                             'Version ${snapshot.data!.versionNumber}',
                             style: const TextStyle(
-                              color: Color(0xFF8A6711),
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
+                              color: TradeXColorTones.amber700Variant1,
+                              fontWeight: TradeXTypography.bold,
+                              fontSize: TradeXTypography.bodySmall,
                             ),
                           ),
                           const SizedBox(height: 12),
                           SelectableText(
                             snapshot.data!.content,
-                            style: const TextStyle(fontSize: 14, height: 1.5),
+                            style: const TextStyle(
+                              fontSize: TradeXTypography.bodyMedium,
+                              height: 1.5,
+                            ),
                           ),
                         ],
                       ),
@@ -309,7 +325,7 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
         prefix,
         style: TextStyle(
           color: Theme.of(context).colorScheme.onSurface,
-          fontSize: 13,
+          fontSize: 13 * TradeXTypography.scale,
         ),
       ),
       InkWell(
@@ -319,9 +335,9 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
         child: Text(
           linkText,
           style: const TextStyle(
-            color: Color(0xFF9A7110),
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
+            color: TradeXColorTones.amber670,
+            fontSize: 13 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.bold,
             decoration: TextDecoration.underline,
           ),
         ),
@@ -330,7 +346,7 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
         '.',
         style: TextStyle(
           color: Theme.of(context).colorScheme.onSurface,
-          fontSize: 13,
+          fontSize: 13 * TradeXTypography.scale,
         ),
       ),
     ],
@@ -390,10 +406,13 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
                 : _referralIsValid == true
                 ? const Icon(
                     Icons.check_circle_rounded,
-                    color: Color(0xFF16834A),
+                    color: TradeXColorTones.teal700,
                   )
                 : _referralIsValid == false
-                ? const Icon(Icons.cancel_rounded, color: Color(0xFFD32F2F))
+                ? const Icon(
+                    Icons.cancel_rounded,
+                    color: TradeXColorTones.red490,
+                  )
                 : null,
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9_-]')),
@@ -419,12 +438,12 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
                         : 'Referral code is invalid or unavailable.'),
                 style: TextStyle(
                   color: _referralIsValid == true
-                      ? const Color(0xFF16834A)
+                      ? TradeXColorTones.teal700
                       : _referralChecking
-                      ? const Color(0xFF667085)
-                      : const Color(0xFFD32F2F),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                      ? TradeXColorTones.slate540
+                      : TradeXColorTones.red490,
+                  fontSize: TradeXTypography.bodySmall,
+                  fontWeight: TradeXTypography.semibold,
                 ),
               ),
             ),
@@ -481,13 +500,19 @@ class _RegistrationDetailsScreenState extends State<RegistrationDetailsScreen> {
           if (!_risk || !_disclaimer || !_terms)
             const Text(
               'Accept all three agreements to continue.',
-              style: TextStyle(color: Color(0xFFFF7A7A), fontSize: 12),
+              style: TextStyle(
+                color: TradeXColorTones.red260,
+                fontSize: TradeXTypography.bodySmall,
+              ),
             ),
           if (_submitError != null) ...[
             const SizedBox(height: 8),
             Text(
               _submitError!,
-              style: const TextStyle(color: Color(0xFFD32F2F), fontSize: 12),
+              style: const TextStyle(
+                color: TradeXColorTones.red490,
+                fontSize: TradeXTypography.bodySmall,
+              ),
               textAlign: TextAlign.center,
             ),
           ],

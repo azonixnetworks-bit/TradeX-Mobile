@@ -71,7 +71,7 @@ class _TradeJournalScreenshotsScreenState
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.w900),
+                    style: const TextStyle(fontWeight: TradeXTypography.black),
                   ),
                   Text(
                     type == 'before'
@@ -79,7 +79,7 @@ class _TradeJournalScreenshotsScreenState
                         : 'Exit and final result',
                     style: const TextStyle(
                       color: TradeXColors.secondaryText,
-                      fontSize: 11,
+                      fontSize: TradeXTypography.caption,
                     ),
                   ),
                 ],
@@ -95,7 +95,7 @@ class _TradeJournalScreenshotsScreenState
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: context.palette.surfaceMuted,
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
             border: Border.all(color: context.palette.border),
           ),
           child: available
@@ -131,7 +131,7 @@ class _TradeJournalScreenshotsScreenState
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: TradeXColors.secondaryText,
-                          fontSize: 11,
+                          fontSize: TradeXTypography.caption,
                         ),
                       ),
                     ],

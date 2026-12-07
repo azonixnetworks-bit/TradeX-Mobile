@@ -29,17 +29,22 @@ class CloseTradeSummaryCard extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFFE4BD61), closeTradeGold],
+                colors: [TradeXColorTones.amber360, closeTradeGold],
               ),
               shape: BoxShape.circle,
-              boxShadow: [BoxShadow(color: Color(0x55D4AF37), blurRadius: 14)],
+              boxShadow: [
+                BoxShadow(
+                  color: TradeXColorTones.amber480Alpha33,
+                  blurRadius: 14,
+                ),
+              ],
             ),
             child: Text(
               closeTradeSymbolInitials(entry.symbol),
               style: const TextStyle(
-                color: Color(0xFF11151B),
-                fontSize: 12,
-                fontWeight: FontWeight.w900,
+                color: TradeXColorTones.slate910,
+                fontSize: TradeXTypography.bodySmall,
+                fontWeight: TradeXTypography.black,
               ),
             ),
           ),
@@ -55,8 +60,8 @@ class CloseTradeSummaryCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: closeTradeText,
-                    fontSize: 19,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 19 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -68,7 +73,7 @@ class CloseTradeSummaryCard extends StatelessWidget {
                       titleCase(entry.market),
                       style: const TextStyle(
                         color: closeTradeMuted,
-                        fontSize: 11,
+                        fontSize: TradeXTypography.caption,
                       ),
                     ),
                     Text(
@@ -76,8 +81,8 @@ class CloseTradeSummaryCard extends StatelessWidget {
                       key: const ValueKey('close-trade-direction'),
                       style: TextStyle(
                         color: directionColor,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                        fontSize: TradeXTypography.caption,
+                        fontWeight: TradeXTypography.extraBold,
                       ),
                     ),
                   ],
@@ -91,7 +96,7 @@ class CloseTradeSummaryCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
             decoration: BoxDecoration(
               color: stateColor.withValues(alpha: .12),
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(TradeXRadii.pill),
               border: Border.all(color: stateColor.withValues(alpha: .75)),
               boxShadow: [
                 BoxShadow(
@@ -105,8 +110,8 @@ class CloseTradeSummaryCard extends StatelessWidget {
               maxLines: 1,
               style: TextStyle(
                 color: stateColor,
-                fontSize: 9,
-                fontWeight: FontWeight.w900,
+                fontSize: 9 * TradeXTypography.scale,
+                fontWeight: TradeXTypography.black,
                 letterSpacing: .4,
               ),
             ),
@@ -163,7 +168,7 @@ class CloseTradeExitDetailsCard extends StatelessWidget {
             label: 'Exit Date',
             value: date,
             icon: Icons.calendar_month_rounded,
-            accent: const Color(0xFF514BFF),
+            accent: TradeXColorTones.blue350Variant2,
             onTap: onPickDate,
           ),
           second: PremiumCloseTradePicker(
@@ -506,25 +511,27 @@ class MistakeSelectionChip extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: selected
             ? const LinearGradient(
-                colors: [Color(0xFF7A2034), Color(0xFF2B1733)],
+                colors: [TradeXColorTones.red700, TradeXColorTones.violet850],
               )
             : const LinearGradient(
-                colors: [Color(0xFF1B2633), Color(0xFF111923)],
+                colors: [TradeXColorTones.slate850, TradeXColors.surface],
               ),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(10 * TradeXRadii.scale),
         border: Border.all(
           color: selected ? closeTradeRed : closeTradeMuted,
           width: selected ? 1.3 : .8,
         ),
         boxShadow: selected
-            ? const [BoxShadow(color: Color(0x33FF7575), blurRadius: 9)]
+            ? const [
+                BoxShadow(color: TradeXColorTones.red270Alpha20, blurRadius: 9),
+              ]
             : null,
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(10 * TradeXRadii.scale),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
             child: Row(
@@ -537,7 +544,7 @@ class MistakeSelectionChip extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: selected ? closeTradeRed : Colors.transparent,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(4 * TradeXRadii.scale),
                     border: Border.all(
                       color: selected ? closeTradeRed : closeTradeMuted,
                     ),
@@ -554,8 +561,8 @@ class MistakeSelectionChip extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: closeTradeText,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                      fontSize: TradeXTypography.bodySmall,
+                      fontWeight: TradeXTypography.semibold,
                     ),
                   ),
                 ),
@@ -597,17 +604,23 @@ class CloseTradeReflectionField extends StatelessWidget {
       inputFormatters: [LengthLimitingTextInputFormatter(300)],
       keyboardType: TextInputType.multiline,
       textCapitalization: TextCapitalization.sentences,
-      style: TextStyle(color: context.palette.primaryText, fontSize: 13),
+      style: TextStyle(
+        color: context.palette.primaryText,
+        fontSize: 13 * TradeXTypography.scale,
+      ),
       buildCounter:
           (_, {required currentLength, required isFocused, maxLength}) => Text(
             '$currentLength / ${maxLength ?? 300}',
             style: TextStyle(
               color: isFocused ? accent : closeTradeMuted,
-              fontSize: 10,
+              fontSize: 10 * TradeXTypography.scale,
             ),
           ),
       decoration: _inputDecoration(context, hint).copyWith(
-        counterStyle: const TextStyle(color: closeTradeMuted, fontSize: 10),
+        counterStyle: const TextStyle(
+          color: closeTradeMuted,
+          fontSize: 10 * TradeXTypography.scale,
+        ),
       ),
     ),
   );
@@ -638,13 +651,16 @@ class CloseTradeStarRating extends StatelessWidget {
                   'Trade Rating',
                   style: TextStyle(
                     color: closeTradeText,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
+                    fontWeight: TradeXTypography.extraBold,
+                    fontSize: 13 * TradeXTypography.scale,
                   ),
                 ),
                 Text(
                   'How would you rate this trade?',
-                  style: TextStyle(color: closeTradeMuted, fontSize: 10),
+                  style: TextStyle(
+                    color: closeTradeMuted,
+                    fontSize: 10 * TradeXTypography.scale,
+                  ),
                 ),
               ],
             ),
@@ -713,45 +729,44 @@ class CloseTradeSaveButton extends StatelessWidget {
     width: double.infinity,
     height: 56,
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
       boxShadow: enabled
-          ? const [BoxShadow(color: Color(0x55D4AF37), blurRadius: 20)]
+          ? const [
+              BoxShadow(
+                color: TradeXColorTones.amber480Alpha33,
+                blurRadius: 20,
+              ),
+            ]
           : null,
     ),
     child: DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: enabled
-              ? const [Color(0xFFE4BD61), closeTradeGold]
-              : const [Color(0xFF4B5261), Color(0xFF383E49)],
+              ? const [TradeXColorTones.amber360, closeTradeGold]
+              : const [TradeXColorTones.slate660, TradeXColorTones.slate750],
         ),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
       ),
       child: FilledButton.icon(
         key: const ValueKey('close-save-button'),
         onPressed: busy || !enabled ? null : onPressed,
-        style: FilledButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          disabledBackgroundColor: Colors.transparent,
-          foregroundColor: const Color(0xFF11151B),
-          disabledForegroundColor: closeTradeMuted,
-          shadowColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-        ),
+        style: context.overlayAction,
         icon: busy
             ? const SizedBox.square(
                 dimension: 19,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.2,
-                  color: Color(0xFF11151B),
+                  color: TradeXColorTones.slate910,
                 ),
               )
             : const Icon(Icons.save_rounded, size: 22),
         label: Text(
           busy ? 'Saving Review...' : 'Close & Save Review',
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+          style: const TextStyle(
+            fontSize: 15 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.black,
+          ),
         ),
       ),
     ),

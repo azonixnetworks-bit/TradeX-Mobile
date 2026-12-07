@@ -104,8 +104,8 @@ class _CopyTradingVerificationScreenState
                     Text(
                       brokerName,
                       style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 18 * TradeXTypography.scale,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                     Text(

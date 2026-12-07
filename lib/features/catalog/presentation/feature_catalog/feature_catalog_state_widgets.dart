@@ -105,7 +105,7 @@ class _Notice extends StatelessWidget {
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
       color: color.withValues(alpha: .08),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(TradeXRadii.md),
       border: Border.all(color: color.withValues(alpha: .45)),
     ),
     child: Row(
@@ -168,8 +168,8 @@ class _GroupHeading extends StatelessWidget {
       text.toUpperCase(),
       style: TextStyle(
         color: context.palette.goldText,
-        fontSize: 15,
-        fontWeight: FontWeight.w900,
+        fontSize: 15 * TradeXTypography.scale,
+        fontWeight: TradeXTypography.black,
         letterSpacing: .7,
       ),
     ),
@@ -191,15 +191,8 @@ class _FieldSpec {
   final int lines;
 }
 
-BoxDecoration _panelDecoration(BuildContext context) => BoxDecoration(
-  color: context.palette.surfaceRaised,
-  borderRadius: TradeXRadii.card,
-  border: Border.all(color: context.palette.border),
-  boxShadow: TradeXElevation.surface(
-    brightness: Theme.of(context).brightness,
-    palette: context.palette,
-  ),
-);
+BoxDecoration _panelDecoration(BuildContext context) =>
+    context.cardDecoration();
 
 List<Map<String, dynamic>> _findBestRecords(Object? value) {
   if (value is List) {

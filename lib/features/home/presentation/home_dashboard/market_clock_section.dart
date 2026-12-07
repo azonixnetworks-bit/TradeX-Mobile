@@ -151,8 +151,8 @@ class _SessionClockCardState extends State<_SessionClockCard>
                             color: context.isDarkMode
                                 ? Colors.white
                                 : Colors.black,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w900,
+                            fontSize: TradeXTypography.bodyMedium,
+                            fontWeight: TradeXTypography.black,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -162,8 +162,8 @@ class _SessionClockCardState extends State<_SessionClockCard>
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: TradeXColors.secondaryText,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 10 * TradeXTypography.scale,
+                            fontWeight: TradeXTypography.bold,
                             fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
@@ -379,9 +379,9 @@ class _WorldClockTile extends StatelessWidget {
     // supplied by the existing live market-clock API and timezone logic.
     final isOpen = clock.session?.isOpen ?? false;
     final stateColor = isOpen
-        ? const Color(0xFF087E62)
-        : const Color(0xFFBC2026);
-    const radius = BorderRadius.all(Radius.circular(18));
+        ? TradeXColorTones.teal740
+        : TradeXColorTones.red570;
+    const radius = BorderRadius.all(Radius.circular(18 * TradeXRadii.scale));
 
     return Padding(
       key: ValueKey('market-session-card-${clock.label}'),
@@ -391,7 +391,7 @@ class _WorldClockTile extends StatelessWidget {
           borderRadius: radius,
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF87601B).withValues(alpha: .18),
+              color: TradeXColorTones.amber680Variant1.withValues(alpha: .18),
               blurRadius: 12,
               offset: const Offset(0, 5),
             ),
@@ -406,11 +406,18 @@ class _WorldClockTile extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             borderRadius: radius,
-            border: Border.all(color: const Color(0xFFDAAA45), width: 1.1),
+            border: Border.all(
+              color: TradeXColorTones.amber440Variant1,
+              width: 1.1,
+            ),
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFFFFFFF), Color(0xFFFFFEFB), Color(0xFFFBF6EE)],
+              colors: [
+                TradeXLightColors.surface,
+                TradeXColorTones.amber10,
+                TradeXColorTones.amber40Variant2,
+              ],
             ),
           ),
           child: Stack(
@@ -446,9 +453,9 @@ class _WorldClockTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Color(0xFF101827),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
+                        color: TradeXColorTones.blue890Variant1,
+                        fontSize: TradeXTypography.bodyMedium,
+                        fontWeight: TradeXTypography.extraBold,
                         height: 1.1,
                       ),
                     ),
@@ -457,8 +464,10 @@ class _WorldClockTile extends StatelessWidget {
                       width: 24,
                       height: 1.6,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFD79D20),
-                        borderRadius: BorderRadius.circular(2),
+                        color: TradeXColorTones.amber520Variant4,
+                        borderRadius: BorderRadius.circular(
+                          2 * TradeXRadii.scale,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -466,9 +475,9 @@ class _WorldClockTile extends StatelessWidget {
                       _digitalTime(clock.time),
                       maxLines: 1,
                       style: const TextStyle(
-                        color: Color(0xFF111827),
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
+                        color: TradeXColorTones.blue890Variant2,
+                        fontSize: 17 * TradeXTypography.scale,
+                        fontWeight: TradeXTypography.black,
                         height: 1.1,
                         fontFeatures: [FontFeature.tabularFigures()],
                       ),
@@ -492,8 +501,8 @@ class _WorldClockTile extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: stateColor,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 10.5 * TradeXTypography.scale,
+                              fontWeight: TradeXTypography.extraBold,
                               height: 1.2,
                             ),
                           ),
@@ -506,9 +515,9 @@ class _WorldClockTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Color(0xFF5D6878),
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w600,
+                        color: TradeXLightColors.secondaryText,
+                        fontSize: 9.5 * TradeXTypography.scale,
+                        fontWeight: TradeXTypography.semibold,
                         height: 1.15,
                         fontFeatures: [FontFeature.tabularFigures()],
                       ),
@@ -555,7 +564,7 @@ class _SessionCardFinishPainter extends CustomPainter {
       ..lineTo(w, h * .24)
       ..quadraticBezierTo(w * .87, h * .13, w * .72, 0)
       ..close();
-    canvas.drawPath(sheen, Paint()..color = const Color(0x55FFFFFF));
+    canvas.drawPath(sheen, Paint()..color = TradeXColorTones.neutral0Alpha33);
 
     final ivoryWave = Path()
       ..moveTo(0, h - 18)
@@ -564,7 +573,10 @@ class _SessionCardFinishPainter extends CustomPainter {
       ..lineTo(w, h)
       ..lineTo(0, h)
       ..close();
-    canvas.drawPath(ivoryWave, Paint()..color = const Color(0x50F9E4B1));
+    canvas.drawPath(
+      ivoryWave,
+      Paint()..color = TradeXColorTones.amber160Alpha31,
+    );
 
     final goldWave = Path()
       ..moveTo(0, h - 15)
@@ -573,7 +585,7 @@ class _SessionCardFinishPainter extends CustomPainter {
     canvas.drawPath(
       goldWave,
       Paint()
-        ..color = const Color(0x66D8AA4B)
+        ..color = TradeXColorTones.amber430Alpha40
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1,
     );
@@ -592,15 +604,15 @@ class _LivePill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
         color: TradeXColors.success.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
         border: Border.all(color: TradeXColors.success.withValues(alpha: .55)),
       ),
       child: const Text(
         '24H LIVE',
         style: TextStyle(
           color: TradeXColors.success,
-          fontSize: 9,
-          fontWeight: FontWeight.w900,
+          fontSize: 9 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.black,
           letterSpacing: .7,
         ),
       ),
@@ -617,9 +629,9 @@ class _ClockLegend extends StatelessWidget {
     spacing: 14,
     runSpacing: 5,
     children: [
-      _LegendItem(color: Color(0xFFFF7A00), label: 'Session window'),
+      _LegendItem(color: TradeXColorTones.orange500, label: 'Session window'),
       _LegendItem(color: TradeXColors.success, label: 'Open now'),
-      _LegendItem(color: Color(0xFFDCE8F2), label: 'Device time'),
+      _LegendItem(color: TradeXColorTones.blue90Variant1, label: 'Device time'),
     ],
   );
 }
@@ -644,8 +656,8 @@ class _LegendItem extends StatelessWidget {
         label,
         style: const TextStyle(
           color: TradeXColors.secondaryText,
-          fontSize: 9,
-          fontWeight: FontWeight.w600,
+          fontSize: 9 * TradeXTypography.scale,
+          fontWeight: TradeXTypography.semibold,
         ),
       ),
     ],
@@ -658,10 +670,10 @@ class _MarketClockDialPainter extends CustomPainter {
   final List<_MarketSession> sessions;
   final DateTime now;
 
-  static const _orange = Color(0xFFFF7A00);
-  static const _teal = Color(0xFF20C7A1);
-  static const _dialBackground = Color(0xFF06182A);
-  static const _ring = Color(0xFF1D3042);
+  static const _orange = TradeXColorTones.orange500;
+  static const _teal = TradeXColorTones.teal550Variant2;
+  static const _dialBackground = TradeXColorTones.blue910Variant1;
+  static const _ring = TradeXColorTones.blue810Variant2;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -674,7 +686,7 @@ class _MarketClockDialPainter extends CustomPainter {
       center,
       outer,
       Paint()
-        ..color = const Color(0xFF2A4054)
+        ..color = TradeXColorTones.blue750
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2,
     );
@@ -682,7 +694,7 @@ class _MarketClockDialPainter extends CustomPainter {
       center,
       radius * .83,
       Paint()
-        ..color = const Color(0xFF1B2D3E)
+        ..color = TradeXColorTones.blue830
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4,
     );
@@ -702,7 +714,7 @@ class _MarketClockDialPainter extends CustomPainter {
         inner,
         outer,
         Paint()
-          ..color = major ? _orange : const Color(0xFF587083)
+          ..color = major ? _orange : TradeXColorTones.slate570
           ..strokeWidth = major ? 1.8 : .75,
       );
 
@@ -711,7 +723,7 @@ class _MarketClockDialPainter extends CustomPainter {
         canvas,
         hour == 0 ? '24' : hour.toString().padLeft(2, '0'),
         labelPoint,
-        color: major ? _orange : const Color(0xFFD9E4EF),
+        color: major ? _orange : TradeXColorTones.blue110,
         fontSize: major ? 10 : 8,
         weight: major ? FontWeight.w900 : FontWeight.w600,
       );
@@ -725,7 +737,7 @@ class _MarketClockDialPainter extends CustomPainter {
         inner,
         outer,
         Paint()
-          ..color = const Color(0xFF395064)
+          ..color = TradeXColorTones.slate690
           ..strokeWidth = .55,
       );
     }
@@ -787,7 +799,7 @@ class _MarketClockDialPainter extends CustomPainter {
         canvas.drawCircle(
           marker,
           session.isOpen ? math.max(2.8, radius * .015) : 2,
-          Paint()..color = session.isOpen ? _teal : const Color(0xFF8BA1B6),
+          Paint()..color = session.isOpen ? _teal : TradeXColorTones.slate370,
         );
       }
 
@@ -801,8 +813,8 @@ class _MarketClockDialPainter extends CustomPainter {
             canvas,
             session.name.toUpperCase(),
             labelPoint,
-            color: const Color(0xFF071421),
-            fontSize: 6.5,
+            color: TradeXColorTones.blue920Variant3,
+            fontSize: 6.5 * TradeXTypography.scale,
             weight: FontWeight.w900,
             rotation: _labelRotation(midpoint),
           );
@@ -831,7 +843,7 @@ class _MarketClockDialPainter extends CustomPainter {
       center,
       radius * .31,
       hourAngle,
-      const Color(0xFFDCE8F2),
+      TradeXColorTones.blue90Variant1,
       5.0,
     );
     _hand(
@@ -839,14 +851,14 @@ class _MarketClockDialPainter extends CustomPainter {
       center,
       radius * .43,
       minuteAngle,
-      const Color(0xFF8FA5BA),
+      TradeXColorTones.slate350Variant1,
       3.2,
     );
     _hand(canvas, center, radius * .51, secondAngle, _orange, 1.4);
     canvas.drawCircle(
       center,
       radius * .04,
-      Paint()..color = const Color(0xFF0B2236),
+      Paint()..color = TradeXColorTones.blue870Variant2,
     );
     canvas.drawCircle(
       center,
@@ -859,7 +871,7 @@ class _MarketClockDialPainter extends CustomPainter {
     canvas.drawCircle(
       center,
       radius * .012,
-      Paint()..color = const Color(0xFFDCE8F2),
+      Paint()..color = TradeXColorTones.blue90Variant1,
     );
   }
 

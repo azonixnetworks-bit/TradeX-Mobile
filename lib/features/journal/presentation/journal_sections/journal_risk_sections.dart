@@ -183,7 +183,7 @@ class RiskRewardDisplay extends StatelessWidget {
           alignment: Alignment.centerLeft,
           decoration: BoxDecoration(
             color: context.palette.surfaceMuted,
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
             border: Border.all(
               color: (ratio == null ? context.palette.border : _planGold)
                   .withValues(alpha: .82),
@@ -203,7 +203,7 @@ class RiskRewardDisplay extends StatelessWidget {
                         ? context.palette.secondaryText
                         : _planGold,
                     fontSize: ratio == null ? 12 : 20,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
               ),
@@ -212,8 +212,8 @@ class RiskRewardDisplay extends StatelessWidget {
                   'R:R',
                   style: TextStyle(
                     color: context.palette.secondaryText,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 10 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.extraBold,
                   ),
                 ),
             ],
@@ -261,7 +261,7 @@ class _LiveEntryContext extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: _planBlue.withValues(alpha: .075),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
         border: Border.all(color: _planBlue.withValues(alpha: .42)),
       ),
       child: Row(
@@ -270,7 +270,7 @@ class _LiveEntryContext extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             decoration: BoxDecoration(
               color: accent.withValues(alpha: .15),
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: BorderRadius.circular(9 * TradeXRadii.scale),
               border: Border.all(color: accent.withValues(alpha: .62)),
             ),
             child: Text(
@@ -278,8 +278,8 @@ class _LiveEntryContext extends StatelessWidget {
               key: const ValueKey('risk-selected-direction'),
               style: TextStyle(
                 color: accent,
-                fontSize: 12,
-                fontWeight: FontWeight.w900,
+                fontSize: TradeXTypography.bodySmall,
+                fontWeight: TradeXTypography.black,
               ),
             ),
           ),
@@ -296,8 +296,8 @@ class _LiveEntryContext extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: context.palette.primaryText,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
+                    fontSize: TradeXTypography.bodySmall,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -306,7 +306,7 @@ class _LiveEntryContext extends StatelessWidget {
                     'Loading live price…',
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 10.5,
+                      fontSize: 10.5 * TradeXTypography.scale,
                     ),
                   )
                 else
@@ -319,8 +319,8 @@ class _LiveEntryContext extends StatelessWidget {
                       color: livePrice == null
                           ? context.palette.secondaryText
                           : _planBlue,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
+                      fontSize: TradeXTypography.caption,
+                      fontWeight: TradeXTypography.extraBold,
                     ),
                   ),
               ],

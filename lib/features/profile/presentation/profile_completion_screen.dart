@@ -215,14 +215,14 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
             Text(
               '$percent% complete',
               style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w900),
+                  ?.copyWith(fontWeight: TradeXTypography.black),
             ),
             const SizedBox(height: 8),
             LinearProgressIndicator(
               value: percent / 100,
               color: TradeXColors.goldBright,
               minHeight: 9,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(TradeXRadii.lg),
             ),
             const SizedBox(height: 22),
             TextField(
@@ -544,7 +544,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
     backgroundColor: context.palette.surfaceRaised,
     insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(TradeXRadii.xl),
       side: BorderSide(color: context.palette.border),
     ),
     title: Row(
@@ -554,7 +554,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
           height: 42,
           decoration: BoxDecoration(
             color: context.palette.goldSoft,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(TradeXRadii.sm),
           ),
           child: Icon(
             Icons.lock_outline_rounded,
@@ -567,8 +567,8 @@ class _PasswordDialogState extends State<_PasswordDialog> {
             widget.hasCurrentPassword ? 'Change Password' : 'Create Password',
             style: TextStyle(
               color: context.palette.primaryText,
-              fontSize: 21,
-              fontWeight: FontWeight.w800,
+              fontSize: 21 * TradeXTypography.scale,
+              fontWeight: TradeXTypography.extraBold,
             ),
           ),
         ),
@@ -612,7 +612,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
               'Enter the 6-digit code sent to your email.',
               style: TextStyle(
                 color: context.palette.secondaryText,
-                fontSize: 13,
+                fontSize: 13 * TradeXTypography.scale,
               ),
             ),
           ),

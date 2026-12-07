@@ -52,8 +52,8 @@ class CalculationResultScreen extends StatelessWidget {
                     title,
                     style: TextStyle(
                       color: context.palette.primaryText,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w900,
+                      fontSize: 24 * TradeXTypography.scale,
+                      fontWeight: TradeXTypography.black,
                     ),
                   ),
                 ),
@@ -382,7 +382,7 @@ class _HighlightMetric extends StatelessWidget {
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
       color: TradeXColors.success.withValues(alpha: .09),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(TradeXRadii.md),
       border: Border.all(color: TradeXColors.success.withValues(alpha: .7)),
     ),
     child: Row(
@@ -400,8 +400,8 @@ class _HighlightMetric extends StatelessWidget {
               Text(
                 value,
                 style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 28 * TradeXTypography.scale,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
             ],
@@ -433,7 +433,7 @@ class _MetricTile extends StatelessWidget {
     padding: const EdgeInsets.all(11),
     decoration: BoxDecoration(
       color: context.palette.surfaceMuted,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
       border: Border.all(
         color: (color ?? context.palette.gold).withValues(alpha: .45),
       ),
@@ -451,7 +451,7 @@ class _MetricTile extends StatelessWidget {
                 maxLines: 2,
                 style: TextStyle(
                   color: context.palette.secondaryText,
-                  fontSize: 11,
+                  fontSize: TradeXTypography.caption,
                 ),
               ),
               Text(
@@ -460,7 +460,7 @@ class _MetricTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: color ?? context.palette.goldText,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
             ],
@@ -481,7 +481,7 @@ class _RatioBar extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     decoration: BoxDecoration(
       color: context.palette.surface,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
       border: Border.all(color: TradeXColors.gold.withValues(alpha: .55)),
     ),
     child: Row(
@@ -500,8 +500,8 @@ class _RatioBar extends StatelessWidget {
             color: value == null
                 ? context.palette.secondaryText
                 : context.palette.success,
-            fontWeight: FontWeight.w900,
-            fontSize: 20,
+            fontWeight: TradeXTypography.black,
+            fontSize: TradeXTypography.titleLarge,
           ),
         ),
       ],

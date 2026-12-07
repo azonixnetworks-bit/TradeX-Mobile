@@ -283,8 +283,8 @@ class _TicketFieldHeading extends StatelessWidget {
           label,
           style: TextStyle(
             color: palette.primaryText,
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
+            fontSize: 15 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.extraBold,
           ),
         ),
         if (isRequired)
@@ -292,14 +292,17 @@ class _TicketFieldHeading extends StatelessWidget {
             ' *',
             style: TextStyle(
               color: TradeXColors.error,
-              fontWeight: FontWeight.w900,
+              fontWeight: TradeXTypography.black,
             ),
           ),
         const Spacer(),
         if (trailing != null)
           Text(
             trailing!,
-            style: TextStyle(color: palette.secondaryText, fontSize: 10),
+            style: TextStyle(
+              color: palette.secondaryText,
+              fontSize: 10 * TradeXTypography.scale,
+            ),
           ),
       ],
     );
@@ -318,13 +321,13 @@ class _TicketUploadArea extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(TradeXRadii.md),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
           decoration: BoxDecoration(
             color: palette.goldSoft.withValues(alpha: .42),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(TradeXRadii.md),
             border: Border.all(color: palette.gold.withValues(alpha: .4)),
           ),
           child: Column(
@@ -335,13 +338,16 @@ class _TicketUploadArea extends StatelessWidget {
                 busy ? 'Opening gallery…' : 'Upload an image',
                 style: TextStyle(
                   color: palette.goldText,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
               const SizedBox(height: 3),
               Text(
                 'Tap to browse your device',
-                style: TextStyle(color: palette.secondaryText, fontSize: 11),
+                style: TextStyle(
+                  color: palette.secondaryText,
+                  fontSize: TradeXTypography.caption,
+                ),
               ),
             ],
           ),
@@ -371,14 +377,17 @@ class _TicketSummaryPlaceholder extends StatelessWidget {
                   'No verified ticket selected',
                   style: TextStyle(
                     color: palette.primaryText,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 15 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Ticket ID, subject and status come from Laravel.',
-                  style: TextStyle(color: palette.secondaryText, fontSize: 11),
+                  style: TextStyle(
+                    color: palette.secondaryText,
+                    fontSize: TradeXTypography.caption,
+                  ),
                 ),
               ],
             ),

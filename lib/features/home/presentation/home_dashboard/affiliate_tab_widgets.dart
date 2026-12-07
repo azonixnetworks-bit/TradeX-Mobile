@@ -11,11 +11,14 @@ class _AffiliateHero extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(19),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22 * TradeXRadii.scale),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF2D230B), Color(0xFF0F1915)],
+          colors: [
+            TradeXColorTones.amber890Variant2,
+            TradeXColorTones.slate920Variant1,
+          ],
         ),
         border: Border.all(color: TradeXColors.gold.withValues(alpha: .65)),
       ),
@@ -32,14 +35,17 @@ class _AffiliateHero extends StatelessWidget {
             'Invite. Empower. Earn.',
             style: TextStyle(
               color: TradeXColors.primaryText,
-              fontSize: 23,
-              fontWeight: FontWeight.w900,
+              fontSize: 23 * TradeXTypography.scale,
+              fontWeight: TradeXTypography.black,
             ),
           ),
           const SizedBox(height: 6),
           const Text(
             'Your unique referral code is ready to share.',
-            style: TextStyle(color: TradeXColors.secondaryText, fontSize: 12),
+            style: TextStyle(
+              color: TradeXColors.secondaryText,
+              fontSize: TradeXTypography.bodySmall,
+            ),
           ),
           const SizedBox(height: 16),
           Container(
@@ -47,7 +53,7 @@ class _AffiliateHero extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: .28),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(TradeXRadii.sm),
               border: Border.all(color: TradeXColors.borderStrong),
             ),
             child: const Row(
@@ -63,8 +69,8 @@ class _AffiliateHero extends StatelessWidget {
                     'TRADEX.OS/REF/TRXADMIN',
                     style: TextStyle(
                       color: TradeXColors.primaryText,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontSize: TradeXTypography.bodySmall,
+                      fontWeight: TradeXTypography.extraBold,
                     ),
                   ),
                 ),
@@ -118,8 +124,8 @@ class _AffiliateMetrics extends StatelessWidget {
                 metric.$1,
                 style: const TextStyle(
                   color: TradeXColors.primaryText,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
+                  fontSize: TradeXTypography.titleMedium,
+                  fontWeight: TradeXTypography.black,
                 ),
               ),
               const SizedBox(height: 3),
@@ -127,7 +133,7 @@ class _AffiliateMetrics extends StatelessWidget {
                 metric.$2,
                 style: const TextStyle(
                   color: TradeXColors.secondaryText,
-                  fontSize: 9,
+                  fontSize: 9 * TradeXTypography.scale,
                   height: 1.2,
                 ),
               ),
@@ -149,7 +155,7 @@ class _MilestoneCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(19),
+      borderRadius: BorderRadius.circular(19 * TradeXRadii.scale),
       child: Ink(
         padding: const EdgeInsets.all(16),
         decoration: _panelDecoration(context),
@@ -167,8 +173,8 @@ class _MilestoneCard extends StatelessWidget {
                   'Community Builder',
                   style: TextStyle(
                     color: TradeXColors.primaryText,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
+                    fontSize: TradeXTypography.titleMedium,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
               ],
@@ -178,13 +184,15 @@ class _MilestoneCard extends StatelessWidget {
               'Invite 5 qualified clients to unlock your first reward tier.',
               style: TextStyle(
                 color: TradeXColors.secondaryText,
-                fontSize: 12,
+                fontSize: TradeXTypography.bodySmall,
                 height: 1.35,
               ),
             ),
             const SizedBox(height: 13),
             const ClipRRect(
-              borderRadius: BorderRadius.all(Radius.circular(99)),
+              borderRadius: BorderRadius.all(
+                Radius.circular(99 * TradeXRadii.scale),
+              ),
               child: LinearProgressIndicator(
                 value: 0,
                 minHeight: 7,
@@ -195,7 +203,10 @@ class _MilestoneCard extends StatelessWidget {
             const SizedBox(height: 6),
             const Text(
               '0 of 5 qualified clients',
-              style: TextStyle(color: TradeXColors.secondaryText, fontSize: 11),
+              style: TextStyle(
+                color: TradeXColors.secondaryText,
+                fontSize: TradeXTypography.caption,
+              ),
             ),
           ],
         ),
@@ -281,7 +292,7 @@ class _MenuRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: typography.titleSmall?.copyWith(
                             color: danger ? palette.error : palette.primaryText,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: TradeXTypography.extraBold,
                           ),
                         ),
                       ),

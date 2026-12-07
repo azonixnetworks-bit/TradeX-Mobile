@@ -290,7 +290,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -316,7 +316,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(
-                              fontWeight: FontWeight.w900,
+                              fontWeight: TradeXTypography.black,
                               color: referralDiscountEnabled
                                   ? Colors.green.shade700
                                   : null,
@@ -356,7 +356,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
               Text(
                 'Payment Method',
                 style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w900),
+                    ?.copyWith(fontWeight: TradeXTypography.black),
               ),
               const SizedBox(height: 10),
               _PaymentMethodGrid(
@@ -806,16 +806,16 @@ class _PaymentMethodGrid extends StatelessWidget {
                       color: selected
                           ? palette.goldSoft
                           : palette.surfaceRaised,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(TradeXRadii.md),
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(TradeXRadii.md),
                         onTap: code.isEmpty ? null : () => onSelected(code),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 160),
                           constraints: const BoxConstraints(minHeight: 112),
                           padding: const EdgeInsets.all(13),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(TradeXRadii.md),
                             border: Border.all(
                               color: selected ? palette.gold : palette.border,
                               width: selected ? 1.6 : 1,
@@ -831,7 +831,7 @@ class _PaymentMethodGrid extends StatelessWidget {
                                   text: label,
                                   style: TextStyle(
                                     color: palette.primaryText,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: TradeXTypography.extraBold,
                                   ),
                                 ),
                                 maxLines: 2,
@@ -845,7 +845,7 @@ class _PaymentMethodGrid extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: palette.secondaryText,
-                                  fontSize: 11,
+                                  fontSize: TradeXTypography.caption,
                                 ),
                               ),
                             ],

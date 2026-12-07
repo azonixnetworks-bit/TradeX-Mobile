@@ -19,22 +19,10 @@ class LearnDashboardHeader extends StatelessWidget {
             ),
           ],
         ),
-        style: TextStyle(
-          color: context.palette.primaryText,
-          fontSize: 30,
-          height: 1,
-          fontWeight: FontWeight.w900,
-        ),
+        style: context.pageHeading,
       ),
       const SizedBox(height: 8),
-      Text(
-        'Your Trading Learning Hub',
-        style: TextStyle(
-          color: context.palette.secondaryText,
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
+      Text('Your Trading Learning Hub', style: context.pageSubheading),
     ],
   );
 }
@@ -47,7 +35,7 @@ class UnlockPremiumCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final radius = BorderRadius.circular(22);
+    final radius = BorderRadius.circular(22 * TradeXRadii.scale);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -56,18 +44,7 @@ class UnlockPremiumCard extends StatelessWidget {
         borderRadius: radius,
         child: Ink(
           padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(
-            color: palette.surfaceRaised,
-            borderRadius: radius,
-            border: Border.all(
-              color: palette.gold.withValues(alpha: .72),
-              width: 1.1,
-            ),
-            boxShadow: TradeXElevation.surface(
-              brightness: Theme.of(context).brightness,
-              palette: palette,
-            ),
-          ),
+          decoration: context.cardDecoration(accent: palette.gold),
           child: Row(
             children: [
               Container(
@@ -80,7 +57,7 @@ class UnlockPremiumCard extends StatelessWidget {
                     end: Alignment.bottomRight,
                     colors: [palette.goldSoft, palette.gold],
                   ),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(TradeXRadii.md),
                   boxShadow: [
                     BoxShadow(
                       color: palette.gold.withValues(alpha: .22),
@@ -105,8 +82,8 @@ class UnlockPremiumCard extends StatelessWidget {
                       'Unlock Premium',
                       style: TextStyle(
                         color: palette.primaryText,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
+                        fontSize: TradeXTypography.titleMedium,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -116,7 +93,7 @@ class UnlockPremiumCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: palette.secondaryText,
-                        fontSize: 10.5,
+                        fontSize: 10.5 * TradeXTypography.scale,
                         height: 1.3,
                       ),
                     ),
@@ -184,8 +161,8 @@ class LearningSectionHeader extends StatelessWidget {
           title,
           style: TextStyle(
             color: context.palette.primaryText,
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
+            fontSize: 18 * TradeXTypography.scale,
+            fontWeight: TradeXTypography.black,
           ),
         ),
       ),
@@ -196,10 +173,7 @@ class LearningSectionHeader extends StatelessWidget {
           iconAlignment: IconAlignment.end,
           icon: const Icon(Icons.chevron_right_rounded, size: 20),
           label: Text(action!),
-          style: TextButton.styleFrom(
-            foregroundColor: learnGold,
-            textStyle: const TextStyle(fontWeight: FontWeight.w700),
-          ),
+          style: context.compactLink,
         ),
     ],
   );
@@ -223,7 +197,6 @@ class PremiumLearningCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     final cardRadius = BorderRadius.circular(radius);
     return Material(
       color: Colors.transparent,
@@ -232,15 +205,7 @@ class PremiumLearningCard extends StatelessWidget {
         borderRadius: cardRadius,
         child: Ink(
           padding: padding,
-          decoration: BoxDecoration(
-            color: palette.surfaceRaised,
-            borderRadius: cardRadius,
-            border: Border.all(color: palette.gold.withValues(alpha: .72)),
-            boxShadow: TradeXElevation.surface(
-              brightness: Theme.of(context).brightness,
-              palette: palette,
-            ),
-          ),
+          decoration: context.cardDecoration(accent: accent),
           child: child,
         ),
       ),
@@ -265,7 +230,7 @@ class LessonProgressIndicator extends StatelessWidget {
       children: [
         Expanded(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(99),
+            borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
             child: LinearProgressIndicator(
               value: safe / 100,
               minHeight: 8,
@@ -280,8 +245,8 @@ class LessonProgressIndicator extends StatelessWidget {
             '$safe%',
             style: TextStyle(
               color: context.palette.primaryText,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
+              fontSize: TradeXTypography.bodySmall,
+              fontWeight: TradeXTypography.extraBold,
             ),
           ),
         ],
@@ -373,9 +338,9 @@ class ContinueLearningCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: context.palette.primaryText,
-                    fontSize: 18,
+                    fontSize: 18 * TradeXTypography.scale,
                     height: 1.16,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: TradeXTypography.black,
                   ),
                 ),
                 if (courseTitle.isNotEmpty || moduleTitle.isNotEmpty) ...[
@@ -389,7 +354,7 @@ class ContinueLearningCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: context.palette.secondaryText,
-                      fontSize: 11.5,
+                      fontSize: 11.5 * TradeXTypography.scale,
                     ),
                   ),
                 ],
@@ -419,11 +384,6 @@ class ContinueLearningCard extends StatelessWidget {
                           : starting
                           ? 'Start Learning'
                           : 'Continue',
-                    ),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: learnGold,
-                      foregroundColor: learnBackground,
-                      textStyle: const TextStyle(fontWeight: FontWeight.w900),
                     ),
                   ),
                 ),
@@ -485,7 +445,7 @@ class LearningShortcutCard extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: data.accent.withValues(alpha: .14),
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
                   boxShadow: [
                     BoxShadow(
                       color: data.accent.withValues(alpha: .2),
@@ -508,8 +468,8 @@ class LearningShortcutCard extends StatelessWidget {
             data.title,
             style: TextStyle(
               color: context.palette.primaryText,
-              fontSize: 15,
-              fontWeight: FontWeight.w900,
+              fontSize: 15 * TradeXTypography.scale,
+              fontWeight: TradeXTypography.black,
             ),
           ),
           const SizedBox(height: 4),
@@ -519,7 +479,7 @@ class LearningShortcutCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: context.palette.secondaryText,
-              fontSize: 10.5,
+              fontSize: 10.5 * TradeXTypography.scale,
             ),
           ),
         ],
@@ -621,9 +581,9 @@ class FreeLessonCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: learnText,
-                fontSize: 14,
+                fontSize: TradeXTypography.bodyMedium,
                 height: 1.18,
-                fontWeight: FontWeight.w900,
+                fontWeight: TradeXTypography.black,
               ),
             ),
             const Spacer(),
@@ -723,8 +683,8 @@ class FeaturedCourseCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: learnText,
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
+                fontSize: TradeXTypography.titleMedium,
+                fontWeight: TradeXTypography.black,
               ),
             ),
             if (description.isNotEmpty) ...[
@@ -735,7 +695,7 @@ class FeaturedCourseCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: learnMuted,
-                  fontSize: 10.5,
+                  fontSize: 10.5 * TradeXTypography.scale,
                   height: 1.3,
                 ),
               ),
@@ -825,8 +785,8 @@ class LearningProgressCard extends StatelessWidget {
                         'Overall Learning Progress',
                         style: TextStyle(
                           color: learnText,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
+                          fontSize: TradeXTypography.titleMedium,
+                          fontWeight: TradeXTypography.black,
                         ),
                       ),
                     ),
@@ -835,8 +795,8 @@ class LearningProgressCard extends StatelessWidget {
                       key: const ValueKey('learning-progress-percent'),
                       style: const TextStyle(
                         color: learnGold,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
+                        fontSize: TradeXTypography.headlineSmall,
+                        fontWeight: TradeXTypography.black,
                       ),
                     ),
                   ],
@@ -848,7 +808,10 @@ class LearningProgressCard extends StatelessWidget {
                   safeTotal == 0
                       ? 'No accessible lessons are available yet.'
                       : '$safeCompleted of $safeTotal lessons completed',
-                  style: const TextStyle(color: learnMuted, fontSize: 11.5),
+                  style: const TextStyle(
+                    color: learnMuted,
+                    fontSize: 11.5 * TradeXTypography.scale,
+                  ),
                 ),
               ],
             ),
