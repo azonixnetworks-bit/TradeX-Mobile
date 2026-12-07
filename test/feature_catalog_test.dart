@@ -227,6 +227,48 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'coupon field follows the server and shows the quoted bank amount',
+    (tester) async {
+      Future<void> open(TradeXApiClient client) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ObjectKey(client),
+            theme: TradeXTheme.dark,
+            home: PaymentCheckoutScreen(apiClient: client),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      final couponField = find.widgetWithText(
+        TextFormField,
+        'Coupon code (optional)',
+      );
+      await open(_ManualPaymentCatalogApiClient());
+      expect(couponField, findsNothing);
+
+      await open(_CouponPaymentCatalogApiClient());
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Referral code (optional)'),
+        'PARTNER15',
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+      await tester.enterText(couponField, 'PRIVATE15');
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Coupon applied'), findsOneWidget);
+      expect(find.text('LKR 15000.00'), findsWidgets);
+      expect(
+        find.textContaining('Local bank deposit • LKR 15000.00'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('checkout payment method stays responsive on narrow phones', (
     tester,
   ) async {
@@ -435,6 +477,43 @@ class _ReferralManualPaymentCatalogApiClient
       };
     }
     return super.getJson(path);
+  }
+}
+
+class _CouponPaymentCatalogApiClient
+    extends _ReferralManualPaymentCatalogApiClient {
+  @override
+  Future<Map<String, dynamic>> getJson(String path) async {
+    final uri = Uri.parse(path);
+    if (uri.path != '/api/v1/payments/methods') return super.getJson(path);
+    final response = await super.getJson(path);
+    final data = Map<String, dynamic>.from(response['data'] as Map);
+    final applies =
+        uri.queryParameters['referral_code'] == 'PARTNER15' &&
+        uri.queryParameters['coupon_code'] == 'PRIVATE15';
+    final price = {
+      'currency': 'LKR',
+      'amount': applies ? '15000.00' : '50000.00',
+    };
+    return {
+      'data': {
+        ...data,
+        'coupon': {
+          'visible': true,
+          'applied': applies,
+          if (applies) 'price': price,
+        },
+        'methods': [
+          {
+            'code': 'LOCAL_BANK',
+            'display_name': 'Local bank deposit',
+            'available': true,
+            'mode': 'MANUAL_REVIEW',
+            'amount': price,
+          },
+        ],
+      },
+    };
   }
 }
 

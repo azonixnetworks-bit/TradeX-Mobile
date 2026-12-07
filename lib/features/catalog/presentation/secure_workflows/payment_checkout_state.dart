@@ -10,6 +10,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
   String? _orderUuid;
   String? _checkoutStatus;
   final TextEditingController _referralController = TextEditingController();
+  final _couponController = TextEditingController();
   Timer? _referralDebounce;
   bool _referralChecking = false;
   String? _referralError;
@@ -25,6 +26,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
   void dispose() {
     _referralDebounce?.cancel();
     _referralController.dispose();
+    _couponController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -38,11 +40,19 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
 
   Future<Map<String, dynamic>> _loadCatalog() async {
     final referral = _referralController.text.trim().toUpperCase();
+    final couponCode = _couponController.text.trim().toUpperCase();
+    final query = Uri(
+      queryParameters: {
+        if (referral.isNotEmpty) 'referral_code': referral,
+        if (couponCode.isNotEmpty) 'coupon_code': couponCode,
+      },
+    ).query;
     final methodsResponse = await widget.apiClient.getJson(
-      '/api/v1/payments/methods${referral.isEmpty ? '' : '?referral_code=${Uri.encodeQueryComponent(referral)}'}',
+      '/api/v1/payments/methods${query.isEmpty ? '' : '?$query'}',
     );
     final methodsData = _map(methodsResponse['data']);
     final product = _map(methodsData['product']);
+    final coupon = _map(methodsData['coupon']);
     final methods = _listOfMaps(methodsData['methods'])
         .where((method) => method['available'] == true)
         .toList();
@@ -52,14 +62,30 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
         '/api/v1/payments/manual-accounts',
       );
       accounts = _listOfMaps(_map(accountsResponse['data'])['accounts']);
-      _addMissingManualMethods(methods, accounts);
-      _applyCheckoutPriceToManualOptions(methods, accounts, product);
+      if (coupon['applied'] == true) {
+        for (final method in methods.where(_isManualMethod)) {
+          for (final account in _matchingAccounts(
+            accounts,
+            method['code'].toString(),
+          )) {
+            account['tender'] = method['amount'];
+          }
+        }
+      } else {
+        _addMissingManualMethods(methods, accounts);
+        _applyCheckoutPriceToManualOptions(methods, accounts, product);
+      }
     } on UserFacingException {
       // Online redirect methods remain usable if no manual account is enabled.
     }
-    _provider ??= methods.isEmpty ? null : methods.first['code']?.toString();
+    if (!methods.any((method) => method['code']?.toString() == _provider)) {
+      _provider = methods.isEmpty ? null : methods.first['code']?.toString();
+    }
     return <String, dynamic>{
       'product': product,
+      'coupon': coupon,
+      'quoted_coupon': couponCode,
+      'quoted_referral': referral,
       'referral': _map(methodsData['referral']),
       'purchase_allowed': methodsData['purchase_allowed'] == true,
       'methods': methods,
@@ -69,6 +95,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
 
   void _checkReferral(String value) {
     _referralDebounce?.cancel();
+    setState(() => _confirmed = false);
     _referralDebounce = Timer(const Duration(milliseconds: 550), () async {
       if (!mounted) return;
       final code = value.trim().toUpperCase();
@@ -90,7 +117,9 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
           {'referral_code': code},
         );
         final valid = _map(response['data'])['valid'] == true;
-        if (!mounted) return;
+        if (!mounted || _referralController.text.trim().toUpperCase() != code) {
+          return;
+        }
         if (!valid) {
           setState(
             () => _referralError = 'Invalid or unavailable referral code',
@@ -144,6 +173,15 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
         final data = snapshot.data ?? const <String, dynamic>{};
         final product = _map(data['product']);
         final referral = _map(data['referral']);
+        final coupon = _map(data['coupon']);
+        final couponApplied = coupon['applied'] == true;
+        final couponCode = _couponController.text.trim().toUpperCase();
+        final quoteCurrent =
+            data['quoted_referral'] ==
+                _referralController.text.trim().toUpperCase() &&
+            (coupon['visible'] != true ||
+                (data['quoted_coupon'] == couponCode &&
+                    (couponCode.isEmpty || couponApplied)));
         final referralValid = referral['valid'] == true;
         final referralDiscountEnabled = referral['discount_enabled'] == true;
         final methods = _listOfMaps(data['methods']);
@@ -172,6 +210,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
             else ...[
               TextFormField(
                 controller: _referralController,
+                enabled: !_working,
                 textCapitalization: TextCapitalization.characters,
                 autocorrect: false,
                 decoration: InputDecoration(
@@ -199,13 +238,53 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
                       : null,
                   errorText: _referralError,
                   helperText: referralValid
-                      ? referralDiscountEnabled
+                      ? couponApplied
+                            ? 'Valid referral code'
+                            : referralDiscountEnabled
                             ? 'Valid referral code • ${_money(product['discount_amount'])} discount applied'
                             : 'Valid referral code • Referral discount is currently disabled'
                       : 'Without a referral code: ${_money(product['base_price'])}',
                 ),
                 onChanged: _checkReferral,
               ),
+              if (coupon['visible'] == true) ...[
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _couponController,
+                  enabled: !_working,
+                  textCapitalization: TextCapitalization.characters,
+                  autocorrect: false,
+                  maxLength: 30,
+                  onChanged: (_) => setState(() => _confirmed = false),
+                  decoration: InputDecoration(
+                    labelText: 'Coupon code (optional)',
+                    prefixIcon: const Icon(Icons.local_offer_outlined),
+                    counterText: '',
+                    helperText:
+                        couponApplied && data['quoted_coupon'] == couponCode
+                        ? 'Coupon applied'
+                        : null,
+                    errorText: data['quoted_coupon'] == couponCode
+                        ? coupon['error']?.toString()
+                        : null,
+                    suffixIcon: TextButton(
+                      onPressed:
+                          _working ||
+                              _referralChecking ||
+                              _referralError != null ||
+                              (couponCode.isNotEmpty &&
+                                  !RegExp(r'^[A-Z0-9_-]{1,30}$')
+                                      .hasMatch(couponCode))
+                          ? null
+                          : () => setState(() {
+                              _confirmed = false;
+                              _catalog = _loadCatalog();
+                            }),
+                      child: const Text('Apply'),
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(14),
@@ -218,7 +297,9 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
                   children: [
                     Expanded(
                       child: Text(
-                        referralDiscountEnabled
+                        couponApplied
+                            ? 'Coupon price'
+                            : referralDiscountEnabled
                             ? 'Referral price'
                             : 'Course fee',
                       ),
@@ -227,7 +308,9 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
                     Flexible(
                       child: Text(
                         _money(
-                          product['checkout_price'] ?? product['base_price'],
+                          coupon['price'] ??
+                              product['checkout_price'] ??
+                              product['base_price'],
                         ),
                         textAlign: TextAlign.end,
                         overflow: TextOverflow.ellipsis,
@@ -324,11 +407,18 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
               FilledButton.icon(
                 onPressed:
                     !_confirmed ||
+                        !quoteCurrent ||
+                        _referralChecking ||
+                        _referralError != null ||
+                        (couponApplied && legacyManual) ||
                         _working ||
                         method == null ||
                         (manual && !legacyManual && _receivingAccount == null)
                     ? null
-                    : () => _startCheckout(method!),
+                    : () => _startCheckout(
+                        method!,
+                        couponApplied ? couponCode : null,
+                      ),
                 icon: _working
                     ? const _Busy()
                     : Icon(
@@ -365,7 +455,10 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
     ),
   );
 
-  Future<void> _startCheckout(Map<String, dynamic> method) async {
+  Future<void> _startCheckout(
+    Map<String, dynamic> method,
+    String? couponCode,
+  ) async {
     setState(() => _working = true);
     try {
       final code = (method['code']?.toString() ?? '').toLowerCase();
@@ -392,6 +485,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
             'receiving_account_uuid': _receivingAccount,
             if (_referralController.text.trim().isNotEmpty)
               'referral_code': _referralController.text.trim().toUpperCase(),
+            'coupon_code': ?couponCode,
           },
           {'Idempotency-Key': SecureWorkflowPlatformRegistry.current.newUuid()},
         );
@@ -436,6 +530,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
             'product_uuid': widget.productUuid,
           if (_referralController.text.trim().isNotEmpty)
             'referral_code': _referralController.text.trim().toUpperCase(),
+          'coupon_code': ?couponCode,
         },
         {'Idempotency-Key': SecureWorkflowPlatformRegistry.current.newUuid()},
       );
