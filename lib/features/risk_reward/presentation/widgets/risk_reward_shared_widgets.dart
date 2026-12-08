@@ -211,7 +211,7 @@ class _GoldCard extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(TradeXRadii.lg),
-      child: Ink(
+      child: TradeXCardInk(
         decoration: decoration,
         child: InkWell(
           borderRadius: BorderRadius.circular(TradeXRadii.lg),

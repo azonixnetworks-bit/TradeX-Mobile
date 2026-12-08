@@ -152,7 +152,7 @@ class _TradeHubCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: TradeXRadii.card,
-        child: Ink(
+        child: TradeXCardInk(
           padding: const EdgeInsets.all(TradeXSpacing.sm),
           decoration: context.cardDecoration(accent: palette.gold),
           child: Column(

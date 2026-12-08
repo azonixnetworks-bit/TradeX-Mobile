@@ -277,7 +277,7 @@ class _DashboardCard extends StatelessWidget {
           constraints: minHeight == null
               ? const BoxConstraints()
               : BoxConstraints(minHeight: minHeight!),
-          child: Ink(
+          child: TradeXCardInk(
             padding: const EdgeInsets.all(TradeXSpacing.sm),
             decoration: context.cardDecoration(),
             child: child,

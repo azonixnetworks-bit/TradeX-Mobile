@@ -85,7 +85,7 @@ class _ExpandedIdeaCard extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(TradeXRadii.lg),
-      child: Ink(
+      child: TradeXCardInk(
         padding: const EdgeInsets.all(16),
         decoration: _panelDecoration(context),
         child: Column(

@@ -229,7 +229,7 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
                   ),
                 ),
           borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
-          child: Ink(
+          child: TradeXCardInk(
             padding: const EdgeInsets.all(12),
             decoration: context.cardDecoration(accent: context.palette.gold),
             child: Column(

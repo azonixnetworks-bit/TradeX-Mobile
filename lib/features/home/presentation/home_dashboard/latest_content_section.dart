@@ -600,7 +600,7 @@ class _LatestVideoCard extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
     onTap: () => onOpen(video.watchUrl),
     borderRadius: BorderRadius.circular(TradeXRadii.lg),
-    child: Ink(
+    child: TradeXCardInk(
       padding: const EdgeInsets.all(12),
       decoration: _panelDecoration(context),
       child: Row(

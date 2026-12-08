@@ -628,7 +628,7 @@ class _CourseModulePreviewCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: TradeXRadii.control,
-        child: Ink(
+        child: TradeXCardInk(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
           decoration: context.cardDecoration(),
           child: Row(

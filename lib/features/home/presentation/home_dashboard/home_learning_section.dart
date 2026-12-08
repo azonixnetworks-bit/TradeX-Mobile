@@ -189,7 +189,7 @@ class _PremiumContinueLearningCard extends StatelessWidget {
     return InkWell(
       onTap: item == null ? null : onTap,
       borderRadius: BorderRadius.circular(TradeXRadii.lg),
-      child: Ink(
+      child: TradeXCardInk(
         padding: const EdgeInsets.all(12),
         decoration: _panelDecoration(context),
         child: Row(

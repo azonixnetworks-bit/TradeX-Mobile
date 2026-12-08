@@ -222,7 +222,7 @@ class _CompactServiceCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: TradeXRadii.control,
-        child: Ink(
+        child: TradeXCardInk(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
           decoration: context.cardDecoration(accent: accent),
           child: Row(

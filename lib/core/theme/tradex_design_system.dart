@@ -60,6 +60,94 @@ abstract final class TradeXElevation {
   }
 }
 
+/// Paints elevation outside the Material ink layer while keeping tap ripples.
+class TradeXCardInk extends StatelessWidget {
+  const TradeXCardInk({
+    super.key,
+    required this.decoration,
+    this.padding,
+    this.height,
+    required this.child,
+  });
+
+  final BoxDecoration decoration;
+  final EdgeInsetsGeometry? padding;
+  final double? height;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _TradeXCardShadowPainter(decoration, Directionality.of(context)),
+      child: Ink(
+        decoration: decoration.copyWith(boxShadow: const []),
+        padding: padding,
+        height: height,
+        child: child,
+      ),
+    );
+  }
+}
+
+class _TradeXCardShadowPainter extends CustomPainter {
+  const _TradeXCardShadowPainter(this.decoration, this.direction);
+
+  final BoxDecoration decoration;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    final radius =
+        decoration.borderRadius?.resolve(direction) ?? BorderRadius.zero;
+    final Path cardShape;
+    if (decoration.shape == BoxShape.circle) {
+      cardShape = Path()
+        ..addOval(
+          Rect.fromCircle(
+            center: bounds.center,
+            radius: bounds.shortestSide / 2,
+          ),
+        );
+    } else {
+      cardShape = Path()..addRRect(radius.toRRect(bounds));
+    }
+    final painter = BoxDecoration(
+      borderRadius: decoration.borderRadius,
+      shape: decoration.shape,
+      boxShadow: decoration.boxShadow,
+    ).createBoxPainter();
+    canvas.save();
+    final shadowBounds = (decoration.boxShadow ?? const <BoxShadow>[]).fold(
+      bounds,
+      (area, shadow) => area.expandToInclude(
+        bounds
+            .shift(shadow.offset)
+            .inflate(shadow.spreadRadius + shadow.blurRadius * 3),
+      ),
+    );
+    canvas.clipPath(
+      Path.combine(
+        PathOperation.difference,
+        Path()..addRect(shadowBounds),
+        cardShape,
+      ),
+    );
+    painter.paint(
+      canvas,
+      Offset.zero,
+      ImageConfiguration(size: size, textDirection: direction),
+    );
+    canvas.restore();
+    painter.dispose();
+  }
+
+  @override
+  bool shouldRepaint(_TradeXCardShadowPainter oldDelegate) =>
+      decoration != oldDelegate.decoration ||
+      direction != oldDelegate.direction;
+}
+
 extension TradeXThemeContext on BuildContext {
   TradeXPalette get palette => TradeXPalette.of(this);
 

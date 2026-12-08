@@ -42,7 +42,7 @@ class UnlockPremiumCard extends StatelessWidget {
         key: const ValueKey('learn-unlock-premium-card'),
         onTap: onTap,
         borderRadius: radius,
-        child: Ink(
+        child: TradeXCardInk(
           padding: const EdgeInsets.all(15),
           decoration: context.cardDecoration(accent: palette.gold),
           child: Row(
@@ -203,7 +203,7 @@ class PremiumLearningCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: cardRadius,
-        child: Ink(
+        child: TradeXCardInk(
           padding: padding,
           decoration: context.cardDecoration(accent: accent),
           child: child,

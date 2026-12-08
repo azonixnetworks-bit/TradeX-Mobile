@@ -84,7 +84,7 @@ class _NoTradeIdeasCard extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
     borderRadius: BorderRadius.circular(TradeXRadii.lg),
-    child: Ink(
+    child: TradeXCardInk(
       height: 146,
       padding: const EdgeInsets.all(18),
       decoration: _panelDecoration(context).copyWith(color: Colors.white),

@@ -170,7 +170,7 @@ class _MarketNewsCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
-        child: Ink(
+        child: TradeXCardInk(
           decoration: context.cardDecoration(accent: context.palette.gold),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),

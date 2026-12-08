@@ -510,7 +510,7 @@ class _TradeIdeaCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: TradeXRadii.card,
-        child: Ink(
+        child: TradeXCardInk(
           padding: const EdgeInsets.all(16),
           decoration: context.cardDecoration(accent: context.palette.gold),
           child: Column(

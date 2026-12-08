@@ -156,7 +156,7 @@ class _MilestoneCard extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(19 * TradeXRadii.scale),
-      child: Ink(
+      child: TradeXCardInk(
         padding: const EdgeInsets.all(16),
         decoration: _panelDecoration(context),
         child: Column(

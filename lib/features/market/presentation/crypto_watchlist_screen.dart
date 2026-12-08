@@ -289,7 +289,7 @@ class _WatchlistCoinCard extends StatelessWidget {
               TradingViewChartScreen(symbol: asset.symbol, segment: segment),
         ),
       ),
-      child: Ink(
+      child: TradeXCardInk(
         padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
         decoration: context.cardDecoration(),
         child: Row(

@@ -408,7 +408,7 @@ class _PremiumCard extends StatelessWidget {
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(TradeXRadii.lg),
-      child: Ink(
+      child: TradeXCardInk(
         padding: padding,
         decoration: context.cardDecoration(),
         child: child,

@@ -108,7 +108,7 @@ class JournalPanel extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: TradeXRadii.card,
-        child: Ink(
+        child: TradeXCardInk(
           padding: padding,
           decoration: context.cardDecoration(accent: borderColor),
           child: child,
