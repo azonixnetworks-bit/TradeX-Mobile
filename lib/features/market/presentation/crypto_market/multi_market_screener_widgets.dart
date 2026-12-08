@@ -9,6 +9,15 @@ const _screenerMarkets = <(String, String)>[
   ('INDICES', 'Indices'),
 ];
 
+const _derivGroups = <(String, String)>[
+  ('', 'All'),
+  ('BOOM', 'Boom'),
+  ('CRASH', 'Crash'),
+  ('JUMP', 'Jump'),
+  ('RANGE BREAK', 'Range Break'),
+  ('VOLATILITY', 'Volatility'),
+];
+
 String _marketLabel(String market) {
   for (final item in _screenerMarkets) {
     if (item.$1 == market) return item.$2;
@@ -17,7 +26,13 @@ String _marketLabel(String market) {
 }
 
 class _MarketTypeSelector extends StatelessWidget {
-  const _MarketTypeSelector({required this.selected, required this.onSelected});
+  const _MarketTypeSelector({
+    required this.selected,
+    required this.onSelected,
+    this.derivGroups = false,
+  });
+
+  final bool derivGroups;
 
   final String selected;
   final ValueChanged<String> onSelected;
@@ -25,35 +40,47 @@ class _MarketTypeSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     color: context.palette.background,
-    padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-    child: Wrap(
-      key: const ValueKey('market-screener-categories'),
-      spacing: 8,
-      runSpacing: 7,
-      children: [
-        for (final item in _screenerMarkets)
-          ChoiceChip(
-            key: ValueKey('market-screener-${item.$1.toLowerCase()}'),
-            label: Text(item.$2),
-            selected: selected == item.$1,
-            showCheckmark: false,
-            selectedColor: context.palette.gold,
-            backgroundColor: context.palette.surfaceRaised,
-            side: BorderSide(
-              color: selected == item.$1
-                  ? context.palette.gold
-                  : context.palette.borderStrong,
+    child: SingleChildScrollView(
+      key: ValueKey(
+        derivGroups
+            ? 'market-screener-deriv-groups'
+            : 'market-screener-categories',
+      ),
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.fromLTRB(16, derivGroups ? 0 : 10, 16, 8),
+      child: Row(
+        children: [
+          for (final item in derivGroups ? _derivGroups : _screenerMarkets)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                key: ValueKey(
+                  derivGroups
+                      ? 'market-screener-deriv-${item.$2.toLowerCase()}'
+                      : 'market-screener-${item.$1.toLowerCase()}',
+                ),
+                label: Text(item.$2),
+                selected: selected == item.$1,
+                showCheckmark: false,
+                selectedColor: context.palette.gold,
+                backgroundColor: context.palette.surfaceRaised,
+                side: BorderSide(
+                  color: selected == item.$1
+                      ? context.palette.gold
+                      : context.palette.borderStrong,
+                ),
+                labelStyle: TextStyle(
+                  color: selected == item.$1
+                      ? Colors.black
+                      : context.palette.primaryText,
+                  fontSize: TradeXTypography.caption,
+                  fontWeight: TradeXTypography.extraBold,
+                ),
+                onSelected: (_) => onSelected(item.$1),
+              ),
             ),
-            labelStyle: TextStyle(
-              color: selected == item.$1
-                  ? Colors.black
-                  : context.palette.primaryText,
-              fontSize: TradeXTypography.caption,
-              fontWeight: TradeXTypography.extraBold,
-            ),
-            onSelected: (_) => onSelected(item.$1),
-          ),
-      ],
+        ],
+      ),
     ),
   );
 }
@@ -114,58 +141,156 @@ class _StockRegionSelector extends StatelessWidget {
 
 class _MultiMarketScreenerBody extends StatelessWidget {
   const _MultiMarketScreenerBody({
+    super.key,
     required this.market,
+    required this.searchController,
+    required this.search,
+    required this.onSearch,
+    required this.loadingMore,
+    required this.loadMoreError,
+    required this.onLoadMore,
     required this.snapshot,
+    required this.tradeIdeasRepository,
     required this.loading,
     required this.error,
     required this.onRefresh,
   });
 
   final String market;
+  final TextEditingController searchController;
+  final String search;
+  final ValueChanged<String> onSearch;
+  final bool loadingMore;
+  final bool loadMoreError;
+  final VoidCallback onLoadMore;
   final MarketScreenerSnapshot? snapshot;
+  final DashboardTradeIdeasRepository tradeIdeasRepository;
   final bool loading;
   final String? error;
   final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
-    if (loading && snapshot == null) {
-      return const Center(
-        child: CircularProgressIndicator(color: TradeXColors.goldBright),
-      );
-    }
-    if (snapshot == null) {
-      return _MarketErrorState(
-        message: error ?? '${_marketLabel(market)} data is unavailable.',
-        onRetry: onRefresh,
-      );
-    }
-    final quotes = snapshot!.quotes;
+    final quotes = snapshot?.quotes ?? const <MarketScreenerQuote>[];
     return RefreshIndicator(
       color: TradeXColors.goldBright,
       onRefresh: onRefresh,
-      child: ListView(
-        key: ValueKey('market-screener-list-${market.toLowerCase()}'),
-        physics: const AlwaysScrollableScrollPhysics(
-          parent: BouncingScrollPhysics(),
-        ),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
-          _ScreenerMarketHeader(snapshot: snapshot!),
-          const SizedBox(height: 12),
-          if (quotes.isEmpty)
-            const SizedBox(
-              height: 260,
-              child: Center(
-                child: Text('No live instruments are available right now.'),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (notification.depth == 0 &&
+              notification is ScrollUpdateNotification &&
+              (notification.scrollDelta ?? 0) > 0 &&
+              notification.metrics.extentAfter < 240 &&
+              !loadMoreError) {
+            onLoadMore();
+          }
+          return false;
+        },
+        child: CustomScrollView(
+          key: ValueKey('market-screener-list-${market.toLowerCase()}'),
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              sliver: SliverList.list(
+                children: [
+                  _MarketTradeIdeasSection(
+                    key: ValueKey(market),
+                    market: market,
+                    repository: tradeIdeasRepository,
+                  ),
+                  const SizedBox(height: 24),
+                  TextField(
+                    key: const ValueKey('market-screener-search'),
+                    controller: searchController,
+                    onChanged: onSearch,
+                    textInputAction: TextInputAction.search,
+                    maxLength: 30,
+                    decoration: InputDecoration(
+                      hintText: 'Search ${_marketLabel(market)} instruments',
+                      counterText: '',
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: search.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Clear instrument search',
+                              onPressed: () {
+                                searchController.clear();
+                                onSearch('');
+                              },
+                              icon: const Icon(Icons.close_rounded),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (snapshot != null && search.isEmpty) ...[
+                    _ScreenerMarketHeader(snapshot: snapshot!),
+                    const SizedBox(height: 12),
+                  ],
+                  Text(
+                    '${_marketLabel(market)} Instruments',
+                    style: context.sectionHeading,
+                  ),
+                  const SizedBox(height: 12),
+                  if (loading && snapshot == null)
+                    const Center(child: CircularProgressIndicator())
+                  else if (snapshot == null)
+                    _MarketErrorState(
+                      message:
+                          error ??
+                          '${_marketLabel(market)} data is unavailable.',
+                      onRetry: onRefresh,
+                    )
+                  else if (quotes.isEmpty)
+                    SizedBox(
+                      height: 260,
+                      child: Center(
+                        child: Text(
+                          search.isEmpty
+                              ? 'No live instruments are available right now.'
+                              : 'No matching instruments.',
+                        ),
+                      ),
+                    ),
+                ],
               ),
-            )
-          else
-            for (var index = 0; index < quotes.length; index++) ...[
-              _ScreenerQuoteCard(quote: quotes[index]),
-              if (index != quotes.length - 1) const SizedBox(height: 10),
-            ],
-        ],
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverList.builder(
+                itemCount: quotes.length,
+                itemBuilder: (context, index) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: _ScreenerQuoteCard(quote: quotes[index]),
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 32),
+                child: loadingMore
+                    ? const Center(child: CircularProgressIndicator())
+                    : loadMoreError
+                    ? Center(
+                        child: TextButton(
+                          onPressed: onLoadMore,
+                          child: const Text('Retry loading instruments'),
+                        ),
+                      )
+                    : snapshot?.hasMore == true
+                    ? Center(
+                        child: TextButton(
+                          onPressed: onLoadMore,
+                          child: const Text('Load more instruments'),
+                        ),
+                      )
+                    : null,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -193,7 +318,7 @@ class _ScreenerMarketHeader extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              'Latest ${snapshot.quotes.length} live instruments',
+              '${snapshot.quotes.length} instruments',
               style: TextStyle(
                 color: context.palette.secondaryText,
                 fontSize: TradeXTypography.caption,
@@ -303,9 +428,11 @@ class _ScreenerQuoteCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                '${positive ? '+' : ''}${quote.changePercent.toStringAsFixed(2)}%',
+                quote.hasChange
+                    ? '${positive ? '+' : ''}${quote.changePercent.toStringAsFixed(2)}%'
+                    : '—',
                 style: TextStyle(
-                  color: movement,
+                  color: quote.hasChange ? movement : palette.secondaryText,
                   fontSize: TradeXTypography.caption,
                   fontWeight: TradeXTypography.black,
                   fontFeatures: const [FontFeature.tabularFigures()],

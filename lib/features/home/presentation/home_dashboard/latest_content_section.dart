@@ -312,29 +312,30 @@ class _CategoryTile extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Positioned(
-                    right: -8,
-                    bottom: 0,
-                    width: 137,
-                    height: 65,
-                    child: IgnorePointer(
-                      child: Opacity(
-                        opacity: .16,
-                        child: ColorFiltered(
-                          colorFilter: const ColorFilter.mode(
-                            gold,
-                            BlendMode.srcIn,
-                          ),
-                          child: Image.asset(
-                            imageAsset,
-                            fit: BoxFit.contain,
-                            alignment: Alignment.bottomRight,
-                            filterQuality: FilterQuality.high,
+                  if (!dark)
+                    Positioned(
+                      right: -8,
+                      bottom: 0,
+                      width: 137,
+                      height: 65,
+                      child: IgnorePointer(
+                        child: Opacity(
+                          opacity: .16,
+                          child: ColorFiltered(
+                            colorFilter: const ColorFilter.mode(
+                              gold,
+                              BlendMode.srcIn,
+                            ),
+                            child: Image.asset(
+                              imageAsset,
+                              fit: BoxFit.contain,
+                              alignment: Alignment.bottomRight,
+                              filterQuality: FilterQuality.high,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 10, 10, 8),
                     child: Column(
@@ -461,6 +462,20 @@ class _CategoryTile extends StatelessWidget {
                             color: TradeXColorTones.amber940Variant1,
                             fontSize: 9 * TradeXTypography.scale,
                             fontWeight: TradeXTypography.black,
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (dark)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: cornerRadius,
+                            border: Border.all(
+                              color: palette.gold,
+                              width: TradeXStyle.cardBorderWidth,
+                            ),
                           ),
                         ),
                       ),

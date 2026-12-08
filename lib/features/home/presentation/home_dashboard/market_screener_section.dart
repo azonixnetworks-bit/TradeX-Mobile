@@ -108,11 +108,10 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
 
   Future<void> _loadMarket({bool force = false}) async {
     final key = _marketKey;
-    final search = _search;
-    await _cache.refreshQuotes(key, force: force);
-    if (mounted && key == _marketKey && search == _search) {
-      await _loadCatalog();
-    }
+    await Future.wait([
+      _cache.refreshQuotes(key, force: force),
+      _loadCatalog(),
+    ]);
   }
 
   void _selectMarket(String market) {
@@ -214,7 +213,7 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
                   ),
                 ),
                 child: Text(
-                  'QUOTES · 15S',
+                  'QUOTES · ${_HomeScreenerCubit.refreshInterval.inSeconds}S',
                   style: TextStyle(
                     color: palette.success,
                     fontSize: 9 * TradeXTypography.scale,
@@ -426,17 +425,21 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
       );
     }
 
+    final liveByIdentity = {for (final quote in quotes) quote.identity: quote};
+    final initialQuotes = quotes.where(
+      (quote) =>
+          _matchesDerivGroup(quote) &&
+          (quote.symbol.contains(_search) || quote.name.contains(_search)),
+    );
     final byIdentity = {
-      for (final quote in quotes)
-        if (_matchesDerivGroup(quote) &&
-            (quote.symbol.contains(_search) ||
-                quote.name.contains(_search) ||
-                catalogRows.containsKey(quote.identity)))
-          quote.identity: quote,
+      for (final quote in initialQuotes.take(10)) quote.identity: quote,
     };
     for (final entry in catalogRows.entries) {
       if (_matchesDerivGroup(entry.value)) {
-        byIdentity.putIfAbsent(entry.key, () => entry.value);
+        byIdentity.putIfAbsent(
+          entry.key,
+          () => liveByIdentity[entry.key] ?? entry.value,
+        );
       }
     }
     final rows = byIdentity.values.toList(growable: false);
@@ -495,7 +498,11 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
           height: visibleRows * 53.0,
           child: NotificationListener<ScrollUpdateNotification>(
             onNotification: (event) {
-              if (event.metrics.extentAfter < 530 && !catalogFailed) {
+              if (event.depth == 0 &&
+                  (event.scrollDelta ?? 0) > 0 &&
+                  event.metrics.extentAfter < 106 &&
+                  !catalogFailed &&
+                  hasMore) {
                 _loadCatalog(nextPage: true);
               }
               return false;

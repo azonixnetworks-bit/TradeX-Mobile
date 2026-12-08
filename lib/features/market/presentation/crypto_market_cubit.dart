@@ -72,7 +72,13 @@ class CryptoMarketCubit extends Cubit<CryptoMarketState> {
     await _load(useCache: true);
   }
 
-  Future<void> refresh() => _load(useCache: false);
+  Future<void> refresh() async {
+    if (state.page > 1) {
+      await refreshBubbles();
+      return;
+    }
+    await _load(useCache: false);
+  }
 
   Future<void> refreshBubbles() async {
     if (state.snapshot == null || _refreshingBubbles) return;
@@ -152,8 +158,17 @@ class CryptoMarketCubit extends Cubit<CryptoMarketState> {
   Future<void> nextPage() async {
     final pagination = state.snapshot?.pagination;
     if (pagination == null || !pagination.hasMore || state.refreshing) return;
-    emit(state.copyWith(page: state.page + 1, clearError: true));
+    emit(
+      state.copyWith(
+        page: pagination.currentPage + 1,
+        refreshing: true,
+        clearError: true,
+      ),
+    );
     await _load(useCache: true, append: true);
+    if (!isClosed && state.errorMessage != null && state.snapshot != null) {
+      emit(state.copyWith(page: state.snapshot!.pagination.currentPage));
+    }
   }
 
   Future<void> previousPage() async {

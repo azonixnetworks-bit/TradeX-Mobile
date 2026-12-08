@@ -165,176 +165,185 @@ class _MarketNewsCard extends StatelessWidget {
       'MEDIUM' => TradeXColors.goldBright,
       _ => TradeXColors.success,
     };
+    const radius = TradeXRadii.card;
+    final decoration = context.cardDecoration(accent: context.palette.gold);
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
+        borderRadius: radius,
         child: TradeXCardInk(
-          decoration: context.cardDecoration(accent: context.palette.gold),
+          decoration: decoration,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                _MarketNewsArtwork(item: item, variant: artworkIndex),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        context.isDarkMode
-                            ? context.palette.surface.withValues(alpha: .88)
-                            : TradeXColorTones.neutral0Alpha75,
-                        context.isDarkMode
-                            ? context.palette.surface
-                            : TradeXColorTones.neutral0Alpha97,
-                      ],
-                      stops: [.18, .78],
+            borderRadius: radius,
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                border: decoration.border,
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _MarketNewsArtwork(item: item, variant: artworkIndex),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          context.isDarkMode
+                              ? context.palette.surface.withValues(alpha: .88)
+                              : TradeXColorTones.neutral0Alpha75,
+                          context.isDarkMode
+                              ? context.palette.surface
+                              : TradeXColorTones.neutral0Alpha97,
+                        ],
+                        stops: [.18, .78],
+                      ),
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: impactColor.withValues(alpha: .16),
-                              borderRadius: BorderRadius.circular(
-                                99 * TradeXRadii.scale,
+                  Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 3,
                               ),
-                              border: Border.all(
-                                color: impactColor.withValues(alpha: .55),
+                              decoration: BoxDecoration(
+                                color: impactColor.withValues(alpha: .16),
+                                borderRadius: BorderRadius.circular(
+                                  99 * TradeXRadii.scale,
+                                ),
+                                border: Border.all(
+                                  color: impactColor.withValues(alpha: .55),
+                                ),
+                              ),
+                              child: Text(
+                                item.isLiveUpdate ? 'LIVE' : item.impact,
+                                style: TextStyle(
+                                  color: impactColor,
+                                  fontSize: 8.5 * TradeXTypography.scale,
+                                  fontWeight: TradeXTypography.black,
+                                ),
                               ),
                             ),
-                            child: Text(
-                              item.isLiveUpdate ? 'LIVE' : item.impact,
-                              style: TextStyle(
-                                color: impactColor,
-                                fontSize: 8.5 * TradeXTypography.scale,
-                                fontWeight: TradeXTypography.black,
+                            const Spacer(),
+                            if (_countryFlag(item.countryCode).isNotEmpty) ...[
+                              Text(
+                                _countryFlag(item.countryCode),
+                                key: ValueKey('market-news-flag-${item.uuid}'),
+                                style: const TextStyle(fontSize: 30, height: 1),
                               ),
-                            ),
-                          ),
-                          const Spacer(),
-                          if (_countryFlag(item.countryCode).isNotEmpty) ...[
-                            Text(
-                              _countryFlag(item.countryCode),
-                              key: ValueKey('market-news-flag-${item.uuid}'),
-                              style: const TextStyle(fontSize: 30, height: 1),
-                            ),
-                            const SizedBox(width: 6),
+                              const SizedBox(width: 6),
+                            ],
+                            if (item.currency.isNotEmpty)
+                              Text(
+                                item.currency,
+                                maxLines: 1,
+                                style: TextStyle(
+                                  color: context.isDarkMode
+                                      ? context.palette.goldText
+                                      : TradeXColors.goldDeep,
+                                  fontSize: 14 * TradeXTypography.scale,
+                                  fontWeight: TradeXTypography.black,
+                                ),
+                              ),
                           ],
-                          if (item.currency.isNotEmpty)
-                            Text(
-                              item.currency,
-                              maxLines: 1,
-                              style: TextStyle(
-                                color: context.isDarkMode
-                                    ? context.palette.goldText
-                                    : TradeXColors.goldDeep,
-                                fontSize: 14 * TradeXTypography.scale,
-                                fontWeight: TradeXTypography.black,
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: context.isDarkMode
+                                ? context.palette.surfaceRaised
+                                : Colors.white.withValues(alpha: .92),
+                            borderRadius: BorderRadius.circular(
+                              9 * TradeXRadii.scale,
+                            ),
+                            border: Border.all(
+                              color: TradeXColors.gold.withValues(alpha: .32),
+                            ),
+                          ),
+                          child: Text(
+                            item.title,
+                            key: ValueKey('market-news-title-${item.uuid}'),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: context.isDarkMode
+                                  ? context.palette.primaryText
+                                  : TradeXColorTones.neutral910,
+                              fontSize: 13 * TradeXTypography.scale,
+                              height: 1.18,
+                              fontWeight: TradeXTypography.black,
+                            ),
+                          ),
+                        ),
+                        if (item.affectedPairs.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          SizedBox(
+                            height: 24,
+                            child: ListView.separated(
+                              key: ValueKey('market-news-pairs-${item.uuid}'),
+                              primary: false,
+                              scrollDirection: Axis.horizontal,
+                              itemCount: item.affectedPairs.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(width: 6),
+                              itemBuilder: (context, index) => Container(
+                                alignment: Alignment.center,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: context.palette.surface,
+                                  border: Border.all(
+                                    color: context.palette.border,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  item.affectedPairs[index],
+                                  style: TextStyle(
+                                    color: context.palette.primaryText,
+                                    fontSize: TradeXTypography.caption,
+                                    fontWeight: TradeXTypography.bold,
+                                  ),
+                                ),
                               ),
                             ),
+                          ),
                         ],
-                      ),
-                      const SizedBox(height: 12),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: context.isDarkMode
-                              ? context.palette.surfaceRaised
-                              : Colors.white.withValues(alpha: .92),
-                          borderRadius: BorderRadius.circular(
-                            9 * TradeXRadii.scale,
-                          ),
-                          border: Border.all(
-                            color: TradeXColors.gold.withValues(alpha: .32),
-                          ),
-                        ),
-                        child: Text(
-                          item.title,
-                          key: ValueKey('market-news-title-${item.uuid}'),
-                          maxLines: 3,
+                        const Spacer(),
+                        _MarketNewsReleaseValues(item: item),
+                        const SizedBox(height: 4),
+                        Text(
+                          _marketNewsTime(item),
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: context.isDarkMode
-                                ? context.palette.primaryText
-                                : TradeXColorTones.neutral910,
-                            fontSize: 13 * TradeXTypography.scale,
-                            height: 1.18,
-                            fontWeight: TradeXTypography.black,
-                          ),
-                        ),
-                      ),
-                      if (item.affectedPairs.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        SizedBox(
-                          height: 24,
-                          child: ListView.separated(
-                            key: ValueKey('market-news-pairs-${item.uuid}'),
-                            primary: false,
-                            scrollDirection: Axis.horizontal,
-                            itemCount: item.affectedPairs.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(width: 6),
-                            itemBuilder: (context, index) => Container(
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                              ),
-                              decoration: BoxDecoration(
-                                color: context.palette.surface,
-                                border: Border.all(
-                                  color: context.palette.border,
-                                ),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                item.affectedPairs[index],
-                                style: TextStyle(
-                                  color: context.palette.primaryText,
-                                  fontSize: TradeXTypography.caption,
-                                  fontWeight: TradeXTypography.bold,
-                                ),
-                              ),
-                            ),
+                                ? context.palette.secondaryText
+                                : TradeXColorTones.neutral590Variant2,
+                            fontSize: 9 * TradeXTypography.scale,
+                            fontWeight: TradeXTypography.bold,
                           ),
                         ),
                       ],
-                      const Spacer(),
-                      _MarketNewsReleaseValues(item: item),
-                      const SizedBox(height: 4),
-                      Text(
-                        _marketNewsTime(item),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: context.isDarkMode
-                              ? context.palette.secondaryText
-                              : TradeXColorTones.neutral590Variant2,
-                          fontSize: 9 * TradeXTypography.scale,
-                          fontWeight: TradeXTypography.bold,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

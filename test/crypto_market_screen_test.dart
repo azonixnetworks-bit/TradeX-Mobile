@@ -28,6 +28,113 @@ MarketDependencies _dependencies(TradeXApiClient api) => MarketDependencies(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  for (final theme in [TradeXTheme.light, TradeXTheme.dark]) {
+    testWidgets('market tabs and Deriv groups work in ${theme.brightness}', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      SharedPreferences.setMockInitialValues({});
+      final store = SecureSessionStore();
+      final api = _CryptoApiClient(store, DeviceIdentity(store));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: CryptoMarketScreen(
+            dependencies: _dependencies(api),
+            enableDirectBubbleStream: false,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final markets = find.byKey(const ValueKey('market-screener-categories'));
+      final crypto = find.byKey(const ValueKey('market-screener-crypto'));
+      final indices = find.byKey(const ValueKey('market-screener-indices'));
+      expect(tester.getTopLeft(crypto).dy, tester.getTopLeft(indices).dy);
+      await tester.drag(markets, const Offset(-250, 0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('market-screener-deriv')));
+      await tester.pumpAndSettle();
+      for (final (label, symbol) in [
+        ('Boom', 'BOOM500'),
+        ('Crash', 'CRASH500'),
+        ('Jump', 'JD50'),
+        ('Range Break', 'RDBULL'),
+        ('Volatility', 'R_75'),
+      ]) {
+        final chip = find.byKey(
+          ValueKey('market-screener-deriv-${label.toLowerCase()}'),
+        );
+        await tester.ensureVisible(chip);
+        await tester.tap(chip);
+        await tester.pumpAndSettle();
+        expect(find.text(symbol), findsOneWidget);
+      }
+    });
+  }
+
+  testWidgets('non-crypto search queries the catalog in the selected market', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 950));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    SharedPreferences.setMockInitialValues({});
+    final store = SecureSessionStore();
+    final api = _CryptoApiClient(store, DeviceIdentity(store));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.light,
+        home: CryptoMarketScreen(dependencies: _dependencies(api)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final search = find.byKey(const ValueKey('market-screener-search'));
+    for (final (market, region) in [
+      ('FOREX', null),
+      ('STOCKS', 'SRI_LANKA'),
+      ('STOCKS', 'INDIA'),
+      ('STOCKS', 'INTERNATIONAL'),
+      ('DERIV', null),
+      ('COMMODITY', null),
+      ('INDICES', null),
+    ]) {
+      final tab = find.byKey(
+        ValueKey('market-screener-${market.toLowerCase()}'),
+      );
+      await tester.ensureVisible(tab);
+      await tester.tap(tab);
+      if (region != null) {
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(ValueKey('market-screener-stock-${region.toLowerCase()}')),
+        );
+      }
+      await tester.pumpAndSettle();
+      await tester.enterText(search, 'remote pair');
+      await tester.pumpAndSettle(const Duration(milliseconds: 350));
+      expect(find.text('$market-MATCH'), findsOneWidget);
+      expect(api.instrumentQueries.last['search'], 'remote pair');
+      expect(api.instrumentQueries.last['market'], market);
+      expect(api.instrumentQueries.last['region'], region);
+      await tester.tap(find.byTooltip('Clear instrument search'));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.byKey(const ValueKey('market-screener-deriv')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('market-screener-deriv-boom')));
+    await tester.pumpAndSettle();
+    await tester.enterText(search, '500');
+    await tester.pumpAndSettle(const Duration(milliseconds: 350));
+    expect(find.text('CRASH500'), findsNothing);
+    expect(find.text('BOOM500'), findsOneWidget);
+    expect(api.instrumentQueries.last['page'], '2');
+    await tester.enterText(search, 'no results');
+    await tester.pumpAndSettle(const Duration(milliseconds: 350));
+    expect(find.text('No matching instruments.'), findsOneWidget);
+  });
+
   testWidgets('crypto market initializes without async setState error', (
     tester,
   ) async {
@@ -66,7 +173,13 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Open map'),
       250,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find
+          .byWidgetPredicate(
+            (widget) =>
+                widget is Scrollable &&
+                widget.axisDirection == AxisDirection.down,
+          )
+          .first,
     );
     await tester.tap(find.text('Open map'));
     await tester.pump();
@@ -120,7 +233,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('all crypto section shows five cards in its default batch', (
+  testWidgets('crypto loads the next catalog page on vertical scroll', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(360, 800));
@@ -142,12 +255,52 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
 
-    expect(find.byKey(const ValueKey('crypto-coin-batch-0')), findsOneWidget);
-    for (var index = 0; index < 5; index++) {
-      expect(find.text('COIN${index}USDT'), findsOneWidget);
-    }
-    expect(find.text('COI'), findsNWidgets(5));
+    expect(find.text('EXTRAUSDT'), findsNothing);
+    final scrollable = find
+        .byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('EXTRAUSDT'),
+      200,
+      scrollable: scrollable,
+    );
+    expect(find.text('EXTRAUSDT'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Forex scroll appends catalog pages and deduplicates live rows', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = SecureSessionStore();
+    final api = _CryptoApiClient(store, DeviceIdentity(store));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.dark,
+        home: CryptoMarketScreen(dependencies: _dependencies(api)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('market-screener-forex')));
+    await tester.pumpAndSettle();
+    expect(api.forexCatalogPages, isEmpty);
+    final list = find.byKey(const ValueKey('market-screener-list-forex'));
+    final scrollable = find
+        .descendant(of: list, matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('EXTRA-FX'),
+      180,
+      scrollable: scrollable,
+    );
+    expect(api.forexCatalogPages, [1, 2]);
+    expect(find.text('EXTRA-FX'), findsOneWidget);
+    expect(find.text('123.4500'), findsOneWidget);
+    expect(find.text('Load more instruments'), findsNothing);
   });
 
   testWidgets('crypto market starts with five swipeable crypto signals', (
@@ -208,7 +361,13 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('All Crypto Coins'),
       300,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find
+          .byWidgetPredicate(
+            (widget) =>
+                widget is Scrollable &&
+                widget.axisDirection == AxisDirection.down,
+          )
+          .first,
     );
     await tester.pump();
     final addStar = find.byTooltip('Add BTCUSDT to watchlist').first;
@@ -513,6 +672,8 @@ class _CryptoApiClient extends TradeXApiClient {
   final bool failBubbles;
   final List<Map<String, dynamic>>? bubbleAssets;
   final List<Map<String, dynamic>>? loserBubbleAssets;
+  final forexCatalogPages = <int>[];
+  final instrumentQueries = <Map<String, String>>[];
   final bool pagedCatalog;
   var bubbleRequestCount = 0;
   String? lastBubbleRequestPath;
@@ -525,7 +686,26 @@ class _CryptoApiClient extends TradeXApiClient {
   @override
   Future<Map<String, dynamic>> getJson(String path) async {
     if (path.startsWith('/api/v1/trade-ideas?')) {
-      if (path.contains('category=CRYPTO')) cryptoTradeIdeasRequestCount++;
+      final category = Uri.parse(path).queryParameters['category'] ?? 'CRYPTO';
+      if (category != 'CRYPTO') {
+        return {
+          'data': {
+            'trade_ideas': [
+              {
+                'uuid': 'crypto-idea-1',
+                'category': category,
+                'symbol': '$category-SIGNAL',
+              },
+              {
+                'uuid': 'crypto-idea-2',
+                'category': 'CRYPTO',
+                'symbol': 'CRYPTO-SIGNAL',
+              },
+            ],
+          },
+        };
+      }
+      cryptoTradeIdeasRequestCount++;
       return {
         'data': {
           'trade_ideas': List.generate(
@@ -611,8 +791,60 @@ class _CryptoApiClient extends TradeXApiClient {
         },
       };
     }
-    if (path.startsWith('/api/v1/screener/symbols')) {
+    if (Uri.parse(path).path == '/api/v1/screener/symbols') {
       final query = Uri.parse(path).queryParameters;
+      final market = query['market'];
+      if (market != null && market != 'CRYPTO') instrumentQueries.add(query);
+      if (query['search'] == 'remote pair' || query['search'] == 'no results') {
+        return {
+          'data': {
+            'symbols': [
+              if (query['search'] == 'remote pair') {'symbol': '$market-MATCH'},
+            ],
+          },
+        };
+      }
+      if (market == 'DERIV' && query['search'] == '500') {
+        final firstPage = query['page'] == '1';
+        return {
+          'data': {
+            'symbols': [
+              {'symbol': firstPage ? 'CRASH500' : 'BOOM500'},
+            ],
+            'pagination': {'has_more': firstPage},
+          },
+        };
+      }
+      if (market == 'FOREX') {
+        final page = int.parse(query['page']!);
+        forexCatalogPages.add(page);
+        return {
+          'data': {
+            'symbols': page == 1
+                ? List.generate(10, (index) => asset(symbol: 'FX$index'))
+                : [
+                    {'symbol': 'EXTRA-FX'},
+                  ],
+            'pagination': {'has_more': page == 1},
+          },
+        };
+      }
+      if (query['market'] == 'DERIV') {
+        final symbol = {
+          'BOOM': 'BOOM500',
+          'CRASH': 'CRASH500',
+          'JUMP': 'JD50',
+          'RANGE BREAK': 'RDBULL',
+          'VOLATILITY': 'R_75',
+        }[query['search']];
+        return {
+          'data': {
+            'symbols': [
+              if (symbol != null) {'symbol': symbol},
+            ],
+          },
+        };
+      }
       final segment = query['segment'] ?? 'SPOT';
       final page = int.tryParse(query['page'] ?? '') ?? 1;
       final symbols = pagedCatalog
@@ -639,7 +871,12 @@ class _CryptoApiClient extends TradeXApiClient {
     if (path.startsWith('/api/v1/screener/results')) {
       return {
         'data': {
-          'results': [asset()],
+          'results': Uri.parse(path).queryParameters['market'] == 'FOREX'
+              ? [
+                  ...List.generate(10, (index) => asset(symbol: 'FX$index')),
+                  asset(symbol: 'EXTRA-FX', price: 123.45, changePercent: -1),
+                ]
+              : [asset()],
         },
       };
     }

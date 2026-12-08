@@ -4,5 +4,8 @@ abstract interface class MarketScreenerRepositoryContract {
   Future<MarketScreenerSnapshot> load({
     required String market,
     String stockRegion = '',
+    String derivGroup = '',
+    int? catalogPage,
+    String search = '',
   });
 }

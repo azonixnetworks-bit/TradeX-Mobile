@@ -16,6 +16,72 @@ import 'package:tradex_mobile/features/market/presentation/trading_view_chart_sc
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  for (final theme in [TradeXTheme.light, TradeXTheme.dark]) {
+    testWidgets(
+      'completed ideas shows both chart stages in ${theme.brightness}',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({
+          'tradex.dashboard.selected_tab': 0,
+        });
+        await AppPreferences.instance.load();
+        final store = SecureSessionStore();
+        final device = DeviceIdentity(store);
+        final api = _HomeMarketApiClient(store, device);
+        CatalogDependenciesRegistry.configure(CatalogDependencies(api));
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: HomeDashboardScreen(
+              onLogout: () async {},
+              onForgetDevice: () async {},
+              onLogoutAll: () async {},
+              dependencies: HomeDependencies(
+                api,
+                AuthRepository(api, store, device),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final scrollable = find
+            .byWidgetPredicate(
+              (widget) =>
+                  widget is Scrollable &&
+                  widget.axisDirection == AxisDirection.down,
+            )
+            .first;
+        final position = tester.state<ScrollableState>(scrollable).position;
+        for (
+          var step = 0;
+          step < 20 && find.text('Completed Ideas').evaluate().isEmpty;
+          step++
+        ) {
+          position.jumpTo(
+            (position.pixels + 350).clamp(0.0, position.maxScrollExtent),
+          );
+          await tester.pumpAndSettle();
+        }
+        expect(find.text('Completed Ideas'), findsOneWidget);
+        expect(find.text('XAUUSD SELL'), findsOneWidget);
+        expect(find.text('4638.66'), findsOneWidget);
+        expect(find.text('WIN'), findsOneWidget);
+        final before = find.text('Before');
+        final after = find.text('After');
+        await tester.ensureVisible(before);
+        await tester.pumpAndSettle();
+        expect(
+          tester.getCenter(before).dx,
+          lessThan(tester.getCenter(after).dx),
+        );
+        expect(tester.getCenter(before).dy, tester.getCenter(after).dy);
+        await tester.tap(before);
+        await tester.pumpAndSettle();
+        expect(find.text('XAUUSD Before chart'), findsOneWidget);
+      },
+    );
+  }
+
   testWidgets('home shows four digital market clocks and Laravel news', (
     tester,
   ) async {
@@ -139,7 +205,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Showing 8 · 13 loaded'), findsOneWidget);
+    expect(find.text('Showing 8 · 10 loaded'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('home-screener-results-crypto')),
       findsOneWidget,
@@ -160,7 +226,7 @@ void main() {
     await tester.tap(find.byTooltip('Clear search'));
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle(const Duration(milliseconds: 350));
-    expect(find.text('Showing 8 · 13 loaded'), findsOneWidget);
+    expect(find.text('Showing 8 · 10 loaded'), findsOneWidget);
     await tester.drag(
       find.byKey(const ValueKey('home-screener-results-crypto')),
       const Offset(0, -180),
@@ -176,6 +242,12 @@ void main() {
     );
     final position = tester.state<ScrollableState>(screenerScroll).position;
     expect(position.pixels, greaterThan(0));
+    expect(
+      api.requestedPaths.any(
+        (path) => Uri.parse(path).queryParameters['page'] == '2',
+      ),
+      isTrue,
+    );
     position.jumpTo(0);
     await tester.pumpAndSettle();
     observer.routes.clear();
@@ -195,6 +267,9 @@ void main() {
     Navigator.of(tester.element(cryptoQuote)).pop();
     await tester.pumpAndSettle();
 
+    final loadedCount = tester
+        .widget<Text>(find.byKey(const ValueKey('home-screener-count')))
+        .data;
     await tester.drag(
       find.byKey(const ValueKey('home-screener-swipe-area')),
       const Offset(-280, 0),
@@ -215,11 +290,11 @@ void main() {
       const Offset(220, 0),
     );
     await tester.pump();
-    expect(find.text('Showing 8 · 13 loaded'), findsOneWidget);
+    expect(find.text(loadedCount!), findsOneWidget);
     expect(cryptoRequests('symbols'), catalogRequests);
     expect(cryptoRequests('results'), quoteRequests);
 
-    await tester.pump(const Duration(seconds: 15));
+    await tester.pump(const Duration(seconds: 5));
     expect(cryptoRequests('results'), quoteRequests + 1);
     expect(cryptoRequests('symbols'), catalogRequests);
     await tester.pumpAndSettle();
@@ -389,11 +464,31 @@ class _HomeMarketApiClient extends TradeXApiClient {
   @override
   Future<Map<String, dynamic>> getJson(String path) async {
     requestedPaths.add(path);
-    if (path.startsWith('/api/v1/screener/symbols')) {
-      final query = Uri.parse('https://local$path').queryParameters;
+    if (path == '/api/public/trade-results') {
+      return {
+        'data': [
+          {
+            'symbol': 'XAUUSD',
+            'direction': 'SELL',
+            'category': 'COMMODITY',
+            'timeframe': 'D1',
+            'outcome': 'WIN',
+            'entry_price_actual': '4638.660000',
+            'before_image_url': '/api/public/trade-results/sample/before',
+            'after_image_url': '/api/public/trade-results/sample/after',
+          },
+        ],
+      };
+    }
+    if (Uri.parse(path).path == '/api/v1/screener/symbols') {
+      final query = Uri.parse(path).queryParameters;
       final crypto = query['market'] == 'CRYPTO';
       final futures = query['segment'] == 'FUTURES';
       final search = query['search'] ?? '';
+      final page = int.parse(query['page'] ?? '1');
+      final spot = [for (var i = 0; i < 12; i++) 'CRYPTO$i']
+          .where((symbol) => symbol.contains(search))
+          .toList();
       return {
         'data': {
           'symbols': [
@@ -407,12 +502,14 @@ class _HomeMarketApiClient extends TradeXApiClient {
               ])
                 if (symbol.contains(search)) {'symbol': symbol, 'name': symbol},
             if (crypto && !futures)
-              for (var index = 0; index < 12; index++)
-                if ('CRYPTO$index'.contains(search)) {'symbol': 'CRYPTO$index'},
+              for (final symbol in spot.skip((page - 1) * 10).take(10))
+                {'symbol': symbol},
             if (crypto && futures && 'CRYPTO0'.contains(search))
               {'symbol': 'CRYPTO0'},
           ],
-          'pagination': {'has_more': false},
+          'pagination': {
+            'has_more': crypto && !futures && page * 10 < spot.length,
+          },
         },
       };
     }

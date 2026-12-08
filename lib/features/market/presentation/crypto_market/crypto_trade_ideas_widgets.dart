@@ -1,16 +1,22 @@
 part of '../crypto_market_screen.dart';
 
-class _CryptoTradeIdeasSection extends StatefulWidget {
-  const _CryptoTradeIdeasSection({required this.repository});
+class _MarketTradeIdeasSection extends StatefulWidget {
+  const _MarketTradeIdeasSection({
+    super.key,
+    required this.repository,
+    this.market = 'CRYPTO',
+  });
+
+  final String market;
 
   final DashboardTradeIdeasRepository repository;
 
   @override
-  State<_CryptoTradeIdeasSection> createState() =>
-      _CryptoTradeIdeasSectionState();
+  State<_MarketTradeIdeasSection> createState() =>
+      _MarketTradeIdeasSectionState();
 }
 
-class _CryptoTradeIdeasSectionState extends State<_CryptoTradeIdeasSection> {
+class _MarketTradeIdeasSectionState extends State<_MarketTradeIdeasSection> {
   late Future<List<DashboardTradeIdea>> _request;
   final PageController _pageController = PageController();
   var _currentPage = 0;
@@ -18,14 +24,18 @@ class _CryptoTradeIdeasSectionState extends State<_CryptoTradeIdeasSection> {
   @override
   void initState() {
     super.initState();
-    _request = widget.repository.latestCrypto(limit: 5);
+    _request = _loadIdeas();
   }
+
+  Future<List<DashboardTradeIdea>> _loadIdeas() => widget.market == 'CRYPTO'
+      ? widget.repository.latestCrypto(limit: 5)
+      : widget.repository.latestByCategory(widget.market, limit: 5);
 
   void _retry() {
     if (_pageController.hasClients) _pageController.jumpToPage(0);
     setState(() {
       _currentPage = 0;
-      _request = widget.repository.latestCrypto(limit: 5);
+      _request = _loadIdeas();
     });
   }
 
@@ -36,119 +46,136 @@ class _CryptoTradeIdeasSectionState extends State<_CryptoTradeIdeasSection> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        children: [
-          const Expanded(
-            child: _SectionHeading(
-              title: 'Crypto Trade Ideas',
-              subtitle: 'Recent signal · swipe for the previous 4',
-            ),
-          ),
-          IconButton(
-            tooltip: 'Refresh crypto trade ideas',
-            onPressed: _retry,
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ],
-      ),
-      const SizedBox(height: 12),
-      FutureBuilder<List<DashboardTradeIdea>>(
-        future: _request,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const SizedBox(
-              height: 184,
-              child: Center(
-                child: CircularProgressIndicator(
-                  color: TradeXColors.goldBright,
-                  strokeWidth: 2,
-                ),
+  Widget build(BuildContext context) {
+    final label = _marketLabel(widget.market);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _SectionHeading(
+                title: '$label Trade Ideas',
+                subtitle: 'Recent signal · swipe for the previous 4',
               ),
-            );
-          }
-          if (snapshot.hasError) {
-            return _CryptoTradeIdeasMessage(
-              icon: Icons.cloud_off_rounded,
-              message: 'Crypto trade ideas are temporarily unavailable.',
-              onRetry: _retry,
-            );
-          }
-
-          final ideas = (snapshot.data ?? const <DashboardTradeIdea>[])
-              .where(
-                (idea) => idea.category.isEmpty || idea.category == 'CRYPTO',
-              )
-              .take(5)
-              .toList(growable: false);
-          if (ideas.isEmpty) {
-            return _CryptoTradeIdeasMessage(
-              icon: Icons.lightbulb_outline_rounded,
-              message: 'No crypto trade ideas are published right now.',
-              onRetry: _retry,
-            );
-          }
-
-          return Column(
-            children: [
-              SizedBox(
+            ),
+            IconButton(
+              tooltip: 'Refresh ${label.toLowerCase()} trade ideas',
+              onPressed: _retry,
+              icon: const Icon(Icons.refresh_rounded),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        FutureBuilder<List<DashboardTradeIdea>>(
+          future: _request,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const SizedBox(
                 height: 184,
-                child: PageView.builder(
-                  key: const ValueKey('crypto-trade-ideas-carousel'),
-                  controller: _pageController,
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: ideas.length,
-                  onPageChanged: (page) => setState(() => _currentPage = page),
-                  itemBuilder: (context, index) => _CryptoTradeIdeaCard(
-                    idea: ideas[index],
-                    position: index,
-                    total: ideas.length,
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: TradeXColors.goldBright,
+                    strokeWidth: 2,
                   ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var index = 0; index < ideas.length; index++) ...[
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      width: index == _currentPage ? 18 : 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: index == _currentPage
-                            ? TradeXColors.goldBright
-                            : Colors.white.withValues(alpha: .22),
-                        borderRadius: BorderRadius.circular(
-                          99 * TradeXRadii.scale,
+              );
+            }
+            if (snapshot.hasError) {
+              return _MarketTradeIdeasMessage(
+                icon: Icons.cloud_off_rounded,
+                message: '$label trade ideas are temporarily unavailable.',
+                onRetry: _retry,
+              );
+            }
+
+            final ideas = (snapshot.data ?? const <DashboardTradeIdea>[])
+                .where(
+                  (idea) =>
+                      idea.category.isEmpty || idea.category == widget.market,
+                )
+                .take(5)
+                .toList(growable: false);
+            if (ideas.isEmpty) {
+              return _MarketTradeIdeasMessage(
+                icon: Icons.lightbulb_outline_rounded,
+                message:
+                    'No ${label.toLowerCase()} trade ideas are published right now.',
+                onRetry: _retry,
+              );
+            }
+
+            return Column(
+              children: [
+                SizedBox(
+                  height: 184,
+                  child: PageView.builder(
+                    key: const ValueKey('crypto-trade-ideas-carousel'),
+                    controller: _pageController,
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: ideas.length,
+                    onPageChanged: (page) =>
+                        setState(() => _currentPage = page),
+                    itemBuilder: (context, index) => _MarketTradeIdeaCard(
+                      idea: ideas[index],
+                      position: index,
+                      total: ideas.length,
+                      onOpenDetails: widget.market == 'CRYPTO'
+                          ? null
+                          : () => Navigator.of(context).push<void>(
+                              MaterialPageRoute<void>(
+                                builder: (_) => TradeIdeaDetailsScreen(
+                                  repository:
+                                      widget.repository.detailsRepository,
+                                  uuid: ideas[index].uuid,
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var index = 0; index < ideas.length; index++) ...[
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        width: index == _currentPage ? 18 : 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: index == _currentPage
+                              ? TradeXColors.goldBright
+                              : context.palette.borderStrong,
+                          borderRadius: BorderRadius.circular(
+                            99 * TradeXRadii.scale,
+                          ),
                         ),
                       ),
+                      if (index < ideas.length - 1) const SizedBox(width: 5),
+                    ],
+                    const SizedBox(width: 10),
+                    Text(
+                      '${_currentPage + 1} / ${ideas.length}',
+                      style: TextStyle(
+                        color: context.palette.secondaryText,
+                        fontSize: 10 * TradeXTypography.scale,
+                        fontWeight: TradeXTypography.extraBold,
+                      ),
                     ),
-                    if (index < ideas.length - 1) const SizedBox(width: 5),
                   ],
-                  const SizedBox(width: 10),
-                  Text(
-                    '${_currentPage + 1} / ${ideas.length}',
-                    style: const TextStyle(
-                      color: TradeXColors.secondaryText,
-                      fontSize: 10 * TradeXTypography.scale,
-                      fontWeight: TradeXTypography.extraBold,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          );
-        },
-      ),
-    ],
-  );
+                ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
 }
 
-class _CryptoTradeIdeasMessage extends StatelessWidget {
-  const _CryptoTradeIdeasMessage({
+class _MarketTradeIdeasMessage extends StatelessWidget {
+  const _MarketTradeIdeasMessage({
     required this.icon,
     required this.message,
     required this.onRetry,
@@ -164,19 +191,19 @@ class _CryptoTradeIdeasMessage extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      color: TradeXColorTones.blue900Variant2,
+      color: context.palette.surfaceRaised,
       borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
-      border: Border.all(color: Colors.white.withValues(alpha: .07)),
+      border: Border.all(color: context.palette.borderStrong),
     ),
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, color: TradeXColors.secondaryText, size: 28),
+        Icon(icon, color: context.palette.secondaryText, size: 28),
         const SizedBox(height: 8),
         Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: TradeXColors.secondaryText),
+          style: TextStyle(color: context.palette.secondaryText),
         ),
         const SizedBox(height: 8),
         TextButton.icon(
@@ -189,16 +216,18 @@ class _CryptoTradeIdeasMessage extends StatelessWidget {
   );
 }
 
-class _CryptoTradeIdeaCard extends StatelessWidget {
-  const _CryptoTradeIdeaCard({
+class _MarketTradeIdeaCard extends StatelessWidget {
+  const _MarketTradeIdeaCard({
     required this.idea,
     required this.position,
     required this.total,
+    this.onOpenDetails,
   });
 
   final DashboardTradeIdea idea;
   final int position;
   final int total;
+  final VoidCallback? onOpenDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -218,16 +247,18 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           key: ValueKey('crypto-trade-idea-${idea.uuid}'),
-          onTap: symbol.isEmpty
-              ? null
-              : () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => TradingViewChartScreen(
-                      symbol: symbol,
-                      segment: segment,
-                    ),
-                  ),
-                ),
+          onTap:
+              onOpenDetails ??
+              (symbol.isEmpty
+                  ? null
+                  : () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => TradingViewChartScreen(
+                          symbol: symbol,
+                          segment: segment,
+                        ),
+                      ),
+                    )),
           borderRadius: BorderRadius.circular(18 * TradeXRadii.scale),
           child: TradeXCardInk(
             padding: const EdgeInsets.all(12),
@@ -269,7 +300,7 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
                         style: TextStyle(
                           color: position == 0
                               ? TradeXColors.goldBright
-                              : TradeXColors.secondaryText,
+                              : context.palette.secondaryText,
                           fontSize: 9 * TradeXTypography.scale,
                           fontWeight: TradeXTypography.black,
                           letterSpacing: .5,
@@ -279,8 +310,8 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
                     const Spacer(),
                     Text(
                       idea.timeframe,
-                      style: const TextStyle(
-                        color: TradeXColors.secondaryText,
+                      style: TextStyle(
+                        color: context.palette.secondaryText,
                         fontSize: TradeXTypography.caption,
                         fontWeight: TradeXTypography.extraBold,
                       ),
@@ -292,8 +323,8 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
                   idea.symbol,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.palette.primaryText,
                     fontSize: 18 * TradeXTypography.scale,
                     fontWeight: TradeXTypography.black,
                   ),
@@ -303,8 +334,8 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
                     idea.instrumentName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: TradeXColors.secondaryText,
+                    style: TextStyle(
+                      color: context.palette.secondaryText,
                       fontSize: TradeXTypography.caption,
                     ),
                   ),
@@ -334,14 +365,16 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.candlestick_chart_rounded,
-                      color: TradeXColors.goldBright,
+                      color: context.palette.gold,
                       size: 17,
                     ),
                     const SizedBox(width: 6),
-                    const Text(
-                      'Open TradingView chart',
+                    Text(
+                      onOpenDetails == null
+                          ? 'Open TradingView chart'
+                          : 'View trade idea',
                       style: TextStyle(
                         color: TradeXColors.goldBright,
                         fontSize: TradeXTypography.caption,
@@ -352,7 +385,7 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
                     Icon(
                       Icons.arrow_forward_ios_rounded,
                       size: 13,
-                      color: Colors.white.withValues(alpha: .5),
+                      color: context.palette.secondaryText,
                     ),
                   ],
                 ),
@@ -366,15 +399,11 @@ class _CryptoTradeIdeaCard extends StatelessWidget {
 }
 
 class _TradeIdeaValue extends StatelessWidget {
-  const _TradeIdeaValue({
-    required this.label,
-    required this.value,
-    this.color = Colors.white,
-  });
+  const _TradeIdeaValue({required this.label, required this.value, this.color});
 
   final String label;
   final String value;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -384,8 +413,8 @@ class _TradeIdeaValue extends StatelessWidget {
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: TradeXColors.secondaryText,
+        style: TextStyle(
+          color: context.palette.secondaryText,
           fontSize: 8 * TradeXTypography.scale,
           fontWeight: TradeXTypography.extraBold,
           letterSpacing: .5,
@@ -397,7 +426,7 @@ class _TradeIdeaValue extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          color: color,
+          color: color ?? context.palette.primaryText,
           fontSize: TradeXTypography.caption,
           fontWeight: TradeXTypography.black,
         ),

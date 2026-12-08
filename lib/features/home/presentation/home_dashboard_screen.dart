@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/config/tradex_api_config.dart';
 import '../../../core/activity/activity_tracking_scope.dart';
 import '../../../core/domain/user_facing_exception.dart';
 import '../../../core/domain/api_gateway.dart';
@@ -63,6 +64,7 @@ part 'home_dashboard/market_news_section.dart';
 part 'home_dashboard/home_learning_section.dart';
 part 'home_dashboard/live_trade_ideas_section.dart';
 part 'home_dashboard/latest_content_section.dart';
+part 'home_dashboard/completed_ideas_section.dart';
 part 'home_dashboard/dashboard_tabs.dart';
 part 'home_dashboard/profile_tab.dart';
 part 'home_dashboard/profile_tab_state.dart';

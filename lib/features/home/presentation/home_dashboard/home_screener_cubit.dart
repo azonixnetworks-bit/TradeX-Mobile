@@ -28,7 +28,7 @@ class _HomeScreenerCache {
 class _HomeScreenerCubit extends Cubit<_HomeScreenerCache> {
   _HomeScreenerCubit(this._api) : super(const _HomeScreenerCache());
 
-  static const refreshInterval = Duration(seconds: 15);
+  static const refreshInterval = Duration(seconds: 5);
   final ApiGateway _api;
   final _loadingQuotes = <_ScreenerMarketKey>{};
   final _loadingCatalogs = <_ScreenerSearchKey>{};
@@ -107,9 +107,15 @@ class _HomeScreenerCubit extends Cubit<_HomeScreenerCache> {
     try {
       while (!isClosed) {
         final segmentQuery = market == 'CRYPTO' ? '&segment=$segment' : '';
+        final path =
+            '/api/v1/screener/symbols?market=$market$regionQuery$segmentQuery'
+            '&page=$page&per_page=10&search=${Uri.encodeQueryComponent(search)}';
+        final base = TradeXApiConfig.baseUrl;
         final response = await _api.getJson(
-          '/api/v1/screener/symbols?market=$market$regionQuery$segmentQuery'
-          '&page=$page&per_page=50&search=${Uri.encodeQueryComponent(search)}',
+          market == 'DERIV' &&
+                  Uri.parse(base).host == TradeXApiConfig.productionHost
+              ? '$base$path'
+              : path,
         );
         final data = _screenerMap(response['data']);
         for (final json in _screenerRows(data['symbols'])) {
@@ -136,7 +142,7 @@ class _HomeScreenerCubit extends Cubit<_HomeScreenerCache> {
           hasMore: hasMorePages || startFutures,
           failed: false,
         ));
-        if (!startFutures) break;
+        if (!startFutures || (rows.isNotEmpty && search.isEmpty)) break;
       }
     } catch (_) {
       _storeCatalog(key, (

@@ -135,6 +135,8 @@ class _HomeContent extends StatelessWidget {
                     apiClient: apiClient,
                     onActionTap: onActionTap,
                   ),
+                  const SizedBox(height: 20),
+                  _CompletedIdeasSection(apiClient: apiClient),
                   const SizedBox(height: 115),
                 ]),
               ),
