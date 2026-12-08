@@ -25,6 +25,30 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
     ('INTERNATIONAL', 'International'),
   ];
 
+  static const _derivGroups = [
+    'All',
+    'Boom',
+    'Crash',
+    'Jump',
+    'Range Break',
+    'Volatility',
+  ];
+
+  String _derivGroup = 'All';
+  String get _catalogSearch =>
+      _search.isNotEmpty || _market != 'DERIV' || _derivGroup == 'All'
+      ? _search
+      : _derivGroup.toUpperCase();
+
+  bool _matchesDerivGroup(_HomeScreenerQuote quote) {
+    if (_market != 'DERIV' || _derivGroup == 'All') return true;
+    final group = _derivGroup.toUpperCase();
+    return quote.name.startsWith(group) ||
+        quote.symbol.startsWith(group) ||
+        (group == 'VOLATILITY' &&
+            RegExp(r'^(?:R_|1HZ)').hasMatch(quote.symbol));
+  }
+
   String _market = 'CRYPTO';
   String _stockRegion = 'INTERNATIONAL';
   late final _cache = _HomeScreenerCubit(widget.apiClient);
@@ -50,7 +74,7 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
 
   Future<void> _loadCatalog({bool nextPage = false}) {
     if (_searchDebounce?.isActive == true) return Future<void>.value();
-    return _cache.loadCatalog(_marketKey, _search, nextPage: nextPage);
+    return _cache.loadCatalog(_marketKey, _catalogSearch, nextPage: nextPage);
   }
 
   @override
@@ -295,6 +319,46 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
               ),
             ),
           ],
+          if (_market == 'DERIV') ...[
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 36,
+              child: SingleChildScrollView(
+                key: const ValueKey('home-screener-deriv-groups'),
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: _derivGroups
+                      .map((group) {
+                        final selected = group == _derivGroup;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            key: ValueKey('home-screener-deriv-$group'),
+                            label: Text(group),
+                            selected: selected,
+                            showCheckmark: false,
+                            selectedColor: palette.gold,
+                            backgroundColor: palette.surfaceRaised,
+                            labelStyle: TextStyle(
+                              color: selected
+                                  ? Colors.black
+                                  : palette.primaryText,
+                              fontSize: 10.5 * TradeXTypography.scale,
+                              fontWeight: TradeXTypography.extraBold,
+                            ),
+                            onSelected: (_) {
+                              if (selected) return;
+                              setState(() => _derivGroup = group);
+                              unawaited(_loadCatalog());
+                            },
+                          ),
+                        );
+                      })
+                      .toList(growable: false),
+                ),
+              ),
+            ),
+          ],
           if (_search.isEmpty) ...[
             const SizedBox(height: 12),
             GestureDetector(
@@ -325,7 +389,7 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
         bloc: _cache,
         builder: (context, state) {
           final quotes = state.quotes[_marketKey];
-          final catalog = state.catalogs[(_marketKey, _search)];
+          final catalog = state.catalogs[(_marketKey, _catalogSearch)];
           return _buildMarketBody(palette, quotes, catalog);
         },
       );
@@ -364,15 +428,19 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
 
     final byIdentity = {
       for (final quote in quotes)
-        if (quote.symbol.contains(_search) ||
-            catalogRows.containsKey(quote.identity))
+        if (_matchesDerivGroup(quote) &&
+            (quote.symbol.contains(_search) ||
+                quote.name.contains(_search) ||
+                catalogRows.containsKey(quote.identity)))
           quote.identity: quote,
     };
     for (final entry in catalogRows.entries) {
-      byIdentity.putIfAbsent(entry.key, () => entry.value);
+      if (_matchesDerivGroup(entry.value)) {
+        byIdentity.putIfAbsent(entry.key, () => entry.value);
+      }
     }
     final rows = byIdentity.values.toList(growable: false);
-    if (_search.isNotEmpty && rows.isEmpty) {
+    if (rows.isEmpty) {
       if (catalogFailed) {
         return _HomeScreenerMessage(
           message: 'Search is temporarily unavailable.',
@@ -381,8 +449,13 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
       }
       return _HomeScreenerMessage(
         message: hasMore
-            ? 'Searching instruments...'
+            ? (_search.isEmpty
+                  ? 'Loading instruments...'
+                  : 'Searching instruments...')
             : 'No matching instruments.',
+        onRetry: catalog?.hasMore == true
+            ? () => _loadCatalog(nextPage: true)
+            : null,
       );
     }
     final visibleRows = math.min(_search.isEmpty ? 8 : 4, rows.length);
@@ -594,6 +667,7 @@ class _HomeScreenerMessage extends StatelessWidget {
 class _HomeScreenerQuote {
   const _HomeScreenerQuote({
     required this.symbol,
+    required this.name,
     required this.price,
     required this.changePercent,
     required this.trend,
@@ -606,6 +680,7 @@ class _HomeScreenerQuote {
   factory _HomeScreenerQuote.fromJson(Map<String, dynamic> json) =>
       _HomeScreenerQuote(
         symbol: json['symbol']?.toString().trim().toUpperCase() ?? '',
+        name: json['name']?.toString().trim().toUpperCase() ?? '',
         price: _screenerNumber(json['close'] ?? json['price']),
         changePercent: _screenerNumber(json['change_percent']),
         segment: json['segment']?.toString() ?? '',
@@ -619,6 +694,7 @@ class _HomeScreenerQuote {
       );
 
   final String symbol;
+  final String name;
   final double price;
   final double changePercent;
   final String trend;

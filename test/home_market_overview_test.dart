@@ -251,6 +251,29 @@ void main() {
       ),
       isTrue,
     );
+    final deriv = find.byKey(const ValueKey('home-screener-deriv'));
+    await tester.ensureVisible(deriv);
+    tester.widget<ChoiceChip>(deriv).onSelected!(true);
+    await tester.pumpAndSettle();
+    for (final (group, symbol) in const [
+      ('Boom', 'BOOM 100 INDEX'),
+      ('Crash', 'CRASH 100 INDEX'),
+      ('Jump', 'JUMP 10 INDEX'),
+      ('Range Break', 'RANGE BREAK 100 INDEX'),
+      ('Volatility', 'VOLATILITY 100 INDEX'),
+    ]) {
+      final chip = find.byKey(ValueKey('home-screener-deriv-$group'));
+      tester.widget<ChoiceChip>(chip).onSelected!(true);
+      await tester.pumpAndSettle();
+      expect(find.text(symbol), findsOneWidget);
+      expect(
+        api.requestedPaths.any(
+          (path) =>
+              Uri.parse(path).queryParameters['search'] == group.toUpperCase(),
+        ),
+        isTrue,
+      );
+    }
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('economic-news-title')),
       300,
@@ -374,6 +397,15 @@ class _HomeMarketApiClient extends TradeXApiClient {
       return {
         'data': {
           'symbols': [
+            if (query['market'] == 'DERIV')
+              for (final symbol in const [
+                'BOOM 100 INDEX',
+                'CRASH 100 INDEX',
+                'JUMP 10 INDEX',
+                'RANGE BREAK 100 INDEX',
+                'VOLATILITY 100 INDEX',
+              ])
+                if (symbol.contains(search)) {'symbol': symbol, 'name': symbol},
             if (crypto && !futures)
               for (var index = 0; index < 12; index++)
                 if ('CRYPTO$index'.contains(search)) {'symbol': 'CRYPTO$index'},
