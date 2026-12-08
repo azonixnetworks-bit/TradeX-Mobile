@@ -1,3 +1,5 @@
+import '../../../core/domain/user_facing_exception.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/activity/activity_tracking_scope.dart';

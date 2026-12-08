@@ -1,3 +1,5 @@
+import '../../../core/domain/user_facing_exception.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tradex_design_system.dart';
@@ -179,7 +181,7 @@ class _RegistrationLanguageScreenState extends State<RegistrationLanguageScreen>
       await widget.onContinue(_selectedLanguage);
     } catch (error) {
       if (mounted) {
-        setState(() => _errorMessage = error.toString());
+        setState(() => _errorMessage = userFacingErrorMessage(error));
       }
     } finally {
       if (mounted) {

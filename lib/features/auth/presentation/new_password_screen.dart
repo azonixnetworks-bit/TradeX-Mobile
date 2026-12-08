@@ -1,3 +1,5 @@
+import '../../../core/domain/user_facing_exception.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tradex_design_system.dart';
@@ -81,8 +83,8 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
 
     try {
       _extractResetToken(raw);
-    } catch (error) {
-      return error.toString();
+    } on FormatException catch (error) {
+      return error.message;
     }
 
     return null;
@@ -171,7 +173,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
       }
 
       setState(() {
-        _errorMessage = error.toString();
+        _errorMessage = userFacingErrorMessage(error);
       });
     } finally {
       if (mounted) {
@@ -209,7 +211,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
       }
 
       setState(() {
-        _errorMessage = error.toString();
+        _errorMessage = userFacingErrorMessage(error);
       });
     } finally {
       if (mounted) {

@@ -100,7 +100,7 @@ class _FutureBody extends StatelessWidget {
       if (snapshot.hasError) {
         return _ErrorState(
           onRetry: onRetry,
-          message: snapshot.error.toString(),
+          message: userFacingErrorMessage(snapshot.error),
         );
       }
       return builder(snapshot.data ?? const {});

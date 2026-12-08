@@ -1,3 +1,5 @@
+import '../../../core/domain/user_facing_exception.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -82,7 +84,7 @@ class _QuickUnlockSettingsScreenState extends State<QuickUnlockSettingsScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error.toString();
+        _error = userFacingErrorMessage(error);
         _loading = false;
       });
     }
@@ -181,7 +183,7 @@ class _QuickUnlockSettingsScreenState extends State<QuickUnlockSettingsScreen> {
       );
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
+      if (mounted) setState(() => _error = userFacingErrorMessage(error));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

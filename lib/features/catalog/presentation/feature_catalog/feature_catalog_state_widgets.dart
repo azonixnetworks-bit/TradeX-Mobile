@@ -255,22 +255,29 @@ Map<String, dynamic>? _findMapNamed(Object? value, String key) {
 }
 
 Iterable<MapEntry<String, dynamic>> _visibleScalars(Map<String, dynamic> map) {
-  const hidden = {'id', 'uuid', 'user_id', 'created_by', 'updated_by'};
   return map.entries.where((entry) {
-    if (hidden.contains(entry.key) ||
-        entry.key.endsWith('_uuid') ||
-        entry.value == null) {
-      return false;
-    }
-    return entry.value is String || entry.value is num || entry.value is bool;
+    final key = entry.key.replaceAllMapped(RegExp(r'[a-z0-9][A-Z]'), (match) {
+      final pair = match[0]!;
+      return '${pair[0]}_${pair[1]}';
+    }).toLowerCase();
+    if (_internalCatalogKey.hasMatch(key) || entry.value == null) return false;
+    final value = entry.value;
+    return value is String
+        ? isSafeDisplayText(value)
+        : value is num || value is bool;
   });
 }
+
+final _internalCatalogKey = RegExp(
+  r'(?:^|_)(?:id|uuid|url|uri|endpoint|route|token|secret|password|'
+  r'authorization|credential|headers|debug|trace|api|internal|created_by|updated_by)(?:_|$)',
+);
 
 String _titleFor(Map<String, dynamic> record) {
   const keys = ['title', 'name', 'symbol', 'subject', 'label', 'status'];
   for (final key in keys) {
     final value = record[key]?.toString().trim();
-    if (value != null && value.isNotEmpty) return value;
+    if (value != null && isSafeDisplayText(value)) return value;
   }
   for (final nested in record.values.whereType<Map>()) {
     final title = _titleFor(Map<String, dynamic>.from(nested));

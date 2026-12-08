@@ -287,9 +287,7 @@ class _LoginScreenState extends State<LoginScreen> {
       await callback();
     } catch (error) {
       if (mounted) {
-        setState(
-          () => _errorMessage = 'Authentication failed. ${error.toString()}',
-        );
+        setState(() => _errorMessage = userFacingErrorMessage(error));
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -365,7 +363,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }
 
       setState(() {
-        _errorMessage = error.toString();
+        _errorMessage = userFacingErrorMessage(error);
         _deviceSlotOccupied =
             error is UserFacingException &&
             (error.code == 'DEVICE_SLOT_OCCUPIED' ||
@@ -406,7 +404,8 @@ class _LoginScreenState extends State<LoginScreen> {
       await callback(idToken: credential.idToken, totpCode: totpCode);
     } catch (error) {
       await widget.googleIdentityService?.signOut();
-      if (mounted) setState(() => _errorMessage = error.toString());
+      if (mounted)
+        setState(() => _errorMessage = userFacingErrorMessage(error));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }

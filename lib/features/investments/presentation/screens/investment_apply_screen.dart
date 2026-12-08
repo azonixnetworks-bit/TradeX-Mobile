@@ -272,7 +272,7 @@ class _InvestmentApplyScreenState extends State<InvestmentApplyScreen> {
       );
       if (mounted) setState(() => _application = application);
     } catch (error) {
-      _message(error.toString());
+      _message(userFacingErrorMessage(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -292,7 +292,7 @@ class _InvestmentApplyScreenState extends State<InvestmentApplyScreen> {
       );
       _message('Deposit submitted. Verification is now pending.');
     } catch (error) {
-      _message(error.toString());
+      _message(userFacingErrorMessage(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -308,7 +308,7 @@ class _InvestmentApplyScreenState extends State<InvestmentApplyScreen> {
         text: 'TradeX investment agreement',
       );
     } catch (error) {
-      _message(error.toString());
+      _message(userFacingErrorMessage(error));
     }
   }
 

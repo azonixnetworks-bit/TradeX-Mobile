@@ -782,8 +782,9 @@ class _LearnLanguageSelectionScreenState
       if (mounted) Navigator.pop(context);
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.toString())));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(userFacingErrorMessage(error))));
       }
     } finally {
       if (mounted) setState(() => saving = false);

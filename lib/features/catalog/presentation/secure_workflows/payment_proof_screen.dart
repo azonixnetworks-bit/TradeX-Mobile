@@ -21,7 +21,7 @@ class PaymentProofScreen extends StatefulWidget {
 
 class _PaymentProofScreenState extends State<PaymentProofScreen> {
   final _key = GlobalKey<FormState>();
-  late final TextEditingController _order;
+  String _orderUuid = '';
   final _name = TextEditingController();
   final _reference = TextEditingController();
   final _date = TextEditingController();
@@ -37,14 +37,13 @@ class _PaymentProofScreenState extends State<PaymentProofScreen> {
   @override
   void initState() {
     super.initState();
-    _order = TextEditingController(text: widget.initialOrderUuid ?? '');
+    _orderUuid = widget.initialOrderUuid?.trim() ?? '';
     _type = widget.initialEvidenceType ?? 'bank';
   }
 
   @override
   void dispose() {
     for (final controller in [
-      _order,
       _name,
       _reference,
       _date,
@@ -78,7 +77,7 @@ class _PaymentProofScreenState extends State<PaymentProofScreen> {
           if (_submitted) ...[
             const SizedBox(height: 14),
             _SecurityNotice(
-              'Proof received${_submissionStatus == null ? '' : ' • $_submissionStatus'}. Verification is pending. If it is still pending after 30 minutes, contact TradeX support with this order UUID.',
+              'Proof received${_submissionStatus == null ? '' : ' • $_submissionStatus'}. Verification is pending. If it is still pending after 30 minutes, contact TradeX support.',
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
@@ -92,53 +91,64 @@ class _PaymentProofScreenState extends State<PaymentProofScreen> {
               label: const Text('Contact support'),
             ),
           ],
-          const SizedBox(height: 14),
-          const _WorkflowSectionTitle(
-            icon: Icons.upload_file_rounded,
-            title: 'Evidence details',
-          ),
-          if (widget.legacySubmitEndpoint == null)
-            _input(
-              _order,
-              'Payment order UUID',
-              readOnly: widget.initialOrderUuid != null,
+          if (_orderUuid.isEmpty && widget.legacySubmitEndpoint == null) ...[
+            const SizedBox(height: 14),
+            FilledButton(
+              onPressed: () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      PaymentCheckoutScreen(apiClient: widget.apiClient),
+                ),
+              ),
+              child: const Text('Open payment checkout'),
             ),
-          DropdownButtonFormField<String>(
-            key: ValueKey(_type),
-            initialValue: _type,
-            decoration: const InputDecoration(labelText: 'Evidence type'),
-            items: const [
-              DropdownMenuItem(value: 'bank', child: Text('Bank deposit')),
-              DropdownMenuItem(value: 'crypto', child: Text('Crypto transfer')),
-              DropdownMenuItem(value: 'usdt', child: Text('USDT transfer')),
-            ],
-            onChanged: widget.initialEvidenceType == null
-                ? (value) => setState(() => _type = value ?? 'bank')
-                : null,
-          ),
-          const SizedBox(height: 12),
-          if (_type == 'bank') ...[
-            _input(_name, 'Depositor name'),
-            _input(_reference, 'Bank reference'),
-            _input(_date, 'Deposit date (YYYY-MM-DD)'),
           ] else ...[
-            _input(_hash, 'Transaction hash'),
-            _input(_amount, 'Amount'),
-            _input(_sender, 'Sender address', required: false),
+            const SizedBox(height: 14),
+            const _WorkflowSectionTitle(
+              icon: Icons.upload_file_rounded,
+              title: 'Evidence details',
+            ),
+
+            DropdownButtonFormField<String>(
+              key: ValueKey(_type),
+              initialValue: _type,
+              decoration: const InputDecoration(labelText: 'Evidence type'),
+              items: const [
+                DropdownMenuItem(value: 'bank', child: Text('Bank deposit')),
+                DropdownMenuItem(
+                  value: 'crypto',
+                  child: Text('Crypto transfer'),
+                ),
+                DropdownMenuItem(value: 'usdt', child: Text('USDT transfer')),
+              ],
+              onChanged: widget.initialEvidenceType == null
+                  ? (value) => setState(() => _type = value ?? 'bank')
+                  : null,
+            ),
+            const SizedBox(height: 12),
+            if (_type == 'bank') ...[
+              _input(_name, 'Depositor name'),
+              _input(_reference, 'Bank reference'),
+              _input(_date, 'Deposit date (YYYY-MM-DD)'),
+            ] else ...[
+              _input(_hash, 'Transaction hash'),
+              _input(_amount, 'Amount'),
+              _input(_sender, 'Sender address', required: false),
+            ],
+            _FileTile(
+              label: _type == 'bank'
+                  ? 'Required proof image'
+                  : 'Optional proof image',
+              file: _file,
+              onPick: _pick,
+              onRemove: () => setState(() => _file = null),
+            ),
+            FilledButton.icon(
+              onPressed: _working || _submitted ? null : _submit,
+              icon: _working ? const _Busy() : const Icon(Icons.upload_rounded),
+              label: Text(_working ? 'Uploading…' : 'Submit evidence'),
+            ),
           ],
-          _FileTile(
-            label: _type == 'bank'
-                ? 'Required proof image'
-                : 'Optional proof image',
-            file: _file,
-            onPick: _pick,
-            onRemove: () => setState(() => _file = null),
-          ),
-          FilledButton.icon(
-            onPressed: _working || _submitted ? null : _submit,
-            icon: _working ? const _Busy() : const Icon(Icons.upload_rounded),
-            label: Text(_working ? 'Uploading…' : 'Submit evidence'),
-          ),
         ],
       ),
     ),
@@ -148,12 +158,10 @@ class _PaymentProofScreenState extends State<PaymentProofScreen> {
     TextEditingController controller,
     String label, {
     bool required = true,
-    bool readOnly = false,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: TextFormField(
       controller: controller,
-      readOnly: readOnly,
       decoration: InputDecoration(labelText: label),
       validator: (value) {
         if (required && (value == null || value.trim().isEmpty)) {
@@ -190,7 +198,7 @@ class _PaymentProofScreenState extends State<PaymentProofScreen> {
     }
     setState(() => _working = true);
     try {
-      final order = _order.text.trim();
+      final order = _orderUuid;
       final endpoint =
           widget.legacySubmitEndpoint ??
           switch (_type) {
@@ -232,7 +240,7 @@ class _PaymentProofScreenState extends State<PaymentProofScreen> {
       setState(() {
         _submitted = true;
         if (legacy && data['uuid']?.toString().isNotEmpty == true) {
-          _order.text = data['uuid'].toString();
+          _orderUuid = data['uuid'].toString();
         }
         _submissionStatus = submission['status']?.toString() ?? 'PENDING';
       });
@@ -245,7 +253,7 @@ class _PaymentProofScreenState extends State<PaymentProofScreen> {
   }
 
   Future<void> _checkManualPayment() async {
-    final order = _order.text.trim();
+    final order = _orderUuid;
     if (order.isEmpty) return;
     setState(() => _working = true);
     try {
@@ -285,9 +293,7 @@ class _PaymentProofScreenState extends State<PaymentProofScreen> {
       final settings = _asMap(_asMap(response['data'])['settings']);
       final whatsapp = settings['support_whatsapp']?.toString().trim() ?? '';
       final email = settings['support_email']?.toString().trim() ?? '';
-      final order = _order.text.trim();
-      final message =
-          'My manual payment is still pending after 30 minutes. Payment order: $order';
+      const message = 'My manual payment is still pending after 30 minutes.';
       Uri? uri;
       if (whatsapp.isNotEmpty) {
         final number = whatsapp.replaceAll(RegExp(r'[^0-9]'), '');

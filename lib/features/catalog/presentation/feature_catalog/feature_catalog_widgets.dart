@@ -722,7 +722,7 @@ class _TradingRoutineSetupState extends State<_TradingRoutineSetup> {
       });
       widget.onSaved();
     } catch (error) {
-      _message(error is UserFacingException ? error.message : error.toString());
+      _message(userFacingErrorMessage(error));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

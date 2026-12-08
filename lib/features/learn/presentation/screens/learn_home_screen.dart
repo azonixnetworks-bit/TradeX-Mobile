@@ -74,7 +74,7 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
           color: context.palette.background,
           child: _ErrorState(
             onRetry: _refresh,
-            message: snapshot.error.toString(),
+            message: userFacingErrorMessage(snapshot.error),
           ),
         );
       }

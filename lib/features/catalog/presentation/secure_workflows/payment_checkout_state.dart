@@ -154,7 +154,10 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(snapshot.error.toString(), textAlign: TextAlign.center),
+                  Text(
+                    userFacingErrorMessage(snapshot.error),
+                    textAlign: TextAlign.center,
+                  ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: () {

@@ -27,7 +27,7 @@ class ApiException implements UserFacingException {
   @override
   String get message {
     final value = _message.trim();
-    if (value.isEmpty || _containsTechnicalDetail(value)) {
+    if (!isSafeDisplayText(value)) {
       if (statusCode == 404) {
         return 'This information is not available yet.';
       }
@@ -37,23 +37,6 @@ class ApiException implements UserFacingException {
       return 'The request could not be completed. Please try again.';
     }
     return value;
-  }
-
-  static bool _containsTechnicalDetail(String value) {
-    final lower = value.toLowerCase();
-    return lower.contains('http://') ||
-        lower.contains('https://') ||
-        lower.contains('sqlstate') ||
-        lower.contains('stack trace') ||
-        lower.contains('illuminate\\') ||
-        RegExp(
-          r'(^|[\s(])/?api/v\d+(/|[\s).,]|$)',
-          caseSensitive: false,
-        ).hasMatch(value) ||
-        RegExp(
-          r'\b(route|endpoint)\b.*\b(not found|not defined|missing)\b',
-          caseSensitive: false,
-        ).hasMatch(value);
   }
 
   bool get isAuthenticationFailure {

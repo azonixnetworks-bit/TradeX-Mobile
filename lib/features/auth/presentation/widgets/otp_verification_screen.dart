@@ -1,3 +1,5 @@
+import '../../../../core/domain/user_facing_exception.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -227,7 +229,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       }
 
       setState(() {
-        _errorMessage = error.toString();
+        _errorMessage = userFacingErrorMessage(error);
       });
     } finally {
       if (mounted) {
@@ -267,7 +269,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       }
 
       setState(() {
-        _errorMessage = error.toString();
+        _errorMessage = userFacingErrorMessage(error);
       });
     } finally {
       if (mounted) {

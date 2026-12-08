@@ -1,3 +1,5 @@
+import '../../../core/domain/user_facing_exception.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tradex_design_system.dart';
@@ -33,7 +35,7 @@ class _RegistrationVerificationGateScreenState
       await widget.onVerify();
     } catch (error) {
       if (mounted) {
-        setState(() => _error = error.toString());
+        setState(() => _error = userFacingErrorMessage(error));
       }
     } finally {
       if (mounted) {

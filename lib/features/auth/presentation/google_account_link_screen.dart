@@ -1,3 +1,5 @@
+import '../../../core/domain/user_facing_exception.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -58,7 +60,7 @@ class _GoogleAccountLinkScreenState extends State<GoogleAccountLinkScreen> {
       });
     } catch (error) {
       await widget.googleIdentityService.signOut();
-      if (mounted) setState(() => _message = error.toString());
+      if (mounted) setState(() => _message = userFacingErrorMessage(error));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }

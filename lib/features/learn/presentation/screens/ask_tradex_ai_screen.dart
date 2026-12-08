@@ -173,7 +173,7 @@ class _AskTradeXAiScreenState extends State<AskTradeXAiScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        errorMessage = error.toString();
+        errorMessage = userFacingErrorMessage(error);
       });
     } finally {
       if (mounted) setState(() => loading = false);

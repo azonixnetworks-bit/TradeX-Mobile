@@ -1,3 +1,5 @@
+import '../../../core/domain/user_facing_exception.dart';
+
 import 'package:flutter/material.dart';
 
 import 'widgets/auth_form_components.dart';
@@ -59,9 +61,7 @@ class _MobilePasswordSetupScreenState extends State<MobilePasswordSetupScreen> {
       await widget.onContinue(_password.text, _confirmation.text);
     } catch (error) {
       if (mounted) {
-        setState(
-          () => _error = error.toString().replaceFirst('Bad state: ', ''),
-        );
+        setState(() => _error = userFacingErrorMessage(error));
       }
     } finally {
       if (mounted) {

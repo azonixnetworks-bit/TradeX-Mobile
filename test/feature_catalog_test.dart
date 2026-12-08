@@ -1,3 +1,5 @@
+import 'package:tradex_mobile/core/domain/user_facing_exception.dart';
+import 'package:tradex_mobile/core/network/api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,6 +14,34 @@ import 'package:tradex_mobile/features/catalog/presentation/secure_workflow_scre
 import 'package:tradex_mobile/features/market/presentation/crypto_market_screen.dart';
 
 void main() {
+  test('technical API errors are hidden but actionable messages are kept', () {
+    const messages = [
+      r'No query results for model [App\Models\User].',
+      'Request failed at /api/v1/payments/orders',
+      'Unexpected response from https://api.example.com',
+      'Order 123e4567-e89b-42d3-a456-426614174000 could not be loaded',
+      'SQLSTATE: Query failed',
+    ];
+    for (final message in messages) {
+      final error = ApiException(message: message, statusCode: 404);
+      expect(
+        userFacingErrorMessage(error),
+        'This information is not available yet.',
+      );
+      expect(error.toString(), isNot(contains(message)));
+    }
+    expect(
+      userFacingErrorMessage(StateError('internal debug payload')),
+      'Something went wrong. Please try again.',
+    );
+    expect(
+      userFacingErrorMessage(
+        const ApiException(message: 'Enter a valid code.'),
+      ),
+      'Enter a valid code.',
+    );
+  });
+
   test('catalog contains every planned missing screen exactly once', () {
     final expectedCount = investmentsEnabled ? 43 : 42;
     expect(tradeXFeatureSpecs, hasLength(expectedCount));
@@ -142,6 +172,7 @@ void main() {
       ),
     );
     expect(find.text('Bank transfer details'), findsOneWidget);
+    expect(find.text('Payment order UUID'), findsNothing);
     expect(find.text('TradeX Bank'), findsOneWidget);
     expect(find.text('LKR 25000.00'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
