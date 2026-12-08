@@ -681,8 +681,10 @@ class FeaturedCourseCard extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: learnText,
+              style: TextStyle(
+                color: context.isDarkMode
+                    ? context.palette.primaryText
+                    : learnText,
                 fontSize: TradeXTypography.titleMedium,
                 fontWeight: TradeXTypography.black,
               ),
@@ -693,8 +695,10 @@ class FeaturedCourseCard extends StatelessWidget {
                 description,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: learnMuted,
+                style: TextStyle(
+                  color: context.isDarkMode
+                      ? context.palette.primaryText
+                      : learnMuted,
                   fontSize: 10.5 * TradeXTypography.scale,
                   height: 1.3,
                 ),

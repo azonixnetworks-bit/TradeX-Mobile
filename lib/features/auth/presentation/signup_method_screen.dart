@@ -61,7 +61,7 @@ class SignupMethodScreen extends StatelessWidget {
                 )
               : const Icon(Icons.g_mobiledata_rounded, size: 30),
           label: const Text('Sign Up with Google'),
-          style: context.authenticationMethod(primary: false),
+          style: context.authenticationMethod(primary: context.isDarkMode),
         ),
         const SizedBox(height: 12),
         FilledButton.icon(
@@ -69,7 +69,7 @@ class SignupMethodScreen extends StatelessWidget {
           onPressed: onEmail,
           icon: const Icon(Icons.mail_outline_rounded),
           label: const Text('Sign Up with Email'),
-          style: context.authenticationMethod(primary: false),
+          style: context.authenticationMethod(primary: context.isDarkMode),
         ),
         const SizedBox(height: 12),
         OutlinedButton.icon(
@@ -77,7 +77,7 @@ class SignupMethodScreen extends StatelessWidget {
           onPressed: onMobile,
           icon: const Icon(Icons.phone_android_rounded),
           label: const Text('Sign Up with Mobile Number'),
-          style: context.authenticationMethod(primary: false),
+          style: context.authenticationMethod(primary: context.isDarkMode),
         ),
         if (errorMessage != null) ...[
           const SizedBox(height: 14),

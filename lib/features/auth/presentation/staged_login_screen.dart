@@ -402,113 +402,131 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: false,
-    onPopInvokedWithResult: (didPop, result) {
-      if (!didPop) _back();
-    },
-    child: Scaffold(
-      resizeToAvoidBottomInset: true,
-      backgroundColor: context.palette.background,
-      body: Stack(
-        children: [
-          const Positioned.fill(child: _AuthBackground()),
-          SafeArea(
-            child: Column(
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: IconButton(
-                    key: const Key('login_back_button'),
-                    onPressed: _back,
-                    icon: const Icon(Icons.arrow_back_rounded),
+  Widget build(BuildContext context) {
+    final darkWelcome = context.isDarkMode && _stage == _LoginStage.method;
+    final palette = context.palette;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _back();
+      },
+      child: Scaffold(
+        resizeToAvoidBottomInset: true,
+        backgroundColor: context.palette.background,
+        body: Stack(
+          children: [
+            Positioned.fill(child: _AuthBackground(dark: darkWelcome)),
+            SafeArea(
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      key: const Key('login_back_button'),
+                      onPressed: _back,
+                      icon: const Icon(Icons.arrow_back_rounded),
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 440),
-                        child: Column(
-                          children: [
-                            const _BrandHeader(),
-                            SizedBox(
-                              height: _stage == _LoginStage.method ? 18 : 28,
-                            ),
-                            if (_stage == _LoginStage.method) ...[
-                              const Text(
-                                'Welcome back',
-                                textAlign: TextAlign.center,
-                                style: _heroTitleStyle,
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 440),
+                          child: Column(
+                            children: [
+                              const _BrandHeader(),
+                              SizedBox(
+                                height: _stage == _LoginStage.method ? 18 : 28,
                               ),
-                              const SizedBox(height: 8),
-                              const Text(
-                                'Choose how you want to continue.',
-                                textAlign: TextAlign.center,
-                                style: _heroSubtitleStyle,
+                              if (_stage == _LoginStage.method) ...[
+                                Text(
+                                  'Welcome back',
+                                  textAlign: TextAlign.center,
+                                  style: darkWelcome
+                                      ? _heroTitleStyle.copyWith(
+                                          color: palette.primaryText,
+                                        )
+                                      : _heroTitleStyle,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Choose how you want to continue.',
+                                  textAlign: TextAlign.center,
+                                  style: darkWelcome
+                                      ? _heroSubtitleStyle.copyWith(
+                                          color: palette.secondaryText,
+                                        )
+                                      : _heroSubtitleStyle,
+                                ),
+                                const SizedBox(height: 24),
+                              ],
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 220),
+                                child: Card(
+                                  key: ValueKey(_stage),
+                                  color: darkWelcome
+                                      ? palette.surface
+                                      : TradeXLightColors.surface,
+                                  elevation: 7,
+                                  shadowColor: TradeXColorTones.blue840
+                                      .withValues(alpha: .12),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      28 * TradeXRadii.scale,
+                                    ),
+                                    side: BorderSide(
+                                      color: darkWelcome
+                                          ? palette.border
+                                          : TradeXColorTones.slate80,
+                                    ),
+                                  ),
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 24,
+                                      vertical: _stage == _LoginStage.method
+                                          ? 28
+                                          : 24,
+                                    ),
+                                    child: _stageBody(),
+                                  ),
+                                ),
                               ),
-                              const SizedBox(height: 24),
+                              if (_stage == _LoginStage.method) ...[
+                                const SizedBox(height: 20),
+                                TextButton(
+                                  onPressed: widget.onCreateAccount,
+                                  child: const Text(
+                                    'New to TradeX? Create account',
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 18),
+                              Text(
+                                'SECURE • PRIVATE • PROTECTED',
+                                style: TextStyle(
+                                  color: darkWelcome
+                                      ? palette.goldText
+                                      : TradeXColorTones.amber630Variant4,
+                                  fontSize: 10 * TradeXTypography.scale,
+                                  fontWeight: TradeXTypography.bold,
+                                  letterSpacing: 2.2,
+                                ),
+                              ),
                             ],
-                            AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 220),
-                              child: Card(
-                                key: ValueKey(_stage),
-                                color: TradeXLightColors.surface,
-                                elevation: 7,
-                                shadowColor: TradeXColorTones.blue840
-                                    .withValues(alpha: .12),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    28 * TradeXRadii.scale,
-                                  ),
-                                  side: const BorderSide(
-                                    color: TradeXColorTones.slate80,
-                                  ),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 24,
-                                    vertical: _stage == _LoginStage.method
-                                        ? 28
-                                        : 24,
-                                  ),
-                                  child: _stageBody(),
-                                ),
-                              ),
-                            ),
-                            if (_stage == _LoginStage.method) ...[
-                              const SizedBox(height: 20),
-                              TextButton(
-                                onPressed: widget.onCreateAccount,
-                                child: const Text(
-                                  'New to TradeX? Create account',
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 18),
-                            const Text(
-                              'SECURE • PRIVATE • PROTECTED',
-                              style: TextStyle(
-                                color: TradeXColorTones.amber630Variant4,
-                                fontSize: 10 * TradeXTypography.scale,
-                                fontWeight: TradeXTypography.bold,
-                                letterSpacing: 2.2,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _stageBody() => switch (_stage) {
     _LoginStage.method => _methodCard(),
@@ -525,7 +543,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
         onPressed: _busy ? null : _startGoogle,
         icon: const Icon(Icons.g_mobiledata_rounded, size: 30),
         label: const Text('Continue with Google'),
-        style: context.authenticationMethod(primary: false),
+        style: context.authenticationMethod(primary: context.isDarkMode),
       ),
       const SizedBox(height: 12),
       FilledButton.icon(
@@ -553,7 +571,7 @@ class _StagedLoginScreenState extends State<StagedLoginScreen> {
               },
         icon: const Icon(Icons.phone_android_rounded),
         label: const Text('Continue with Mobile'),
-        style: context.authenticationMethod(primary: false),
+        style: context.authenticationMethod(primary: context.isDarkMode),
       ),
       const SizedBox(height: 12),
       SwitchListTile.adaptive(
@@ -980,22 +998,27 @@ class _BrandHeader extends StatelessWidget {
 }
 
 class _AuthBackground extends StatelessWidget {
-  const _AuthBackground();
+  const _AuthBackground({required this.dark});
+
+  final bool dark;
   @override
   Widget build(BuildContext context) => CustomPaint(
     foregroundPainter: const _AuthBackdropPainter(),
-    child: const DecoratedBox(
+    child: DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            TradeXColorTones.blue20,
-            TradeXColorTones.slate40Variant1,
-            TradeXColorTones.blue20,
-          ],
-          stops: [0, .62, 1],
-        ),
+        color: dark ? context.palette.background : null,
+        gradient: dark
+            ? null
+            : const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  TradeXColorTones.blue20,
+                  TradeXColorTones.slate40Variant1,
+                  TradeXColorTones.blue20,
+                ],
+                stops: [0, .62, 1],
+              ),
       ),
     ),
   );

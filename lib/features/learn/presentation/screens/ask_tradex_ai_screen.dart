@@ -47,7 +47,7 @@ class _AskTradeXAiScreenState extends State<AskTradeXAiScreen> {
               const SizedBox(height: 12),
               Center(
                 child: Image.asset(
-                  'assets/progress_ai_premium_ui/illustrations/ai_robot_white_gold_mascot.png',
+                  _tradingBrainRobotAsset,
                   height: 172,
                   fit: BoxFit.contain,
                   semanticLabel: 'TradeX AI assistant',

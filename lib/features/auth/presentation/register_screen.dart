@@ -82,23 +82,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
     securityDecor: true,
     centerContentVertically: true,
     keepDecorationFixedOnKeyboard: true,
-    highContrastText: true,
+    highContrastText: !context.isDarkMode,
     footer: Wrap(
       alignment: WrapAlignment.center,
       children: [
         Text(
           'Already have an account? ',
           style: TextStyle(
-            color: const Color.fromARGB(255, 0, 0, 0),
+            color: context.isDarkMode
+                ? context.palette.secondaryText
+                : Colors.black,
             fontSize: TradeXTypography.bodyMedium,
           ),
         ),
         GestureDetector(
           onTap: widget.onSignIn,
-          child: const Text(
+          child: Text(
             'Sign In',
             style: TextStyle(
-              color: TradeXColorTones.amber720,
+              color: context.isDarkMode
+                  ? context.palette.goldText
+                  : TradeXColorTones.amber720,
               fontSize: TradeXTypography.bodyMedium,
               fontWeight: TradeXTypography.bold,
             ),
@@ -114,7 +118,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             controller: _name,
             label: 'Full Name',
             icon: Icons.person_outline_rounded,
-            highContrastText: true,
+            highContrastText: !context.isDarkMode,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
             validator: (value) => value == null || value.trim().length < 2
@@ -126,7 +130,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             controller: _email,
             label: 'Email Address',
             icon: Icons.mail_outline_rounded,
-            highContrastText: true,
+            highContrastText: !context.isDarkMode,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
             validator: (value) =>
@@ -141,7 +145,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             controller: _password,
             label: 'Password',
             icon: Icons.lock_outline_rounded,
-            highContrastText: true,
+            highContrastText: !context.isDarkMode,
             obscureText: _hidePassword,
             textInputAction: TextInputAction.next,
             onChanged: (_) => setState(() {}),
@@ -162,7 +166,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             controller: _confirmation,
             label: 'Confirm Password',
             icon: Icons.lock_reset_rounded,
-            highContrastText: true,
+            highContrastText: !context.isDarkMode,
             obscureText: _hideConfirmation,
             textInputAction: TextInputAction.done,
             validator: (value) =>
@@ -214,16 +218,24 @@ class _PasswordChecklist extends StatelessWidget {
                   check.$2 ? Icons.check_circle_rounded : Icons.circle_outlined,
                   size: 15,
                   color: check.$2
-                      ? TradeXColorTones.teal530Variant1
-                      : TradeXColorTones.slate730Variant2,
+                      ? (context.isDarkMode
+                            ? context.palette.success
+                            : TradeXColorTones.teal530Variant1)
+                      : (context.isDarkMode
+                            ? context.palette.secondaryText
+                            : TradeXColorTones.slate730Variant2),
                 ),
                 const SizedBox(width: 4),
                 Text(
                   check.$1,
                   style: TextStyle(
                     color: check.$2
-                        ? TradeXColorTones.teal700
-                        : TradeXColorTones.slate730Variant2,
+                        ? (context.isDarkMode
+                              ? context.palette.success
+                              : TradeXColorTones.teal700)
+                        : (context.isDarkMode
+                              ? context.palette.secondaryText
+                              : TradeXColorTones.slate730Variant2),
                     fontSize: TradeXTypography.caption,
                   ),
                 ),

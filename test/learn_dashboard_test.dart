@@ -1,3 +1,4 @@
+import 'package:tradex_mobile/features/learn/presentation/learn_dashboard_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +17,47 @@ import 'package:tradex_mobile/features/learn/presentation/learn_module.dart';
 import 'package:tradex_mobile/features/catalog/presentation/secure_workflow_screens.dart';
 
 void main() {
+  testWidgets('dark empty and featured learning cards use white text', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.dark,
+        home: Scaffold(
+          body: Column(
+            children: [
+              const LearningEmptyState(
+                title: 'No free lessons yet',
+                message: 'Published free lessons will appear here.',
+              ),
+              SizedBox(
+                height: 300,
+                child: FeaturedCourseCard(
+                  course: const {
+                    'title': 'Featured course example',
+                    'short_description': 'Course description example',
+                    'lesson_count': 4,
+                  },
+                  width: 320,
+                  onTap: () {},
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    for (final label in [
+      'No free lessons yet',
+      'Published free lessons will appear here.',
+      'Featured course example',
+      'Course description example',
+      '4 lessons',
+    ]) {
+      expect(tester.widget<Text>(find.text(label)).style?.color, Colors.white);
+    }
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {
@@ -123,15 +165,16 @@ void main() {
     expect(find.text('Learn.'), findsOneWidget);
     expect(find.text('Market Structure Mastery'), findsOneWidget);
     expect(find.text('60%'), findsOneWidget);
-    for (final label in const [
-      'Courses',
-      'Progress',
-      'Assignments',
-      'Ask to Trading BRAIN',
-      'Saved',
-    ]) {
+    for (final label in const ['Courses', 'Progress', 'Assignments', 'Saved']) {
       expect(find.text(label), findsOneWidget);
     }
+    expect(find.text('Ask to Trading BRAIN'), findsNothing);
+    final robot = find.byKey(const ValueKey('learn-trading-brain-bubble'));
+    final initialPosition = tester.getTopLeft(robot);
+    await tester.drag(robot, const Offset(-75, -100));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(robot).dx, lessThan(initialPosition.dx));
+    expect(tester.getTopLeft(robot).dy, lessThan(initialPosition.dy));
     expect(find.text('Settings'), findsNothing);
     expect(find.byType(BottomNavigationBar), findsNothing);
 

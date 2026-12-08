@@ -112,26 +112,48 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        _PrimaryWelcomeButton(
-                          label: 'New TradeX',
-                          icon: Icons.arrow_forward_rounded,
-                          onPressed: widget.onGetStarted,
-                        ),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 54,
-                          child: OutlinedButton(
-                            onPressed: widget.onSignIn,
-                            child: const Text(
-                              'Sign In',
-                              style: TextStyle(
-                                fontSize: 17 * TradeXTypography.scale,
-                                fontWeight: TradeXTypography.extraBold,
+                        if (context.isDarkMode) ...[
+                          SizedBox(
+                            width: double.infinity,
+                            height: 54,
+                            child: FilledButton.icon(
+                              onPressed: widget.onGetStarted,
+                              label: const Text('Create New Account'),
+                              icon: const Icon(Icons.arrow_forward_rounded),
+                              iconAlignment: IconAlignment.end,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 54,
+                            child: FilledButton(
+                              onPressed: widget.onSignIn,
+                              child: const Text('Sign In'),
+                            ),
+                          ),
+                        ] else ...[
+                          _PrimaryWelcomeButton(
+                            label: 'Create New Account',
+                            icon: Icons.arrow_forward_rounded,
+                            onPressed: widget.onGetStarted,
+                          ),
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 54,
+                            child: OutlinedButton(
+                              onPressed: widget.onSignIn,
+                              child: const Text(
+                                'Sign In',
+                                style: TextStyle(
+                                  fontSize: 17 * TradeXTypography.scale,
+                                  fontWeight: TradeXTypography.extraBold,
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                        ],
                         const SizedBox(height: 20),
                         Center(child: _PageIndicator(activeIndex: _activePage)),
                       ],
@@ -254,12 +276,17 @@ class _PrimaryWelcomeButton extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: palette.primaryButtonText,
-                    fontSize: 17 * TradeXTypography.scale,
-                    fontWeight: TradeXTypography.black,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        color: palette.primaryButtonText,
+                        fontSize: 17 * TradeXTypography.scale,
+                        fontWeight: TradeXTypography.black,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -309,18 +336,22 @@ class _WelcomeBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final dark = context.isDarkMode;
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.white,
-            palette.background,
-            TradeXColorTones.amber40Variant3,
-          ],
-          stops: const [0, .62, 1],
-        ),
+        color: dark ? palette.background : null,
+        gradient: dark
+            ? null
+            : LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.white,
+                  palette.background,
+                  TradeXColorTones.amber40Variant3,
+                ],
+                stops: const [0, .62, 1],
+              ),
       ),
       child: Stack(
         fit: StackFit.expand,
@@ -336,21 +367,22 @@ class _WelcomeBackdrop extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 160,
-            child: Opacity(
-              opacity: .7,
-              child: Image.asset(
-                'assets/auth_ui/shared/soft_cream_layered_wave_background.png',
-                fit: BoxFit.cover,
-                alignment: Alignment.bottomCenter,
+          if (!dark)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 160,
+              child: Opacity(
+                opacity: .7,
+                child: Image.asset(
+                  'assets/auth_ui/shared/soft_cream_layered_wave_background.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.bottomCenter,
+                ),
               ),
             ),
-          ),
-          CustomPaint(painter: _WelcomeWavePainter(palette.border)),
+          if (!dark) CustomPaint(painter: _WelcomeWavePainter(palette.border)),
         ],
       ),
     );

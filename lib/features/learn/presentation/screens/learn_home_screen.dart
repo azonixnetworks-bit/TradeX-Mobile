@@ -1,5 +1,8 @@
 part of '../learn_module.dart';
 
+const _tradingBrainRobotAsset =
+    'assets/progress_ai_premium_ui/illustrations/ai_robot_white_gold_mascot.png';
+
 class LearnHomeScreen extends StatefulWidget {
   const LearnHomeScreen({
     super.key,
@@ -16,6 +19,7 @@ class LearnHomeScreen extends StatefulWidget {
 class _LearnHomeScreenState extends State<LearnHomeScreen> {
   late Future<_LearnDashboardData> _future;
   String? _resumingLessonUuid;
+  Offset? _robotPosition;
 
   @override
   void initState() {
@@ -289,12 +293,73 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
                   ),
                 ],
               ),
+              Positioned.fill(child: _buildTradingBrainButton()),
             ],
           ),
         ),
       );
     },
   );
+
+  Widget _buildTradingBrainButton() {
+    const size = 64.0;
+    const margin = 12.0;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxX = math.max(0.0, constraints.maxWidth - size);
+        final maxY = math.max(0.0, constraints.maxHeight - size);
+        Offset clamp(Offset position) => Offset(
+          position.dx.clamp(0.0, maxX).toDouble(),
+          position.dy.clamp(0.0, maxY).toDouble(),
+        );
+        final position = clamp(
+          _robotPosition ?? Offset(maxX - margin, maxY - margin),
+        );
+        return Stack(
+          children: [
+            Positioned(
+              left: position.dx,
+              top: position.dy,
+              child: GestureDetector(
+                key: const ValueKey('learn-trading-brain-bubble'),
+                onPanUpdate: (event) => setState(() {
+                  _robotPosition = clamp(
+                    (_robotPosition ?? position) + event.delta,
+                  );
+                }),
+                child: Tooltip(
+                  message: 'Ask to Trading BRAIN',
+                  child: Material(
+                    color: context.palette.surfaceRaised,
+                    shape: CircleBorder(
+                      side: BorderSide(color: context.palette.gold),
+                    ),
+                    elevation: TradeXStyle.cardElevation,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => _open(
+                        AskTradeXAiScreen(repository: widget.repository),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: Image.asset(
+                          _tradingBrainRobotAsset,
+                          width: size - 10,
+                          height: size - 10,
+                          fit: BoxFit.contain,
+                          excludeFromSemantics: true,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   List<LearningShortcutData> _shortcuts() => [
     LearningShortcutData(
@@ -317,13 +382,6 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
       subtitle: 'Practice and apply',
       accent: learnGold,
       onTap: () => _open(AssignmentsScreen(repository: widget.repository)),
-    ),
-    LearningShortcutData(
-      icon: Icons.auto_awesome_rounded,
-      title: 'Ask to Trading BRAIN',
-      subtitle: 'Get instant answers',
-      accent: learnGold,
-      onTap: () => _open(AskTradeXAiScreen(repository: widget.repository)),
     ),
     LearningShortcutData(
       icon: Icons.bookmark_border_rounded,

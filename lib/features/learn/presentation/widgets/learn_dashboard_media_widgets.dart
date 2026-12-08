@@ -156,8 +156,10 @@ class LearningEmptyState extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: learnText,
+              style: TextStyle(
+                color: context.isDarkMode
+                    ? context.palette.primaryText
+                    : learnText,
                 fontWeight: TradeXTypography.black,
               ),
             ),
@@ -165,8 +167,10 @@ class LearningEmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: learnMuted,
+              style: TextStyle(
+                color: context.isDarkMode
+                    ? context.palette.primaryText
+                    : learnMuted,
                 fontSize: 11.5 * TradeXTypography.scale,
               ),
             ),
@@ -221,8 +225,8 @@ class _CourseMeta extends StatelessWidget {
       const SizedBox(width: 4),
       Text(
         label,
-        style: const TextStyle(
-          color: learnMuted,
+        style: TextStyle(
+          color: context.isDarkMode ? context.palette.primaryText : learnMuted,
           fontSize: 9.5 * TradeXTypography.scale,
         ),
       ),

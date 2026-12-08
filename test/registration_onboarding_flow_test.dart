@@ -202,7 +202,7 @@ void main() {
 
     await tester.pump(const Duration(seconds: 3));
     await tester.pump();
-    await tester.tap(find.text('New TradeX'));
+    await tester.tap(find.text('Create New Account'));
     await tester.pumpAndSettle();
 
     expect(find.text('Sign Up with Google'), findsOneWidget);
@@ -233,7 +233,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome back'), findsOneWidget);
-    expect(find.text('New TradeX'), findsNothing);
+    expect(find.text('Create New Account'), findsNothing);
     final remember = tester.widget<SwitchListTile>(
       find.byKey(const ValueKey('welcome-remember-device')),
     );
