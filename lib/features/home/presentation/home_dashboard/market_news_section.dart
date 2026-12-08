@@ -178,14 +178,18 @@ class _MarketNewsCard extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 _MarketNewsArtwork(item: item, variant: artworkIndex),
-                const DecoratedBox(
+                DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        TradeXColorTones.neutral0Alpha75,
-                        TradeXColorTones.neutral0Alpha97,
+                        context.isDarkMode
+                            ? context.palette.surface.withValues(alpha: .88)
+                            : TradeXColorTones.neutral0Alpha75,
+                        context.isDarkMode
+                            ? context.palette.surface
+                            : TradeXColorTones.neutral0Alpha97,
                       ],
                       stops: [.18, .78],
                     ),
@@ -235,7 +239,9 @@ class _MarketNewsCard extends StatelessWidget {
                               item.currency,
                               maxLines: 1,
                               style: TextStyle(
-                                color: TradeXColors.goldDeep,
+                                color: context.isDarkMode
+                                    ? context.palette.goldText
+                                    : TradeXColors.goldDeep,
                                 fontSize: 14 * TradeXTypography.scale,
                                 fontWeight: TradeXTypography.black,
                               ),
@@ -250,7 +256,9 @@ class _MarketNewsCard extends StatelessWidget {
                           vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: .92),
+                          color: context.isDarkMode
+                              ? context.palette.surfaceRaised
+                              : Colors.white.withValues(alpha: .92),
                           borderRadius: BorderRadius.circular(
                             9 * TradeXRadii.scale,
                           ),
@@ -263,8 +271,10 @@ class _MarketNewsCard extends StatelessWidget {
                           key: ValueKey('market-news-title-${item.uuid}'),
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: TradeXColorTones.neutral910,
+                          style: TextStyle(
+                            color: context.isDarkMode
+                                ? context.palette.primaryText
+                                : TradeXColorTones.neutral910,
                             fontSize: 13 * TradeXTypography.scale,
                             height: 1.18,
                             fontWeight: TradeXTypography.black,
@@ -313,8 +323,10 @@ class _MarketNewsCard extends StatelessWidget {
                         _marketNewsTime(item),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: TradeXColorTones.neutral590Variant2,
+                        style: TextStyle(
+                          color: context.isDarkMode
+                              ? context.palette.secondaryText
+                              : TradeXColorTones.neutral590Variant2,
                           fontSize: 9 * TradeXTypography.scale,
                           fontWeight: TradeXTypography.bold,
                         ),
@@ -370,7 +382,9 @@ class _MarketNewsArtwork extends StatelessWidget {
             height: 46,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: .92),
+              color: context.isDarkMode
+                  ? context.palette.surfaceRaised
+                  : Colors.white.withValues(alpha: .92),
               border: Border.all(
                 color: TradeXColors.goldBright.withValues(alpha: .4),
               ),
@@ -454,7 +468,9 @@ class _MarketNewsReleaseValues extends StatelessWidget {
     key: ValueKey('market-news-values-${item.uuid}'),
     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
     decoration: BoxDecoration(
-      color: TradeXColorTones.neutral0Alpha94,
+      color: context.isDarkMode
+          ? context.palette.surfaceRaised
+          : TradeXColorTones.neutral0Alpha94,
       borderRadius: BorderRadius.circular(7 * TradeXRadii.scale),
       border: Border.all(color: TradeXColors.gold.withValues(alpha: .38)),
     ),
@@ -491,8 +507,12 @@ class _MarketNewsReleaseValue extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: TradeXColorTones.neutral550,
+          style: TextStyle(
+            color: context.isDarkMode
+                ? context.palette.secondaryText
+                : (context.isDarkMode
+                      ? context.palette.secondaryText
+                      : TradeXColorTones.neutral550),
             fontSize: 7 * TradeXTypography.scale,
             fontWeight: TradeXTypography.bold,
           ),
@@ -505,7 +525,9 @@ class _MarketNewsReleaseValue extends StatelessWidget {
           style: TextStyle(
             color: highlighted
                 ? TradeXColors.goldBright
-                : TradeXColorTones.neutral910,
+                : (context.isDarkMode
+                      ? context.palette.primaryText
+                      : TradeXColorTones.neutral910),
             fontSize: 9 * TradeXTypography.scale,
             fontWeight: TradeXTypography.black,
           ),

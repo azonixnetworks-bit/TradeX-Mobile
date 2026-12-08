@@ -87,7 +87,9 @@ class _NoTradeIdeasCard extends StatelessWidget {
     child: TradeXCardInk(
       height: 146,
       padding: const EdgeInsets.all(18),
-      decoration: _panelDecoration(context).copyWith(color: Colors.white),
+      decoration: _panelDecoration(context).copyWith(
+        color: context.isDarkMode ? context.palette.surface : Colors.white,
+      ),
       child: Row(
         children: [
           Icon(
@@ -176,7 +178,9 @@ class _LiveTradeIdeaCardState extends State<_LiveTradeIdeaCard> {
                 Text(
                   idea.timeframe,
                   style: TextStyle(
-                    color: TradeXColorTones.neutral590Variant2,
+                    color: context.isDarkMode
+                        ? context.palette.secondaryText
+                        : TradeXColorTones.neutral590Variant2,
                     fontSize: TradeXTypography.caption,
                     fontWeight: TradeXTypography.extraBold,
                   ),
@@ -196,8 +200,10 @@ class _LiveTradeIdeaCardState extends State<_LiveTradeIdeaCard> {
                         idea.symbol,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: TradeXColorTones.neutral910,
+                        style: TextStyle(
+                          color: context.isDarkMode
+                              ? context.palette.primaryText
+                              : TradeXColorTones.neutral910,
                           fontSize: 21 * TradeXTypography.scale,
                           fontWeight: TradeXTypography.black,
                         ),
@@ -207,8 +213,10 @@ class _LiveTradeIdeaCardState extends State<_LiveTradeIdeaCard> {
                           idea.instrumentName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: TradeXColorTones.neutral570,
+                          style: TextStyle(
+                            color: context.isDarkMode
+                                ? context.palette.secondaryText
+                                : TradeXColorTones.neutral570,
                             fontSize: 10 * TradeXTypography.scale,
                             fontWeight: TradeXTypography.semibold,
                           ),
@@ -244,7 +252,9 @@ class _LiveTradeIdeaCardState extends State<_LiveTradeIdeaCard> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: .86),
+                color: context.isDarkMode
+                    ? palette.surfaceRaised
+                    : Colors.white.withValues(alpha: .86),
                 borderRadius: BorderRadius.circular(TradeXRadii.sm),
                 border: Border.all(color: palette.gold.withValues(alpha: .36)),
               ),
@@ -302,8 +312,10 @@ class _LiveTradeIdeaCardState extends State<_LiveTradeIdeaCard> {
                 idea.latestUpdate!.message,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: TradeXColorTones.neutral590Variant2,
+                style: TextStyle(
+                  color: context.isDarkMode
+                      ? context.palette.secondaryText
+                      : TradeXColorTones.neutral590Variant2,
                   fontSize: 10 * TradeXTypography.scale,
                 ),
               ),
@@ -423,7 +435,9 @@ class _TradeChartPreview extends StatelessWidget {
             );
           }
           return ColoredBox(
-            color: TradeXColorTones.amber20,
+            color: context.isDarkMode
+                ? context.palette.goldSoft
+                : TradeXColorTones.amber20,
             child: Center(
               child: Icon(
                 Icons.candlestick_chart_rounded,
@@ -453,8 +467,10 @@ class _SignalValue extends StatelessWidget {
           width: 36,
           child: Text(
             label,
-            style: const TextStyle(
-              color: TradeXColorTones.neutral550,
+            style: TextStyle(
+              color: context.isDarkMode
+                  ? context.palette.secondaryText
+                  : TradeXColorTones.neutral550,
               fontSize: 10 * TradeXTypography.scale,
             ),
           ),
@@ -464,8 +480,10 @@ class _SignalValue extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: TradeXColorTones.neutral910,
+            style: TextStyle(
+              color: context.isDarkMode
+                  ? context.palette.primaryText
+                  : TradeXColorTones.neutral910,
               fontSize: 10 * TradeXTypography.scale,
               fontWeight: TradeXTypography.extraBold,
             ),

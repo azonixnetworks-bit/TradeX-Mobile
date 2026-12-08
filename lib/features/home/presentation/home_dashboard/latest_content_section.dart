@@ -246,54 +246,70 @@ class _CategoryTile extends StatelessWidget {
     const cornerRadius = BorderRadius.all(
       Radius.circular(18 * TradeXRadii.scale),
     );
+    final dark = context.isDarkMode;
+    final palette = context.palette;
     const gold = TradeXColorTones.amber470;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(1, 2, 1, 8),
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: cornerRadius,
-          boxShadow: [
-            BoxShadow(
-              color: TradeXColorTones.amber680Variant1.withValues(alpha: .18),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .045),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+        decoration: dark
+            ? context.cardDecoration(corners: cornerRadius)
+            : BoxDecoration(
+                borderRadius: cornerRadius,
+                boxShadow: [
+                  BoxShadow(
+                    color: TradeXColorTones.amber680Variant1.withValues(
+                      alpha: .18,
+                    ),
+                    blurRadius: 12,
+                    offset: const Offset(0, 5),
+                  ),
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: .045),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
         child: Material(
           color: Colors.transparent,
           borderRadius: cornerRadius,
           clipBehavior: Clip.antiAlias,
           child: Ink(
-            decoration: BoxDecoration(
-              borderRadius: cornerRadius,
-              border: Border.all(
-                color: TradeXColorTones.amber440Variant1,
-                width: 1.1,
-              ),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  TradeXLightColors.surface,
-                  TradeXColorTones.amber10,
-                  TradeXColorTones.amber40Variant2,
-                ],
-              ),
-            ),
+            decoration: dark
+                ? BoxDecoration(
+                    borderRadius: cornerRadius,
+                    color: palette.surface,
+                  )
+                : BoxDecoration(
+                    borderRadius: cornerRadius,
+                    border: Border.all(
+                      color: TradeXColorTones.amber440Variant1,
+                      width: 1.1,
+                    ),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        TradeXLightColors.surface,
+                        TradeXColorTones.amber10,
+                        TradeXColorTones.amber40Variant2,
+                      ],
+                    ),
+                  ),
             child: InkWell(
               onTap: onTap,
               child: Stack(
                 children: [
-                  const Positioned.fill(
+                  Positioned.fill(
                     child: IgnorePointer(
-                      child: CustomPaint(painter: _SessionCardFinishPainter()),
+                      child: Opacity(
+                        opacity: dark ? .12 : 1,
+                        child: const CustomPaint(
+                          painter: _SessionCardFinishPainter(),
+                        ),
+                      ),
                     ),
                   ),
                   Positioned(
@@ -331,8 +347,10 @@ class _CategoryTile extends StatelessWidget {
                                 label,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: TradeXColorTones.blue890Variant1,
+                                style: TextStyle(
+                                  color: dark
+                                      ? palette.primaryText
+                                      : TradeXColorTones.blue890Variant1,
                                   fontSize: 15 * TradeXTypography.scale,
                                   fontWeight: TradeXTypography.extraBold,
                                   height: 1.1,
@@ -363,10 +381,12 @@ class _CategoryTile extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 7),
-                        const Text(
+                        Text(
                           'Trade Ideas',
                           style: TextStyle(
-                            color: TradeXLightColors.secondaryText,
+                            color: dark
+                                ? palette.secondaryText
+                                : TradeXLightColors.secondaryText,
                             fontSize: 10.5 * TradeXTypography.scale,
                             fontWeight: TradeXTypography.semibold,
                           ),
@@ -378,7 +398,9 @@ class _CategoryTile extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: TradeXColorTones.amber50,
+                            color: dark
+                                ? palette.goldSoft
+                                : TradeXColorTones.amber50,
                             borderRadius: BorderRadius.circular(
                               99 * TradeXRadii.scale,
                             ),
@@ -389,8 +411,10 @@ class _CategoryTile extends StatelessWidget {
                           ),
                           child: Text(
                             ideas,
-                            style: const TextStyle(
-                              color: TradeXColorTones.amber690,
+                            style: TextStyle(
+                              color: dark
+                                  ? palette.goldText
+                                  : TradeXColorTones.amber690,
                               fontSize: 10 * TradeXTypography.scale,
                               fontWeight: TradeXTypography.extraBold,
                               height: 1.1,
