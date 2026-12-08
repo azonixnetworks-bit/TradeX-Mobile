@@ -29,7 +29,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     _navigationCubit = HomeNavigationCubit(
       preferences: widget.dependencies.dashboardPreferences,
     );
-    _tabPages = List<Widget?>.filled(6, null);
+    _tabPages = List<Widget?>.filled(_tabItems.length, null);
     _tabPages[_navigationCubit.state] = _buildTab(_navigationCubit.state);
     unawaited(_primeDailyEconomicNews());
     unawaited(widget.dependencies.homeWidgetPublisher.refresh());
@@ -110,6 +110,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       'affiliate',
       'profile',
       'trade',
+      'market',
     ];
     const screens = <String>[
       'dashboard_home',
@@ -118,6 +119,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       'dashboard_affiliate',
       'dashboard_profile',
       'dashboard_trade',
+      'dashboard_market',
     ];
     ActivityTrackingScope.maybeOf(context)
         ?.view(modules[index], screens[index]);
@@ -139,7 +141,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
 
     final direction = distance.abs() >= 56 ? distance : velocity;
     final current = _navigationCubit.state;
-    if (direction < 0 && current < 5) {
+    if (direction < 0 && current < _tabItems.length - 1) {
       _selectTab(current + 1);
     } else if (direction > 0 && current > 0) {
       _selectTab(current - 1);
@@ -186,6 +188,10 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       cardVisibility: _TradeHubTab.loadInvestmentCardVisibility(
         widget.dependencies.apiGateway,
       ),
+    ),
+    6 => CryptoMarketScreen(
+      key: const PageStorageKey('market-tab'),
+      dependencies: widget.dependencies.marketDependencies,
     ),
     _ => _ProfileTab(
       key: const PageStorageKey('profile-tab'),
@@ -366,7 +372,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                                 key: const ValueKey('main-menu-page-view'),
                                 index: selectedTab,
                                 children: List<Widget>.generate(
-                                  6,
+                                  _tabItems.length,
                                   (index) => TickerMode(
                                     enabled: index == selectedTab,
                                     child:
@@ -395,7 +401,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                                       _horizontalDragDistance = 0,
                                 ),
                               ),
-                            if (selectedTab < 5)
+                            if (selectedTab < _tabItems.length - 1)
                               Positioned(
                                 right: 0,
                                 top: 0,

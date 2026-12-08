@@ -144,6 +144,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const PageStorageKey('home-tab')), findsOneWidget);
     expect(find.byKey(const PageStorageKey('ideas-tab')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('dashboard-nav-item-6')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const PageStorageKey('market-tab')), findsOneWidget);
+    expect(find.text('Market Screener'), findsOneWidget);
+    expect(AppPreferences.instance.dashboardTab, 6);
   });
 
   testWidgets('horizontal swipes move to next and previous dashboard tabs', (

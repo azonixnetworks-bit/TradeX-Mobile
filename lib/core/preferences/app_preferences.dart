@@ -57,7 +57,7 @@ class AppPreferences extends Cubit<AppPreferencesState>
         preferences.getBool(_learnLanguageSeenKey) ?? false;
     final dashboardTab = (preferences.getInt(_dashboardTabKey) ?? 0).clamp(
       0,
-      5,
+      dashboardTabCount - 1,
     );
     final backgroundedAtMs = preferences.getInt(_backgroundedAtKey);
     final lastBackgroundedAt = backgroundedAtMs == null
@@ -120,7 +120,7 @@ class AppPreferences extends Cubit<AppPreferencesState>
 
   @override
   Future<void> setDashboardTab(int index) async {
-    final normalized = index.clamp(0, 5);
+    final normalized = index.clamp(0, dashboardTabCount - 1);
     if (dashboardTab == normalized) return;
     emit(
       AppPreferencesState(

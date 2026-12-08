@@ -181,6 +181,7 @@ const _tabItems = [
   _TabItem('Affiliate', Icons.groups_rounded),
   _TabItem('Trade', Icons.candlestick_chart_rounded),
   _TabItem('Profile', Icons.person_outline_rounded),
+  _TabItem('Market', Icons.show_chart_rounded),
 ];
 
 BoxDecoration _panelDecoration(BuildContext context) {
