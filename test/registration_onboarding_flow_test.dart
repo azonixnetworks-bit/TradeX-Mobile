@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tradex_mobile/core/domain/user_facing_exception.dart';
 import 'package:tradex_mobile/core/theme/tradex_theme.dart';
 import 'package:tradex_mobile/features/auth/domain/entities/registration_session.dart';
 import 'package:tradex_mobile/features/auth/domain/repositories/auth_repositories.dart';
@@ -211,6 +212,53 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('fresh email signup can retry a failed OTP request', (
+    tester,
+  ) async {
+    usePhone(tester);
+    final auth = _RetryEmailSignupRepository();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.dark,
+        home: AuthFlowScreen(
+          authRepository: auth,
+          registrationRepository: _LanguageCaptureRegistrationRepository(),
+          passwordRecoveryRepository: _UnusedRecoveryRepository(),
+          quickUnlockService: _UnusedQuickUnlockService(),
+          pendingRegistrationRepository: _MemoryPendingRegistrationRepository(),
+          onAuthenticated: () {},
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+    await tester.tap(find.text('Create New Account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign Up with Email'));
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'New User');
+    await tester.enterText(fields.at(1), 'new-user@example.test');
+    await tester.enterText(fields.at(2), 'SamplePass1!');
+    await tester.enterText(fields.at(3), 'SamplePass1!');
+    final submit = find.text('Create Account');
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Email verification code could not be delivered.'),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(auth.attempts, 2);
+    expect(find.text('Verify Your Email'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('registered user reopens directly on Welcome back', (
     tester,
   ) async {
@@ -382,6 +430,31 @@ class _UnauthenticatedRepository implements AuthRepositoryContract {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _RetryEmailSignupRepository extends _UnauthenticatedRepository
+    implements SimplifiedEmailAuthContract {
+  int attempts = 0;
+
+  @override
+  Future<EmailAuthChallenge> startEmailAuth({
+    required String name,
+    required String email,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    if (++attempts == 1) {
+      throw const UserFacingFailure(
+        message: 'Email verification code could not be delivered.',
+        statusCode: 503,
+      );
+    }
+    return EmailAuthChallenge(
+      id: 'test-challenge',
+      token: 'test-token',
+      email: email,
+    );
+  }
 }
 
 class _UnusedRecoveryRepository implements PasswordRecoveryRepositoryContract {

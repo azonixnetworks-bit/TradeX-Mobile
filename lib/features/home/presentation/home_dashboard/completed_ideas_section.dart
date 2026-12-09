@@ -260,29 +260,12 @@ class _CompletedIdeaChart extends StatelessWidget {
       child: InkWell(
         onTap: imageUrl == null
             ? null
-            : () => showDialog<void>(
-                context: context,
-                builder: (context) => Dialog(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(child: Text('$symbol $label chart')),
-                            IconButton(
-                              tooltip: 'Close chart',
-                              onPressed: () => Navigator.of(context).pop(),
-                              icon: const Icon(Icons.close),
-                            ),
-                          ],
-                        ),
-                        Flexible(
-                          child: InteractiveViewer(maxScale: 5, child: image),
-                        ),
-                      ],
-                    ),
+            : () => Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  fullscreenDialog: true,
+                  builder: (_) => _CompletedIdeaChartViewer(
+                    title: '$symbol $label chart',
+                    imageUrl: imageUrl,
                   ),
                 ),
               ),
@@ -310,4 +293,54 @@ class _CompletedIdeaChart extends StatelessWidget {
       ),
     );
   }
+}
+
+class _CompletedIdeaChartViewer extends StatelessWidget {
+  const _CompletedIdeaChartViewer({
+    required this.title,
+    required this.imageUrl,
+  });
+
+  final String title;
+  final String imageUrl;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(title),
+      leading: IconButton(
+        tooltip: 'Close chart',
+        onPressed: () => Navigator.of(context).pop(),
+        icon: const Icon(Icons.close),
+      ),
+    ),
+    body: SafeArea(
+      child: LayoutBuilder(
+        builder: (context, viewport) => InteractiveViewer(
+          constrained: false,
+          minScale: 1,
+          maxScale: 5,
+          child: SizedBox(
+            width: viewport.maxWidth,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: viewport.maxHeight),
+              child: Center(
+                child: Image.network(
+                  imageUrl,
+                  width: viewport.maxWidth,
+                  fit: BoxFit.fitWidth,
+                  semanticLabel: title,
+                  loadingBuilder: (context, child, progress) => progress == null
+                      ? child
+                      : const CircularProgressIndicator(),
+                  errorBuilder: (context, error, stackTrace) =>
+                      const Text('Chart could not be loaded.'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

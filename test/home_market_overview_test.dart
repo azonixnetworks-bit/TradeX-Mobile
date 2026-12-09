@@ -78,6 +78,14 @@ void main() {
         await tester.tap(before);
         await tester.pumpAndSettle();
         expect(find.text('XAUUSD Before chart'), findsOneWidget);
+        final finder = find.byType(InteractiveViewer);
+        final viewer = tester.widget<InteractiveViewer>(finder);
+        expect(viewer.minScale, 1);
+        expect(viewer.maxScale, greaterThan(1));
+        expect((viewer.child as SizedBox).width, tester.getSize(finder).width);
+        await tester.tap(find.byTooltip('Close chart'));
+        await tester.pumpAndSettle();
+        expect(find.text('Completed Ideas'), findsOneWidget);
       },
     );
   }

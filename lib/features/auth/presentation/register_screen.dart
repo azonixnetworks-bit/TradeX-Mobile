@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/domain/user_facing_exception.dart';
 import 'widgets/auth_form_components.dart';
 
 import 'package:tradex_mobile/core/theme/tradex_design_system.dart';
@@ -34,6 +35,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _hidePassword = true;
   bool _hideConfirmation = true;
   bool _loading = false;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -59,8 +61,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _next() async {
-    if (!_formKey.currentState!.validate()) return;
-    setState(() => _loading = true);
+    if (_loading || !(_formKey.currentState?.validate() ?? false)) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _loading = true;
+      _errorMessage = null;
+    });
     try {
       await widget.onNext(
         name: _name.text.trim(),
@@ -68,6 +74,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
         password: _password.text,
         passwordConfirmation: _confirmation.text,
       );
+    } catch (error) {
+      if (mounted) {
+        setState(() => _errorMessage = userFacingErrorMessage(error));
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -182,6 +192,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
           ),
           const SizedBox(height: 18),
+          if (_errorMessage case final message?) ...[
+            TradeXErrorBanner(message: message),
+            const SizedBox(height: 12),
+          ],
           TradeXGoldButton(
             label: 'Create Account',
             loading: _loading,
