@@ -174,6 +174,9 @@ class _TabItem {
   final IconData icon;
 }
 
+// Visual order, with stable IDs for saved tabs and dashboard actions.
+const _dashboardTabOrder = [0, 6, 1, 2, 3, 4, 5];
+
 const _tabItems = [
   _TabItem('Home', Icons.home_rounded),
   _TabItem('Learn', Icons.menu_book_rounded),

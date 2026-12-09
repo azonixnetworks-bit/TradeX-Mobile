@@ -66,14 +66,18 @@ class _DashboardNavBarState extends State<_DashboardNavBar> {
   @override
   void initState() {
     super.initState();
-    _previousIndex = widget.selectedIndex.toDouble();
+    _previousIndex = _dashboardTabOrder
+        .indexOf(widget.selectedIndex)
+        .toDouble();
   }
 
   @override
   void didUpdateWidget(covariant _DashboardNavBar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.selectedIndex != widget.selectedIndex) {
-      _previousIndex = oldWidget.selectedIndex.toDouble();
+      _previousIndex = _dashboardTabOrder
+          .indexOf(oldWidget.selectedIndex)
+          .toDouble();
     }
   }
 
@@ -91,7 +95,7 @@ class _DashboardNavBarState extends State<_DashboardNavBar> {
             curve: Curves.easeOutBack,
             tween: Tween<double>(
               begin: _previousIndex,
-              end: widget.selectedIndex.toDouble(),
+              end: _dashboardTabOrder.indexOf(widget.selectedIndex).toDouble(),
             ),
             builder: (context, activeIndex, child) {
               final activeCenter = (activeIndex + .5) * itemWidth;
@@ -168,7 +172,10 @@ class _DashboardNavBarState extends State<_DashboardNavBar> {
                     Positioned.fill(
                       top: 15,
                       child: Row(
-                        children: List.generate(_tabItems.length, (index) {
+                        children: List.generate(_dashboardTabOrder.length, (
+                          position,
+                        ) {
+                          final index = _dashboardTabOrder[position];
                           final item = _tabItems[index];
                           final selected = index == widget.selectedIndex;
                           return Expanded(
@@ -187,22 +194,25 @@ class _DashboardNavBarState extends State<_DashboardNavBar> {
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      AnimatedOpacity(
-                                        duration: const Duration(
-                                          milliseconds: 180,
-                                        ),
-                                        opacity: selected ? 0 : 1,
-                                        child: Icon(
-                                          item.icon,
-                                          size: 24,
-                                          color: dark
-                                              ? TradeXColors.secondaryText
-                                              : theme
-                                                    .colorScheme
-                                                    .onSurfaceVariant,
+                                      SizedBox(
+                                        height: selected ? 16 : 24,
+                                        child: AnimatedOpacity(
+                                          duration: const Duration(
+                                            milliseconds: 180,
+                                          ),
+                                          opacity: selected ? 0 : 1,
+                                          child: Icon(
+                                            item.icon,
+                                            size: 24,
+                                            color: dark
+                                                ? TradeXColors.secondaryText
+                                                : theme
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
+                                          ),
                                         ),
                                       ),
-                                      SizedBox(height: selected ? 19 : 3),
+                                      const SizedBox(height: 3),
                                       ClipRect(
                                         child: AnimatedSize(
                                           duration: const Duration(
@@ -210,22 +220,34 @@ class _DashboardNavBarState extends State<_DashboardNavBar> {
                                           ),
                                           curve: Curves.easeOut,
                                           child: selected
-                                              ? Text(
-                                                  item.label,
-                                                  key: ValueKey(
-                                                    'dashboard-nav-label-$index',
-                                                  ),
-                                                  textAlign: TextAlign.center,
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    color:
-                                                        TradeXColors.goldBright,
-                                                    fontSize: TradeXTypography
-                                                        .bodySmall,
-                                                    fontWeight:
-                                                        TradeXTypography.black,
+                                              ? Padding(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 2,
+                                                      ),
+                                                  child: FittedBox(
+                                                    fit: BoxFit.scaleDown,
+                                                    child: Text(
+                                                      item.label,
+                                                      key: ValueKey(
+                                                        'dashboard-nav-label-$index',
+                                                      ),
+                                                      textAlign:
+                                                          TextAlign.center,
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: const TextStyle(
+                                                        color: TradeXColors
+                                                            .goldBright,
+                                                        fontSize:
+                                                            TradeXTypography
+                                                                .bodyMedium,
+                                                        fontWeight:
+                                                            TradeXTypography
+                                                                .black,
+                                                      ),
+                                                    ),
                                                   ),
                                                 )
                                               : const SizedBox.shrink(),

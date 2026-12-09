@@ -140,11 +140,11 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     if (distance.abs() < 56 && velocity.abs() < 450) return;
 
     final direction = distance.abs() >= 56 ? distance : velocity;
-    final current = _navigationCubit.state;
+    final current = _dashboardTabOrder.indexOf(_navigationCubit.state);
     if (direction < 0 && current < _tabItems.length - 1) {
-      _selectTab(current + 1);
+      _selectTab(_dashboardTabOrder[current + 1]);
     } else if (direction > 0 && current > 0) {
-      _selectTab(current - 1);
+      _selectTab(_dashboardTabOrder[current - 1]);
     }
   }
 
@@ -382,7 +382,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                                 ),
                               ),
                             ),
-                            if (selectedTab > 0)
+                            if (selectedTab != _dashboardTabOrder.first)
                               Positioned(
                                 left: 0,
                                 top: 0,
@@ -401,7 +401,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                                       _horizontalDragDistance = 0,
                                 ),
                               ),
-                            if (selectedTab < _tabItems.length - 1)
+                            if (selectedTab != _dashboardTabOrder.last)
                               Positioned(
                                 right: 0,
                                 top: 0,

@@ -187,8 +187,27 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byKey(const PageStorageKey('learn-tab')), findsOneWidget);
-    expect(find.byKey(const ValueKey('dashboard-nav-label-1')), findsOneWidget);
+    expect(find.byKey(const PageStorageKey('market-tab')), findsOneWidget);
+    final marketLabel = find.byKey(const ValueKey('dashboard-nav-label-6'));
+    final marketCircle = find.byKey(const ValueKey('dashboard-nav-selected-6'));
+    expect(marketLabel, findsOneWidget);
+    expect(
+      tester.getCenter(marketCircle).dx,
+      closeTo(
+        tester.getCenter(find.byKey(const ValueKey('dashboard-nav-item-6'))).dx,
+        1,
+      ),
+    );
+    final gap =
+        tester.getTopLeft(marketLabel).dy -
+        tester.getBottomLeft(marketCircle).dy;
+    expect(gap, inInclusiveRange(0, 12));
+    final visualOrder = [0, 6, 1, 2, 3, 4, 5];
+    final centers = [
+      for (final index in visualOrder)
+        tester.getCenter(find.byKey(ValueKey('dashboard-nav-item-$index'))).dx,
+    ];
+    expect(centers, orderedEquals([...centers]..sort()));
     expect(find.byKey(const ValueKey('dashboard-nav-label-0')), findsNothing);
 
     await tester.drag(
