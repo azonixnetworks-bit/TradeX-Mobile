@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tradex_mobile/core/auth/auth_session.dart';
 import 'package:tradex_mobile/core/auth/secure_session_store.dart';
 import 'package:tradex_mobile/core/device/device_identity.dart';
 import 'package:tradex_mobile/core/network/api_exception.dart';
@@ -68,6 +69,60 @@ void main() {
     });
     await AppPreferences.instance.load();
   });
+
+  for (final (user, watermark, fullscreen) in [
+    (
+      {'name': 'Sample Learner', 'email': 'learner@example.test'},
+      'Sample Learner',
+      false,
+    ),
+    (
+      {
+        'name': 'TradeX Member 4567',
+        'whatsapp_number': '+94771234567',
+        'email': 'learner@example.test',
+      },
+      '+94771234567',
+      true,
+    ),
+    ({'email': 'learner@example.test'}, 'learner@example.test', false),
+  ]) {
+    testWidgets('course player shows brand and $watermark', (tester) async {
+      final store = SecureSessionStore();
+      final expires = DateTime.now().add(const Duration(hours: 1));
+      await store.writeSession(
+        AuthSession(
+          accessToken: 'test',
+          refreshToken: 'test',
+          accessExpiresAt: expires,
+          refreshExpiresAt: expires,
+          sessionUuid: 'test-session',
+          user: user,
+        ),
+      );
+      final api = _LearnApiClient();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: TradeXVideoPlayer(
+                repository: LearnRepository(api),
+                lessonUuid: 'lesson-1',
+                videoUuid: 'video-1',
+                sources: const {'Auto': ''},
+                thumbnailPath: '',
+                fullscreen: fullscreen,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('TRADEX - OS'), findsOneWidget);
+      expect(find.text(watermark), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('unlock premium uses the global responsive card design', (
     tester,

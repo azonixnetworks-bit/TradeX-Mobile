@@ -18,10 +18,16 @@ class HomeDashboardScreen extends StatefulWidget {
   State<HomeDashboardScreen> createState() => _HomeDashboardScreenState();
 }
 
-class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
+class _HomeDashboardScreenState extends State<HomeDashboardScreen>
+    with WidgetsBindingObserver {
   late final HomeNavigationCubit _navigationCubit;
   late final List<Widget?> _tabPages;
   double _horizontalDragDistance = 0;
+  Timer? _notificationRefreshTimer;
+  bool _hasUnreadNotifications = false;
+  bool _notificationCenterOpen = false;
+  bool _notificationRefreshInFlight = false;
+  int _notificationRefreshVersion = 0;
 
   @override
   void initState() {
@@ -31,6 +37,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     );
     _tabPages = List<Widget?>.filled(_tabItems.length, null);
     _tabPages[_navigationCubit.state] = _buildTab(_navigationCubit.state);
+    WidgetsBinding.instance.addObserver(this);
+    _startNotificationRefresh();
     unawaited(_primeDailyEconomicNews());
     unawaited(widget.dependencies.homeWidgetPublisher.refresh());
     WidgetsBinding.instance.addPostFrameCallback(
@@ -45,8 +53,71 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _notificationRefreshTimer?.cancel();
     _navigationCubit.close();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _startNotificationRefresh();
+    } else {
+      _notificationRefreshTimer?.cancel();
+    }
+  }
+
+  void _startNotificationRefresh() {
+    _notificationRefreshTimer?.cancel();
+    unawaited(_refreshNotificationBadge());
+    _notificationRefreshTimer = Timer.periodic(
+      const Duration(minutes: 10),
+      (_) => _refreshNotificationBadge(),
+    );
+  }
+
+  Future<void> _refreshNotificationBadge({bool force = false}) async {
+    if (!mounted ||
+        _navigationCubit.state != 0 ||
+        _notificationCenterOpen ||
+        (_notificationRefreshInFlight && !force)) {
+      return;
+    }
+    _notificationRefreshInFlight = true;
+    final version = ++_notificationRefreshVersion;
+    try {
+      final response = await widget.dependencies.apiGateway.getJson(
+        '/api/v1/notifications/summary',
+      );
+      if (!mounted || version != _notificationRefreshVersion) return;
+      final data = response['data'];
+      final count = data is Map ? data['unread_count'] : null;
+      if (count is num && _hasUnreadNotifications != (count > 0)) {
+        setState(() => _hasUnreadNotifications = count > 0);
+      }
+    } catch (_) {
+      // Keep the last confirmed unread state if the summary is unavailable.
+    } finally {
+      if (version == _notificationRefreshVersion) {
+        _notificationRefreshInFlight = false;
+      }
+    }
+  }
+
+  Future<void> _openNotifications() async {
+    if (_notificationCenterOpen) return;
+    _notificationCenterOpen = true;
+    try {
+      await openTradeXFeature(
+        context,
+        CatalogDependenciesRegistry.current,
+        featureById('notifications'),
+      );
+    } finally {
+      _notificationCenterOpen = false;
+      await _refreshNotificationBadge(force: true);
+    }
   }
 
   Future<void> _primeDailyEconomicNews() async {
@@ -103,6 +174,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       }
     });
     _navigationCubit.select(index);
+    if (index == 0) unawaited(_refreshNotificationBadge());
     const modules = <String>[
       'app',
       'learning',
@@ -209,6 +281,10 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
 
   void _openAction(String label) {
     final normalized = label.toLowerCase();
+    if (normalized == 'notifications') {
+      unawaited(_openNotifications());
+      return;
+    }
     if (normalized == 'learning library' ||
         normalized.startsWith('free lesson:')) {
       _selectTab(1);
@@ -302,7 +378,6 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     }
 
     final id = switch (normalized) {
-      'notifications' => 'notifications',
       'market categories' => 'market-screener',
       'risk calculator' => 'risk-reward-calculator',
       'share referral link' => 'direct-referrals',
@@ -355,7 +430,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                   children: [
                     if (selectedTab == 0)
                       _DashboardTopBar(
-                        onNotifications: () => _openAction('notifications'),
+                        onNotifications: _openNotifications,
+                        hasUnreadNotifications: _hasUnreadNotifications,
                       ),
                     Expanded(
                       child: GestureDetector(
@@ -483,7 +559,9 @@ class _SmoothIndexedStackState extends State<_SmoothIndexedStack>
   void didUpdateWidget(covariant _SmoothIndexedStack oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.index == _activeIndex) return;
-    _direction = widget.index > _activeIndex ? 1 : -1;
+    final nextPosition = _dashboardTabOrder.indexOf(widget.index);
+    final currentPosition = _dashboardTabOrder.indexOf(_activeIndex);
+    _direction = nextPosition > currentPosition ? 1 : -1;
     _previousIndex = _activeIndex;
     _activeIndex = widget.index;
     _controller.forward(from: 0);

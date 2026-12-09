@@ -91,6 +91,57 @@ void main() {
     );
   }
 
+  testWidgets(
+    'Home notification dot follows unread count and clears after reading',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'tradex.dashboard.selected_tab': 0,
+      });
+      await AppPreferences.instance.load();
+      final store = SecureSessionStore();
+      final device = DeviceIdentity(store);
+      final api = _HomeMarketApiClient(store, device);
+      CatalogDependenciesRegistry.configure(CatalogDependencies(api));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: TradeXTheme.dark,
+          home: HomeDashboardScreen(
+            onLogout: () async {},
+            onForgetDevice: () async {},
+            onLogoutAll: () async {},
+            dependencies: HomeDependencies(
+              api,
+              AuthRepository(api, store, device),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final badge = find.byKey(const ValueKey('dashboard-notification-badge'));
+      expect(tester.widget<Badge>(badge).isLabelVisible, isFalse);
+
+      api.notificationUnreadCount = 1;
+      await tester.pump(const Duration(minutes: 10));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Badge>(badge).isLabelVisible, isTrue);
+
+      await tester.tap(
+        find.byKey(const ValueKey('dashboard-notifications-button')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('New market alert'));
+      await tester.pumpAndSettle();
+      expect(find.text('Notification details'), findsOneWidget);
+      expect(api.notificationUnreadCount, 0);
+
+      Navigator.of(tester.element(find.text('Notification details'))).pop();
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.text('Notifications').first)).pop();
+      await tester.pumpAndSettle();
+      expect(tester.widget<Badge>(badge).isLabelVisible, isFalse);
+    },
+  );
+
   testWidgets('home shows four digital market clocks and Laravel news', (
     tester,
   ) async {
@@ -143,12 +194,9 @@ void main() {
     expect(header, findsOneWidget);
     expect(notifications, findsOneWidget);
 
-    expect(find.byKey(const ValueKey('home-services-grid')), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('home-service-trade-journal')),
-      findsOneWidget,
-    );
-    expect(find.text('Trade Journal'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-services-grid')), findsNothing);
+    expect(find.text('Services'), findsNothing);
+    expect(find.text('Trade Journal'), findsNothing);
     expect(find.byKey(const ValueKey('world-market-sessions')), findsOneWidget);
     expect(find.byKey(const ValueKey('market-24h-clock')), findsOneWidget);
     final marketClockSize = tester.getSize(
@@ -437,9 +485,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('home trade journal service card opens the journal', (
-    tester,
-  ) async {
+  testWidgets('Trade tab still opens Trade Journal', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -468,7 +514,9 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(find.byKey(const ValueKey('home-service-trade-journal')));
+    await tester.tap(find.byKey(const ValueKey('dashboard-nav-item-4')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trade Journal'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
@@ -480,11 +528,50 @@ void main() {
 class _HomeMarketApiClient extends TradeXApiClient {
   _HomeMarketApiClient(super.sessionStore, super.deviceIdentity);
 
+  int notificationUnreadCount = 0;
+
+  Map<String, dynamic> get _notification => {
+    'uuid': 'notification-1',
+    'title': 'New market alert',
+    'body': 'A new update is available.',
+    'is_read': notificationUnreadCount == 0,
+  };
+
+  @override
+  Future<Map<String, dynamic>> patchJson(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    if (path == '/api/v1/notifications/notification-1/read') {
+      notificationUnreadCount = 0;
+      return {
+        'data': {'unread_count': 0},
+      };
+    }
+    return super.patchJson(path, body);
+  }
+
   final List<String> requestedPaths = <String>[];
 
   @override
   Future<Map<String, dynamic>> getJson(String path) async {
     requestedPaths.add(path);
+    if (path == '/api/v1/notifications/summary') {
+      return {
+        'data': {'unread_count': notificationUnreadCount},
+      };
+    }
+    if (Uri.parse(path).path == '/api/v1/notifications') {
+      return {
+        'data': {
+          'items': [_notification],
+          'unread_count': notificationUnreadCount,
+        },
+      };
+    }
+    if (path == '/api/v1/notifications/notification-1') {
+      return {'data': _notification};
+    }
     if (path == '/api/public/trade-results') {
       return {
         'data': [

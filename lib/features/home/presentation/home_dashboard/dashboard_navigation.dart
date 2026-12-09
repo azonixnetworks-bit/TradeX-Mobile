@@ -1,9 +1,13 @@
 part of '../home_dashboard_screen.dart';
 
 class _DashboardTopBar extends StatelessWidget {
-  const _DashboardTopBar({required this.onNotifications});
+  const _DashboardTopBar({
+    required this.onNotifications,
+    required this.hasUnreadNotifications,
+  });
 
   final VoidCallback onNotifications;
+  final bool hasUnreadNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +36,8 @@ class _DashboardTopBar extends StatelessWidget {
             tooltip: 'Notifications',
             onPressed: onNotifications,
             icon: Badge(
+              key: const ValueKey('dashboard-notification-badge'),
+              isLabelVisible: hasUnreadNotifications,
               smallSize: 9,
               backgroundColor: TradeXColors.goldBright,
               child: Icon(

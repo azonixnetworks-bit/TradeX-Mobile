@@ -5,7 +5,7 @@ import '../../domain/repositories/learn_repository.dart';
 
 import 'package:flutter/material.dart';
 
-class LearnRepositoryImpl implements LearnRepository {
+class LearnRepositoryImpl implements LearnRepository, CourseVideoViewerProfile {
   const LearnRepositoryImpl(this._api);
 
   final TradeXApiClient _api;
@@ -30,6 +30,13 @@ class LearnRepositoryImpl implements LearnRepository {
             ? ThemeMode.dark
             : ThemeMode.system,
       );
+
+  @override
+  Future<JsonMap> courseVideoViewerProfile() async {
+    final data = await _data('/api/v1/profile/settings');
+    final profile = map(data['profile']);
+    return {...map(profile['identity']), ...map(profile['contact'])};
+  }
 
   @override
   Future<JsonMap> overview() async {

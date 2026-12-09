@@ -210,6 +210,28 @@ void main() {
     expect(centers, orderedEquals([...centers]..sort()));
     expect(find.byKey(const ValueKey('dashboard-nav-label-0')), findsNothing);
 
+    final pageView = find.byKey(const ValueKey('main-menu-page-view'));
+    final leftEdge = tester.getTopLeft(pageView).dx;
+    final learnPage = find.byKey(const PageStorageKey('learn-tab'));
+    final marketPage = find.byKey(const PageStorageKey('market-tab'));
+    await tester.drag(
+      find.byKey(const ValueKey('dashboard-swipe-next')),
+      const Offset(-220, 0),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 90));
+    expect(tester.getTopLeft(learnPage).dx, greaterThan(leftEdge));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.drag(
+      find.byKey(const ValueKey('dashboard-swipe-previous')),
+      const Offset(220, 0),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 90));
+    expect(tester.getTopLeft(marketPage).dx, lessThan(leftEdge));
+    await tester.pump(const Duration(milliseconds: 500));
+
     await tester.drag(
       find.byKey(const ValueKey('dashboard-swipe-previous')),
       const Offset(220, 0),

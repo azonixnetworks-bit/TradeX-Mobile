@@ -42,3 +42,7 @@ abstract interface class LearnRepository {
   static int number(Object? value) => value is num ? value.toInt() : 0;
   static bool flag(Object? value) => value == true;
 }
+
+abstract interface class CourseVideoViewerProfile {
+  Future<JsonMap> courseVideoViewerProfile();
+}

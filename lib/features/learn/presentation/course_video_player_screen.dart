@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/auth/secure_session_store.dart';
 import '../../../core/theme/tradex_colors.dart';
 import '../../../core/theme/tradex_design_system.dart';
 import '../../../core/theme/tradex_palette.dart';
@@ -147,6 +148,54 @@ class _TradeXVideoPlayerState extends State<TradeXVideoPlayer>
   int? lastSavedPosition;
   late Map<String, String> sources = widget.sources;
   late String quality = sources.keys.first;
+
+  late final Future<String> _viewerIdentity = _loadViewerIdentity();
+
+  Future<String> _loadViewerIdentity() async {
+    final session = await SecureSessionStore().readSession();
+    if (session == null) return '';
+    final user = session.user;
+    final identity = _nameOrMobile(user);
+    if (identity.isNotEmpty) return identity;
+
+    final repository = widget.repository;
+    if (repository is CourseVideoViewerProfile) {
+      try {
+        final profile = await (repository as CourseVideoViewerProfile)
+            .courseVideoViewerProfile();
+        final profileIdentity = _nameOrMobile(profile);
+        if (profileIdentity.isNotEmpty) return profileIdentity;
+        final email = LearnRepository.text(profile['email']).trim();
+        if (email.isNotEmpty) return email;
+      } catch (_) {
+        // The saved account email is available when the profile request fails.
+      }
+    }
+    return LearnRepository.text(user['email']).trim();
+  }
+
+  String _nameOrMobile(JsonMap user) {
+    for (final key in ['username', 'name', 'full_name']) {
+      final name = LearnRepository.text(user[key]).trim();
+      if (name.isNotEmpty &&
+          !RegExp(
+            r'^TradeX Member(?: \d{4})?$',
+            caseSensitive: false,
+          ).hasMatch(name)) {
+        return name;
+      }
+    }
+    for (final key in [
+      'mobile_number',
+      'phone_number',
+      'phone',
+      'whatsapp_number',
+    ]) {
+      final mobile = LearnRepository.text(user[key]).trim();
+      if (mobile.isNotEmpty) return mobile;
+    }
+    return '';
+  }
 
   @override
   void initState() {
@@ -330,6 +379,52 @@ class _TradeXVideoPlayerState extends State<TradeXVideoPlayer>
                   thumbnailPath: widget.thumbnailPath,
                   height: double.infinity,
                 ),
+              Positioned(
+                top: 10,
+                right: 10,
+                left: 10,
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: .42),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 5,
+                        ),
+                        child: DefaultTextStyle(
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          child: FutureBuilder<String>(
+                            future: _viewerIdentity,
+                            builder: (context, snapshot) => Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                const Text('TRADEX - OS'),
+                                if (snapshot.data case final identity?
+                                    when identity.isNotEmpty)
+                                  Text(
+                                    identity,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               if (loading || (ready && value!.isBuffering))
                 const Center(
                   child: CircularProgressIndicator(
