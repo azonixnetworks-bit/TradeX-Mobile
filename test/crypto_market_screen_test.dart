@@ -301,6 +301,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('International Stocks keeps its catalog when quotes fail', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 950));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    SharedPreferences.setMockInitialValues({});
+    final store = SecureSessionStore();
+    final api = _CryptoApiClient(store, DeviceIdentity(store))
+      ..failStockQuotes = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.dark,
+        home: CryptoMarketScreen(dependencies: _dependencies(api)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('market-screener-stocks')));
+    await tester.pumpAndSettle();
+    expect(find.text('AAPL'), findsOneWidget);
+    expect(find.text('NVDA'), findsOneWidget);
+    expect(find.text('Catalog'), findsOneWidget);
+    expect(find.text('Stocks live data is unavailable.'), findsNothing);
+    expect(api.instrumentQueries.last['region'], 'INTERNATIONAL');
+    expect(api.stockQuoteAttempts, 1);
+  });
+
   testWidgets('Forex scroll appends catalog pages and deduplicates live rows', (
     tester,
   ) async {
@@ -326,9 +352,16 @@ void main() {
       180,
       scrollable: scrollable,
     );
-    expect(api.forexCatalogPages, [1, 2]);
+    expect(api.forexCatalogPages, containsAllInOrder([1, 2]));
     expect(find.text('EXTRA-FX'), findsOneWidget);
     expect(find.text('123.4500'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('market-screener-quote-FX62')),
+      350,
+      maxScrolls: 70,
+      scrollable: scrollable,
+    );
+    expect(api.forexCatalogPages, [1, 2, 3, 4, 5, 6, 7]);
     expect(find.text('Load more instruments'), findsNothing);
   });
 
@@ -702,6 +735,8 @@ class _CryptoApiClient extends TradeXApiClient {
   final List<Map<String, dynamic>>? bubbleAssets;
   final List<Map<String, dynamic>>? loserBubbleAssets;
   final forexCatalogPages = <int>[];
+  bool failStockQuotes = false;
+  int stockQuoteAttempts = 0;
   final instrumentQueries = <Map<String, String>>[];
   final bool pagedCatalog;
   var bubbleRequestCount = 0;
@@ -824,6 +859,18 @@ class _CryptoApiClient extends TradeXApiClient {
       final query = Uri.parse(path).queryParameters;
       final market = query['market'];
       if (market != null && market != 'CRYPTO') instrumentQueries.add(query);
+      if (market == 'STOCKS' &&
+          query['region'] == 'INTERNATIONAL' &&
+          query['search'] == '') {
+        return {
+          'data': {
+            'symbols': [
+              {'symbol': 'AAPL', 'name': 'Apple Inc.'},
+              {'symbol': 'NVDA', 'name': 'NVIDIA Corporation'},
+            ],
+          },
+        };
+      }
       if (market == 'FOREX' && query['search'] == 'USDZAR') {
         return {
           'data': {
@@ -860,14 +907,19 @@ class _CryptoApiClient extends TradeXApiClient {
       if (market == 'FOREX') {
         final page = int.parse(query['page']!);
         forexCatalogPages.add(page);
+        // The secondary host only has the configured seed list.
+        final total = Uri.parse(path).hasAuthority ? 63 : 10;
         return {
           'data': {
-            'symbols': page == 1
-                ? List.generate(10, (index) => asset(symbol: 'FX$index'))
-                : [
-                    {'symbol': 'EXTRA-FX'},
-                  ],
-            'pagination': {'has_more': page == 1},
+            'symbols': [
+              for (
+                var index = (page - 1) * 10;
+                index < page * 10 && index < total;
+                index++
+              )
+                {'symbol': index == 10 ? 'EXTRA-FX' : 'FX$index'},
+            ],
+            'pagination': {'has_more': page * 10 < total},
           },
         };
       }
@@ -911,6 +963,10 @@ class _CryptoApiClient extends TradeXApiClient {
       };
     }
     if (path.startsWith('/api/v1/screener/results')) {
+      if (Uri.parse(path).queryParameters['region'] == 'INTERNATIONAL') {
+        stockQuoteAttempts++;
+        if (failStockQuotes) throw StateError('Stock quote feed unavailable');
+      }
       return {
         'data': {
           'results': Uri.parse(path).queryParameters['market'] == 'FOREX'

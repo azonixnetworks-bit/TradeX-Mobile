@@ -69,7 +69,10 @@ final class MarketScreenerRepository
     final query = Uri.encodeQueryComponent(search.isEmpty ? group : search);
     final base = TradeXApiConfig.baseUrl;
     final host =
-        market == 'DERIV' &&
+        (market == 'DERIV' ||
+                market == 'FOREX' ||
+                (market == 'STOCKS' &&
+                    regionQuery == '&region=INTERNATIONAL')) &&
             Uri.parse(base).host == TradeXApiConfig.productionHost
         ? base
         : '';

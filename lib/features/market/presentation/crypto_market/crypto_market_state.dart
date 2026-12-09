@@ -42,6 +42,7 @@ class _CryptoMarketScreenState extends State<CryptoMarketScreen>
   bool _catalogLoading = false;
   bool _catalogError = false;
   bool _refreshInFlight = false;
+  bool _catalogPageRequested = false;
 
   @override
   void initState() {
@@ -103,7 +104,14 @@ class _CryptoMarketScreenState extends State<CryptoMarketScreen>
     final market = _selectedMarket;
     final region = _stockRegion;
     final group = market == 'DERIV' ? _derivGroup : '';
+    final loadInternationalCatalog =
+        market == 'STOCKS' &&
+        region == 'INTERNATIONAL' &&
+        _marketSearch.isEmpty &&
+        previous == null;
+    var loadedInitialCatalog = false;
     if (!silent) {
+      _catalogPageRequested = false;
       setState(() {
         _screenerLoading = true;
         _screenerError = null;
@@ -114,6 +122,7 @@ class _CryptoMarketScreenState extends State<CryptoMarketScreen>
         market: market,
         stockRegion: market == 'STOCKS' ? region : '',
         derivGroup: group,
+        catalogPage: loadInternationalCatalog ? 1 : null,
         search: _marketSearch,
       );
       if (!mounted ||
@@ -122,6 +131,7 @@ class _CryptoMarketScreenState extends State<CryptoMarketScreen>
           region != _stockRegion) {
         return;
       }
+      loadedInitialCatalog = loadInternationalCatalog;
       setState(() {
         if (previous == null) {
           if (_marketSearch.isEmpty) {
@@ -179,17 +189,23 @@ class _CryptoMarketScreenState extends State<CryptoMarketScreen>
         _screenerError = '${_marketLabel(market)} live data is unavailable.';
       });
     } finally {
-      if (requestVersion == _screenerRequestVersion) _refreshInFlight = false;
+      if (requestVersion == _screenerRequestVersion) {
+        _refreshInFlight = false;
+        if (mounted && _catalogPageRequested) {
+          _catalogPageRequested = false;
+          unawaited(_loadNextCatalogPage());
+        } else if (mounted && loadedInitialCatalog) {
+          unawaited(_loadSelectedMarket(silent: true));
+        }
+      }
     }
   }
 
   Future<void> _loadNextCatalogPage() async {
     final snapshot = _screenerSnapshot;
-    if (snapshot == null ||
-        !snapshot.hasMore ||
-        _catalogLoading ||
-        _screenerLoading ||
-        _refreshInFlight) {
+    if (snapshot == null || !snapshot.hasMore || _catalogLoading) return;
+    if (_screenerLoading || _refreshInFlight) {
+      _catalogPageRequested = true;
       return;
     }
     final version = _screenerRequestVersion;
@@ -247,6 +263,7 @@ class _CryptoMarketScreenState extends State<CryptoMarketScreen>
     setState(() {
       _screenerRequestVersion++;
       _refreshInFlight = false;
+      _catalogPageRequested = false;
       _catalogLoading = false;
       _catalogError = false;
       _selectedMarket = market;
@@ -289,6 +306,7 @@ class _CryptoMarketScreenState extends State<CryptoMarketScreen>
       _marketSearch = query;
       _screenerRequestVersion++;
       _refreshInFlight = false;
+      _catalogPageRequested = false;
       _catalogLoading = false;
       _catalogError = false;
       _screenerSnapshot = null;
@@ -755,6 +773,9 @@ class _CryptoMarketScreenState extends State<CryptoMarketScreen>
                     key: ValueKey((_selectedMarket, _stockRegion, _derivGroup)),
                     searchController: _marketSearchController,
                     search: _marketSearch,
+                    internationalStocks:
+                        _selectedMarket == 'STOCKS' &&
+                        _stockRegion == 'INTERNATIONAL',
                     onSearch: _searchMarket,
                     loadingMore: _catalogLoading,
                     loadMoreError: _catalogError,

@@ -144,6 +144,7 @@ class _MultiMarketScreenerBody extends StatelessWidget {
     super.key,
     required this.market,
     required this.searchController,
+    required this.internationalStocks,
     required this.search,
     required this.onSearch,
     required this.loadingMore,
@@ -158,6 +159,7 @@ class _MultiMarketScreenerBody extends StatelessWidget {
 
   final String market;
   final TextEditingController searchController;
+  final bool internationalStocks;
   final String search;
   final ValueChanged<String> onSearch;
   final bool loadingMore;
@@ -177,10 +179,16 @@ class _MultiMarketScreenerBody extends StatelessWidget {
       onRefresh: onRefresh,
       child: NotificationListener<ScrollNotification>(
         onNotification: (notification) {
+          final movingTowardEnd = switch (notification) {
+            ScrollUpdateNotification(:final scrollDelta) =>
+              (scrollDelta ?? 0) > 0,
+            OverscrollNotification(:final overscroll) => overscroll > 0,
+            _ => false,
+          };
           if (notification.depth == 0 &&
-              notification is ScrollUpdateNotification &&
-              (notification.scrollDelta ?? 0) > 0 &&
+              movingTowardEnd &&
               notification.metrics.extentAfter < 240 &&
+              snapshot?.hasMore == true &&
               !loadMoreError) {
             onLoadMore();
           }
@@ -226,7 +234,11 @@ class _MultiMarketScreenerBody extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   if (snapshot != null && search.isEmpty) ...[
-                    _ScreenerMarketHeader(snapshot: snapshot!),
+                    _ScreenerMarketHeader(
+                      snapshot: snapshot!,
+                      catalogOnly:
+                          internationalStocks && snapshot!.liveQuotes.isEmpty,
+                    ),
                     const SizedBox(height: 12),
                   ],
                   Text(
@@ -300,9 +312,13 @@ class _MultiMarketScreenerBody extends StatelessWidget {
 }
 
 class _ScreenerMarketHeader extends StatelessWidget {
-  const _ScreenerMarketHeader({required this.snapshot});
+  const _ScreenerMarketHeader({
+    required this.snapshot,
+    required this.catalogOnly,
+  });
 
   final MarketScreenerSnapshot snapshot;
+  final bool catalogOnly;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -330,24 +346,27 @@ class _ScreenerMarketHeader extends StatelessWidget {
           ],
         ),
       ),
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        decoration: BoxDecoration(
-          color: context.palette.success.withValues(alpha: .1),
-          borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
-          border: Border.all(
-            color: context.palette.success.withValues(alpha: .45),
+      if (catalogOnly)
+        Text('Catalog', style: context.pageSubheading)
+      else
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          decoration: BoxDecoration(
+            color: context.palette.success.withValues(alpha: .1),
+            borderRadius: BorderRadius.circular(99 * TradeXRadii.scale),
+            border: Border.all(
+              color: context.palette.success.withValues(alpha: .45),
+            ),
+          ),
+          child: Text(
+            'LIVE · 15S',
+            style: TextStyle(
+              color: context.palette.success,
+              fontSize: 9 * TradeXTypography.scale,
+              fontWeight: TradeXTypography.black,
+            ),
           ),
         ),
-        child: Text(
-          'LIVE · 15S',
-          style: TextStyle(
-            color: context.palette.success,
-            fontSize: 9 * TradeXTypography.scale,
-            fontWeight: TradeXTypography.black,
-          ),
-        ),
-      ),
     ],
   );
 }
