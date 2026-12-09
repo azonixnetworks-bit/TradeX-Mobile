@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:tradex_mobile/core/theme/tradex_design_system.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tradex_mobile/core/auth/secure_session_store.dart';
 import 'package:tradex_mobile/core/device/device_identity.dart';
@@ -53,6 +55,33 @@ void main() {
       expect(tester.getTopLeft(crypto).dy, tester.getTopLeft(indices).dy);
       await tester.drag(markets, const Offset(-250, 0));
       await tester.pumpAndSettle();
+      final forex = find.byKey(const ValueKey('market-screener-forex'));
+      await tester.ensureVisible(forex);
+      await tester.tap(forex);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('market-screener-search')),
+        'USDZAR',
+      );
+      await tester.pumpAndSettle(const Duration(milliseconds: 350));
+      final card = find.byKey(const ValueKey('market-screener-quote-USDZAR'));
+      final flags = tester.widgetList<SvgPicture>(
+        find.descendant(of: card, matching: find.byType(SvgPicture)),
+      );
+      expect(
+        flags.map((flag) => (flag.bytesLoader as SvgAssetLoader).assetName),
+        [
+          'assets/market_assets/forex_flags/za.svg',
+          'assets/market_assets/forex_flags/us.svg',
+        ],
+      );
+      final decoration =
+          tester.widget<Container>(card).decoration! as BoxDecoration;
+      expect(
+        (decoration.border! as Border).top.color,
+        tester.element(card).palette.border,
+      );
+      expect(tester.takeException(), isNull);
       await tester.tap(find.byKey(const ValueKey('market-screener-deriv')));
       await tester.pumpAndSettle();
       for (final (label, symbol) in [
@@ -795,6 +824,19 @@ class _CryptoApiClient extends TradeXApiClient {
       final query = Uri.parse(path).queryParameters;
       final market = query['market'];
       if (market != null && market != 'CRYPTO') instrumentQueries.add(query);
+      if (market == 'FOREX' && query['search'] == 'USDZAR') {
+        return {
+          'data': {
+            'symbols': [
+              {
+                'symbol': 'USDZAR',
+                'base_currency': 'USD',
+                'quote_currency': 'ZAR',
+              },
+            ],
+          },
+        };
+      }
       if (query['search'] == 'remote pair' || query['search'] == 'no results') {
         return {
           'data': {

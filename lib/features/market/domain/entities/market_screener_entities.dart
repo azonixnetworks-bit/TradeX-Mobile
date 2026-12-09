@@ -29,12 +29,20 @@ class MarketScreenerQuote {
     required this.region,
     required this.exchange,
     this.hasChange = true,
+    this.baseCurrency = '',
+    this.quoteCurrency = '',
+    this.logoUrl = '',
   });
 
   factory MarketScreenerQuote.fromJson(Map<String, dynamic> json) =>
       MarketScreenerQuote(
         symbol: json['symbol']?.toString().trim().toUpperCase() ?? '',
         name: json['name']?.toString().trim() ?? '',
+        baseCurrency:
+            json['base_currency']?.toString().trim().toUpperCase() ?? '',
+        quoteCurrency:
+            json['quote_currency']?.toString().trim().toUpperCase() ?? '',
+        logoUrl: json['logo_url']?.toString().trim() ?? '',
         price: _number(json['close'] ?? json['price']),
         changePercent: _number(json['change_percent']),
         trend: json['trend']?.toString().trim().toUpperCase() ?? '',
@@ -47,6 +55,9 @@ class MarketScreenerQuote {
 
   final String symbol;
   final String name;
+  final String baseCurrency;
+  final String quoteCurrency;
+  final String logoUrl;
   final double price;
   final double changePercent;
   final bool hasChange;

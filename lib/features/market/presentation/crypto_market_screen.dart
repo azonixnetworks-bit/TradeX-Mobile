@@ -21,6 +21,7 @@ import 'crypto_market_cubit.dart';
 import 'crypto_watchlist_screen.dart';
 import 'trading_view_chart_screen.dart';
 
+part 'crypto_market/screener_instrument_avatar.dart';
 part 'crypto_market/crypto_market_state.dart';
 part 'crypto_market/crypto_market_summary_widgets.dart';
 part 'crypto_market/crypto_trade_ideas_widgets.dart';

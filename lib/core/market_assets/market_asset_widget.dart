@@ -13,6 +13,7 @@ class MarketInstrumentAvatar extends StatelessWidget {
     required this.symbol,
     this.baseCurrency,
     this.remoteUrl,
+    this.fallback,
     this.size = 58,
   });
 
@@ -20,6 +21,7 @@ class MarketInstrumentAvatar extends StatelessWidget {
   final String symbol;
   final String? baseCurrency;
   final String? remoteUrl;
+  final Widget? fallback;
   final double size;
 
   @override
@@ -29,7 +31,8 @@ class MarketInstrumentAvatar extends StatelessWidget {
       symbol: symbol,
       baseCurrency: baseCurrency,
     );
-    final fallback = _LocalMarketVisual(visual: visual, size: size);
+    final fallback =
+        this.fallback ?? _LocalMarketVisual(visual: visual, size: size);
     final url = remoteUrl?.trim() ?? '';
     return Semantics(
       image: true,

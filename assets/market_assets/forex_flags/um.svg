@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-um" viewBox="0 0 512 512">
+  <path fill="#bd3d44" d="M0 0h512v512H0"/>
+  <path stroke="#fff" stroke-width="40" d="M0 58h512M0 137h512M0 216h512M0 295h512M0 374h512M0 453h512"/>
+  <path fill="#192f5d" d="M0 0h390v275H0z"/>
+  <g fill="#fff">
+    <path transform="translate(18 11)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(83 11)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(148 11)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(213 11)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(278 11)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(343 11)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(51 39)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(116 39)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(181 39)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(246 39)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(311 39)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(18 66)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(83 66)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(148 66)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(213 66)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(278 66)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(343 66)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(51 94)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(116 94)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(181 94)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(246 94)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(311 94)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(18 121)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(83 121)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(148 121)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(213 121)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(278 121)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(343 121)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(51 149)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(116 149)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(181 149)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(246 149)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(311 149)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(18 177)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(83 177)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(148 177)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(213 177)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(278 177)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(343 177)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(51 205)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(116 205)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(181 205)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(246 205)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(311 205)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(18 232)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(83 232)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(148 232)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(213 232)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(278 232)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+    <path transform="translate(343 232)" d="m15 0 9.3 28.6L0 11h30L5.7 28.6z"/>
+  </g>
+</svg>

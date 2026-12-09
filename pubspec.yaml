@@ -71,6 +71,7 @@ flutter:
     - assets/crypto_market/cards/
     - assets/market_sessions/
     - assets/market_assets/flags/
+    - assets/market_assets/forex_flags/
     - assets/market_assets/crypto/
     - assets/market_assets/instruments/
     - assets/affiliate/

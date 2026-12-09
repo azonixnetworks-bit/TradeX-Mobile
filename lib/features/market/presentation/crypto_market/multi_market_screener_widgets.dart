@@ -263,7 +263,10 @@ class _MultiMarketScreenerBody extends StatelessWidget {
                 itemCount: quotes.length,
                 itemBuilder: (context, index) => Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: _ScreenerQuoteCard(quote: quotes[index]),
+                  child: _ScreenerQuoteCard(
+                    market: market,
+                    quote: quotes[index],
+                  ),
                 ),
               ),
             ),
@@ -350,7 +353,9 @@ class _ScreenerMarketHeader extends StatelessWidget {
 }
 
 class _ScreenerQuoteCard extends StatelessWidget {
-  const _ScreenerQuoteCard({required this.quote});
+  const _ScreenerQuoteCard({required this.market, required this.quote});
+
+  final String market;
 
   final MarketScreenerQuote quote;
 
@@ -362,26 +367,14 @@ class _ScreenerQuoteCard extends StatelessWidget {
     return Container(
       key: ValueKey('market-screener-quote-${quote.symbol}'),
       padding: const EdgeInsets.all(14),
-      decoration: context.cardDecoration(accent: palette.gold),
+      decoration: BoxDecoration(
+        color: palette.surfaceRaised,
+        borderRadius: BorderRadius.circular(14 * TradeXRadii.scale),
+        border: Border.all(color: palette.border),
+      ),
       child: Row(
         children: [
-          Container(
-            width: 42,
-            height: 42,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: palette.goldSoft,
-              borderRadius: BorderRadius.circular(13 * TradeXRadii.scale),
-            ),
-            child: Text(
-              quote.symbol.substring(0, math.min(3, quote.symbol.length)),
-              style: TextStyle(
-                color: palette.goldText,
-                fontSize: TradeXTypography.caption,
-                fontWeight: TradeXTypography.black,
-              ),
-            ),
-          ),
+          _ScreenerInstrumentAvatar(market: market, quote: quote),
           const SizedBox(width: 11),
           Expanded(
             child: Column(
