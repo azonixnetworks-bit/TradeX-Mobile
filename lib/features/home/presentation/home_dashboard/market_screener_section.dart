@@ -404,7 +404,10 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
     final updatedAt = quotePage?.updatedAt;
     final hasMore = catalog?.hasMore ?? true;
     final catalogFailed = catalog?.failed ?? false;
-    if (_search.isEmpty && loading && catalogRows.isEmpty) {
+    if (_search.isEmpty &&
+        (loading || catalog == null) &&
+        quotes.isEmpty &&
+        catalogRows.isEmpty) {
       return const SizedBox(
         height: 150,
         child: Center(child: CircularProgressIndicator()),
