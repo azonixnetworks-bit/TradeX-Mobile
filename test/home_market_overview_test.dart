@@ -349,6 +349,36 @@ void main() {
       ],
     );
 
+    final forexList = find.byKey(const ValueKey('home-screener-results-forex'));
+    final forexScroll = find.descendant(
+      of: forexList,
+      matching: find.byType(Scrollable),
+    );
+    final forexPosition = tester.state<ScrollableState>(forexScroll).position;
+    for (var page = 2; page <= 7; page++) {
+      forexPosition.jumpTo(forexPosition.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(
+        api.requestedPaths.any((path) {
+          final uri = Uri.parse(path);
+          return uri.host == 'api.tradex.lk' &&
+              uri.path == '/api/v1/screener/symbols' &&
+              uri.queryParameters['market'] == 'FOREX' &&
+              uri.queryParameters['page'] == page.toString();
+        }),
+        isTrue,
+      );
+    }
+    forexPosition.jumpTo(forexPosition.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(find.text('Showing 8 · 63 loaded'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('home-screener-quote-FOREX62')),
+      findsOneWidget,
+    );
+    forexPosition.jumpTo(0);
+    await tester.pumpAndSettle();
+
     int cryptoRequests(String endpoint) => api.requestedPaths
         .where((path) => path.contains('/screener/$endpoint?market=CRYPTO'))
         .length;
@@ -594,6 +624,22 @@ class _HomeMarketApiClient extends TradeXApiClient {
       final futures = query['segment'] == 'FUTURES';
       final search = query['search'] ?? '';
       final page = int.parse(query['page'] ?? '1');
+      if (query['market'] == 'FOREX') {
+        final total = Uri.parse(path).host == 'api.tradex.lk' ? 63 : 10;
+        return {
+          'data': {
+            'symbols': [
+              for (
+                var index = (page - 1) * 10;
+                index < page * 10 && index < total;
+                index++
+              )
+                {'symbol': index == 0 ? 'EURUSD' : 'FOREX$index'},
+            ],
+            'pagination': {'has_more': page * 10 < total},
+          },
+        };
+      }
       final spot = [for (var i = 0; i < 12; i++) 'CRYPTO$i']
           .where((symbol) => symbol.contains(search))
           .toList();

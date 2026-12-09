@@ -112,7 +112,7 @@ class _HomeScreenerCubit extends Cubit<_HomeScreenerCache> {
             '&page=$page&per_page=10&search=${Uri.encodeQueryComponent(search)}';
         final base = TradeXApiConfig.baseUrl;
         final response = await _api.getJson(
-          market == 'DERIV' &&
+          (market == 'DERIV' || market == 'FOREX') &&
                   Uri.parse(base).host == TradeXApiConfig.productionHost
               ? '$base$path'
               : path,
