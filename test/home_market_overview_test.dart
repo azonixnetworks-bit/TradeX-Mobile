@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tradex_mobile/core/auth/secure_session_store.dart';
 import 'package:tradex_mobile/core/device/device_identity.dart';
@@ -288,6 +289,18 @@ void main() {
       isTrue,
     );
 
+    final eurUsd = find.byKey(const ValueKey('home-screener-quote-EURUSD'));
+    final flags = tester.widgetList<SvgPicture>(
+      find.descendant(of: eurUsd, matching: find.byType(SvgPicture)),
+    );
+    expect(
+      flags.map((flag) => (flag.bytesLoader as SvgAssetLoader).assetName),
+      [
+        'assets/market_assets/forex_flags/us.svg',
+        'assets/market_assets/forex_flags/eu.svg',
+      ],
+    );
+
     int cryptoRequests(String endpoint) => api.requestedPaths
         .where((path) => path.contains('/screener/$endpoint?market=CRYPTO'))
         .length;
@@ -530,7 +543,9 @@ class _HomeMarketApiClient extends TradeXApiClient {
           'results': List<Map<String, dynamic>>.generate(
             7,
             (index) => <String, dynamic>{
-              'symbol': '$prefix$index',
+              'symbol': prefix == 'FOREX' && index == 0
+                  ? 'EURUSD'
+                  : '$prefix$index',
               'close': 100 + index,
               'change_percent': 7 - index,
               'trend': 'BULLISH',

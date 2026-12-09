@@ -1,41 +1,76 @@
-part of '../crypto_market_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
-class _ScreenerInstrumentAvatar extends StatelessWidget {
-  const _ScreenerInstrumentAvatar({required this.market, required this.quote});
+import '../theme/tradex_design_system.dart';
+import 'market_asset_widget.dart';
+
+class ScreenerInstrumentAvatar extends StatelessWidget {
+  const ScreenerInstrumentAvatar({
+    super.key,
+    required this.market,
+    required this.symbol,
+    this.baseCurrency = '',
+    this.quoteCurrency = '',
+    this.logoUrl = '',
+    this.size = 42,
+  });
 
   final String market;
-  final MarketScreenerQuote quote;
-  static const _size = 42.0;
+  final String symbol;
+  final String baseCurrency;
+  final String quoteCurrency;
+  final String logoUrl;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     if (market == 'FOREX') {
-      final symbol = quote.symbol.split(':').last;
-      final pair = symbol.startsWith('FRX') ? symbol.substring(3) : symbol;
+      final pairSymbol = symbol.split(':').last;
+      final pair = pairSymbol.startsWith('FRX')
+          ? pairSymbol.substring(3)
+          : pairSymbol;
       final parts = RegExp(r'^([A-Z]{3})[/_-]?([A-Z]{3})(?:$|[._-])')
           .firstMatch(pair);
       final currencyCode = RegExp(r'^[A-Z]{3}$');
-      final base = currencyCode.hasMatch(quote.baseCurrency)
-          ? quote.baseCurrency
+      final base = currencyCode.hasMatch(baseCurrency)
+          ? baseCurrency
           : parts?.group(1) ?? '';
-      final counter = currencyCode.hasMatch(quote.quoteCurrency)
-          ? quote.quoteCurrency
+      final counter = currencyCode.hasMatch(quoteCurrency)
+          ? quoteCurrency
           : parts?.group(2) ?? '';
       if (base.isNotEmpty && counter.isNotEmpty) {
         return Semantics(
           image: true,
           label: '$base and $counter currency flags',
           child: SizedBox.square(
-            dimension: _size,
+            dimension: size,
             child: Stack(
               children: [
-                Positioned(top: 0, right: 0, child: _FxFlagBadge(counter)),
-                Positioned(bottom: 0, left: 0, child: _FxFlagBadge(base)),
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  child: _FxFlagBadge(counter, size: size * 30 / 42),
+                ),
+                Positioned(
+                  bottom: 0,
+                  left: 0,
+                  child: _FxFlagBadge(base, size: size * 30 / 42),
+                ),
               ],
             ),
           ),
         );
       }
+    }
+
+    if (market == 'CRYPTO') {
+      return MarketInstrumentAvatar(
+        market: market,
+        symbol: symbol,
+        baseCurrency: baseCurrency,
+        remoteUrl: logoUrl,
+        size: size,
+      );
     }
 
     final icon = switch (market) {
@@ -47,36 +82,37 @@ class _ScreenerInstrumentAvatar extends StatelessWidget {
     };
     return MarketInstrumentAvatar(
       market: market,
-      symbol: quote.symbol,
-      remoteUrl: quote.logoUrl,
-      size: _size,
+      symbol: symbol,
+      remoteUrl: logoUrl,
+      size: size,
       fallback: Container(
-        width: _size,
-        height: _size,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: context.palette.surfaceMuted,
         ),
         alignment: Alignment.center,
-        child: quote.symbol.startsWith('XAU')
+        child: symbol.startsWith('XAU')
             ? ClipOval(
                 child: Image.asset(
                   'assets/market_assets/instruments/gold_xau_bullion.png',
-                  width: _size,
-                  height: _size,
+                  width: size,
+                  height: size,
                   fit: BoxFit.cover,
                 ),
               )
-            : Icon(icon, color: context.palette.goldText, size: 22),
+            : Icon(icon, color: context.palette.goldText, size: size * 22 / 42),
       ),
     );
   }
 }
 
 class _FxFlagBadge extends StatelessWidget {
-  const _FxFlagBadge(this.currency);
+  const _FxFlagBadge(this.currency, {required this.size});
 
   final String currency;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -99,8 +135,8 @@ class _FxFlagBadge extends StatelessWidget {
       ),
     );
     return Container(
-      width: 30,
-      height: 30,
+      width: size,
+      height: size,
       padding: const EdgeInsets.all(1),
       decoration: BoxDecoration(
         shape: BoxShape.circle,

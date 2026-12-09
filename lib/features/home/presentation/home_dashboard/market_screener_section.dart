@@ -515,7 +515,9 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
               separatorBuilder: (_, _) =>
                   Divider(height: 1, color: palette.border),
               itemBuilder: (context, index) => _HomeScreenerRow(
+                market: _market,
                 quote: rows[index],
+                catalogQuote: catalogRows[rows[index].identity],
                 onTap: () => _openChart(rows[index]),
               ),
             ),
@@ -532,7 +534,15 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
 }
 
 class _HomeScreenerRow extends StatelessWidget {
-  const _HomeScreenerRow({required this.quote, required this.onTap});
+  const _HomeScreenerRow({
+    required this.market,
+    required this.quote,
+    required this.catalogQuote,
+    required this.onTap,
+  });
+
+  final String market;
+  final _HomeScreenerQuote? catalogQuote;
 
   final _HomeScreenerQuote quote;
   final VoidCallback onTap;
@@ -556,22 +566,19 @@ class _HomeScreenerRow extends StatelessWidget {
         height: 52,
         child: Row(
           children: [
-            Container(
-              width: 34,
-              height: 34,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: palette.goldSoft,
-                borderRadius: BorderRadius.circular(11 * TradeXRadii.scale),
-              ),
-              child: Text(
-                quote.symbol.substring(0, math.min(3, quote.symbol.length)),
-                style: TextStyle(
-                  color: palette.goldText,
-                  fontSize: 10 * TradeXTypography.scale,
-                  fontWeight: TradeXTypography.black,
-                ),
-              ),
+            ScreenerInstrumentAvatar(
+              market: market,
+              symbol: quote.symbol,
+              baseCurrency: quote.baseCurrency.isNotEmpty
+                  ? quote.baseCurrency
+                  : catalogQuote?.baseCurrency ?? '',
+              quoteCurrency: quote.quoteCurrency.isNotEmpty
+                  ? quote.quoteCurrency
+                  : catalogQuote?.quoteCurrency ?? '',
+              logoUrl: quote.logoUrl.isNotEmpty
+                  ? quote.logoUrl
+                  : catalogQuote?.logoUrl ?? '',
+              size: 36,
             ),
             const SizedBox(width: 9),
             Expanded(
@@ -682,11 +689,19 @@ class _HomeScreenerQuote {
     required this.hasQuote,
     required this.exchange,
     required this.tradingViewSymbol,
+    required this.baseCurrency,
+    required this.quoteCurrency,
+    required this.logoUrl,
   });
 
   factory _HomeScreenerQuote.fromJson(Map<String, dynamic> json) =>
       _HomeScreenerQuote(
         symbol: json['symbol']?.toString().trim().toUpperCase() ?? '',
+        baseCurrency:
+            json['base_currency']?.toString().trim().toUpperCase() ?? '',
+        quoteCurrency:
+            json['quote_currency']?.toString().trim().toUpperCase() ?? '',
+        logoUrl: json['logo_url']?.toString().trim() ?? '',
         name: json['name']?.toString().trim().toUpperCase() ?? '',
         price: _screenerNumber(json['close'] ?? json['price']),
         changePercent: _screenerNumber(json['change_percent']),
@@ -709,6 +724,9 @@ class _HomeScreenerQuote {
   final bool hasQuote;
   String get identity => '${segment == 'FUTURES' ? segment : ''}:$symbol';
   final String exchange;
+  final String baseCurrency;
+  final String quoteCurrency;
+  final String logoUrl;
   final String tradingViewSymbol;
 }
 

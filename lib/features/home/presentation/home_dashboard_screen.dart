@@ -12,6 +12,7 @@ import '../../../core/config/tradex_api_config.dart';
 import '../../../core/activity/activity_tracking_scope.dart';
 import '../../../core/domain/user_facing_exception.dart';
 import '../../../core/domain/api_gateway.dart';
+import '../../../core/market_assets/screener_instrument_avatar.dart';
 import '../../../core/domain/app_platform.dart';
 import '../../../core/bloc/bloc_future_builder.dart';
 import '../../../core/platform/app_background_service.dart';

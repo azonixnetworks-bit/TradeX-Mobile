@@ -393,7 +393,13 @@ class _ScreenerQuoteCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _ScreenerInstrumentAvatar(market: market, quote: quote),
+          ScreenerInstrumentAvatar(
+            market: market,
+            symbol: quote.symbol,
+            baseCurrency: quote.baseCurrency,
+            quoteCurrency: quote.quoteCurrency,
+            logoUrl: quote.logoUrl,
+          ),
           const SizedBox(width: 11),
           Expanded(
             child: Column(
