@@ -731,6 +731,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.byKey(const ValueKey('dashboard-nav-item-4')));
     await tester.pumpAndSettle();
+    final background = tester.widget<ColoredBox>(
+      find.byKey(const ValueKey('trade-hub-background')),
+    );
+    expect(background.color, Colors.black);
     await tester.tap(find.text('Trade Journal'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));

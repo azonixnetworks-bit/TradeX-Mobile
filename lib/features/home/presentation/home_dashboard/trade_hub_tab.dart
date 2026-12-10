@@ -63,18 +63,9 @@ class _TradeHubTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            palette.background,
-            context.isDarkMode ? palette.surfaceMuted : palette.background,
-          ],
-        ),
-      ),
+    return ColoredBox(
+      key: const ValueKey('trade-hub-background'),
+      color: context.isDarkMode ? Colors.black : context.palette.background,
       child: ListView(
         key: const ValueKey('trade-hub-scroll'),
         padding: const EdgeInsets.fromLTRB(
