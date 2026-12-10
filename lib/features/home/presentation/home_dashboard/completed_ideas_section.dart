@@ -20,7 +20,7 @@ class _CompletedIdeasSectionState extends State<_CompletedIdeasSection> {
     if (data is! List) throw const FormatException('Invalid trade results');
     return data
         .whereType<Map<String, dynamic>>()
-        .take(3)
+        .take(20)
         .toList(growable: false);
   }
 
@@ -60,14 +60,24 @@ class _CompletedIdeasSectionState extends State<_CompletedIdeasSection> {
               ),
             );
           }
-          return Column(
-            children: [
-              for (final result in results)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _CompletedIdeaCard(result: result),
-                ),
-            ],
+          return LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              key: const ValueKey('completed-ideas-carousel'),
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var index = 0; index < results.length; index++) ...[
+                    if (index > 0) const SizedBox(width: 12),
+                    SizedBox(
+                      width: constraints.maxWidth,
+                      child: _CompletedIdeaCard(result: results[index]),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           );
         },
       ),

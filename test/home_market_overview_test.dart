@@ -96,11 +96,57 @@ void main() {
     expect(find.text('SAMP.N0000'), findsOneWidget);
     expect(find.text('CSE · SAMPATH BANK PLC'), findsOneWidget);
 
+    for (final alias in ['pickmi', 'PickMe', 'pkme', 'PKME.N0000']) {
+      await tester.enterText(field, alias);
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ListTile, 'PKME.N0000'), findsOneWidget);
+      expect(
+        find.text('CSE · PICKME (DIGITAL MOBILITY SOLUTIONS LANKA PLC)'),
+        findsOneWidget,
+      );
+    }
+
     await tester.enterText(field, 'CRYPTO0');
     await tester.pump(const Duration(milliseconds: 700));
     await tester.pumpAndSettle();
     expect(find.text('Crypto · SPOT'), findsOneWidget);
     expect(find.text('Crypto · FUTURES'), findsOneWidget);
+
+    await tester.enterText(field, 'euruds');
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ListTile, 'EURUSD'), findsOneWidget);
+
+    for (final (query, ticker, label) in [
+      (
+        'pickmne',
+        'PKME.N0000',
+        'CSE · PICKME (DIGITAL MOBILITY SOLUTIONS LANKA PLC)',
+      ),
+      ('John Keells Holdings', 'JKH.N0000', 'CSE · JOHN KEELLS HOLDINGS PLC'),
+      ('infosys', 'INFY', 'NSE · INFOSYS LIMITED'),
+      ('500325', 'RELIANCE', 'BSE · RELIANCE INDUSTRIES'),
+      ('airpro technology', 'AIRPRO', 'NSE · AIRPRO TECHNOLOGY INDIA LIMITED'),
+    ]) {
+      await tester.enterText(field, query);
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpAndSettle();
+      expect(
+        find.ancestor(of: find.text(label), matching: find.byType(ListTile)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text(label),
+            matching: find.byType(ListTile),
+          ),
+          matching: find.text(ticker),
+        ),
+        findsOneWidget,
+      );
+    }
   });
 
   for (final theme in [TradeXTheme.light, TradeXTheme.dark]) {
@@ -113,7 +159,8 @@ void main() {
         await AppPreferences.instance.load();
         final store = SecureSessionStore();
         final device = DeviceIdentity(store);
-        final api = _HomeMarketApiClient(store, device);
+        final api = _HomeMarketApiClient(store, device)
+          ..completedIdeasCount = theme.brightness == Brightness.dark ? 22 : 1;
         CatalogDependenciesRegistry.configure(CatalogDependencies(api));
         await tester.pumpWidget(
           MaterialApp(
@@ -153,8 +200,8 @@ void main() {
         expect(find.text('XAUUSD SELL'), findsOneWidget);
         expect(find.text('4638.66'), findsOneWidget);
         expect(find.text('WIN'), findsOneWidget);
-        final before = find.text('Before');
-        final after = find.text('After');
+        final before = find.text('Before').first;
+        final after = find.text('After').first;
         await tester.ensureVisible(before);
         await tester.pumpAndSettle();
         expect(
@@ -173,6 +220,40 @@ void main() {
         await tester.tap(find.byTooltip('Close chart'));
         await tester.pumpAndSettle();
         expect(find.text('Completed Ideas'), findsOneWidget);
+        if (api.completedIdeasCount > 1) {
+          final carousel = find.byKey(
+            const ValueKey('completed-ideas-carousel'),
+          );
+          await tester.ensureVisible(carousel);
+          await tester.pumpAndSettle();
+          final scroll = tester
+              .state<ScrollableState>(
+                find.descendant(
+                  of: carousel,
+                  matching: find.byType(Scrollable),
+                ),
+              )
+              .position;
+          scroll.jumpTo(0);
+          await tester.pumpAndSettle();
+          await tester.drag(carousel, const Offset(-350, 0));
+          await tester.pumpAndSettle();
+          final forward = scroll.pixels;
+          expect(forward, greaterThan(0));
+          await tester.drag(carousel, const Offset(350, 0));
+          await tester.pumpAndSettle();
+          expect(scroll.pixels, lessThan(forward));
+          scroll.jumpTo(scroll.maxScrollExtent);
+          await tester.pumpAndSettle();
+          final lastIdea = find.text('IDEA19 SELL');
+          expect(lastIdea, findsOneWidget);
+          final viewport = tester.getRect(carousel);
+          expect(
+            tester.getCenter(lastIdea).dx,
+            inInclusiveRange(viewport.left, viewport.right),
+          );
+          expect(find.text('IDEA20 SELL'), findsNothing);
+        }
       },
     );
   }
@@ -356,16 +437,34 @@ void main() {
     final search = find.byKey(const ValueKey('home-screener-search'));
     await tester.ensureVisible(search);
     await tester.enterText(search, 'crypto11');
-    await tester.pumpAndSettle(const Duration(milliseconds: 350));
-    expect(find.text('Matching instruments'), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('home-screener-quote-CRYPTO11')),
-      findsOneWidget,
-    );
+    await tester.pump();
+    expect(find.bySemanticsLabel('Searching instruments'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ListTile, 'CRYPTO11'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('home-screener-quote-CRYPTO0')),
       findsNothing,
     );
+    await tester.enterText(search, 'pickmi');
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ListTile, 'PKME.N0000'), findsOneWidget);
+    expect(
+      api.requestedPaths.any((path) {
+        final uri = Uri.parse(path);
+        return uri.path == '/api/v1/screener/symbols' &&
+            uri.queryParameters['market'] == 'STOCKS' &&
+            uri.queryParameters['region'] == 'SRI_LANKA' &&
+            uri.queryParameters['search'] == 'pickmi';
+      }),
+      isTrue,
+    );
+    await tester.enterText(search, 'CRYPTO0');
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+    expect(find.text('Crypto · SPOT'), findsOneWidget);
+    expect(find.text('Crypto · FUTURES'), findsOneWidget);
     await tester.tap(find.byTooltip('Clear search'));
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle(const Duration(milliseconds: 350));
@@ -645,6 +744,7 @@ class _HomeMarketApiClient extends TradeXApiClient {
   _HomeMarketApiClient(super.sessionStore, super.deviceIdentity);
 
   int notificationUnreadCount = 0;
+  int completedIdeasCount = 1;
 
   Map<String, dynamic> get _notification => {
     'uuid': 'notification-1',
@@ -701,6 +801,8 @@ class _HomeMarketApiClient extends TradeXApiClient {
             'before_image_url': '/api/public/trade-results/sample/before',
             'after_image_url': '/api/public/trade-results/sample/after',
           },
+          for (var index = 1; index < completedIdeasCount; index++)
+            {'symbol': 'IDEA$index', 'direction': 'SELL'},
         ],
       };
     }
@@ -722,22 +824,24 @@ class _HomeMarketApiClient extends TradeXApiClient {
       }
       if (query['market'] == 'FOREX') {
         final total = Uri.parse(path).host == 'api.tradex.lk' ? 63 : 10;
+        final symbols = [
+          for (var index = 0; index < total; index++)
+            index == 0 ? 'EURUSD' : 'FOREX$index',
+        ].where((symbol) => symbol.contains(search.toUpperCase())).toList();
+        final pageSize = int.parse(query['per_page'] ?? '10');
         return {
           'data': {
             'symbols': [
-              for (
-                var index = (page - 1) * 10;
-                index < page * 10 && index < total;
-                index++
-              )
-                {'symbol': index == 0 ? 'EURUSD' : 'FOREX$index'},
+              for (final symbol
+                  in symbols.skip((page - 1) * pageSize).take(pageSize))
+                {'symbol': symbol},
             ],
-            'pagination': {'has_more': page * 10 < total},
+            'pagination': {'has_more': page * pageSize < symbols.length},
           },
         };
       }
       final spot = [for (var i = 0; i < 12; i++) 'CRYPTO$i']
-          .where((symbol) => symbol.contains(search))
+          .where((symbol) => symbol.contains(search.toUpperCase()))
           .toList();
       return {
         'data': {
@@ -754,7 +858,7 @@ class _HomeMarketApiClient extends TradeXApiClient {
             if (crypto && !futures)
               for (final symbol in spot.skip((page - 1) * 10).take(10))
                 {'symbol': symbol},
-            if (crypto && futures && 'CRYPTO0'.contains(search))
+            if (crypto && futures && 'CRYPTO0'.contains(search.toUpperCase()))
               {'symbol': 'CRYPTO0'},
           ],
           'pagination': {

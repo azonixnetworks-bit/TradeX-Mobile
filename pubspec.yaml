@@ -74,6 +74,7 @@ flutter:
     - assets/market_assets/forex_flags/
     - assets/market_assets/crypto/
     - assets/market_assets/instruments/
+    - assets/market_assets/equity_listings.json
     - assets/affiliate/
     - assets/affiliate/illustrations/
     - assets/affiliate/brands/

@@ -12,12 +12,14 @@ class TradingViewChartScreen extends StatefulWidget {
     required this.symbol,
     required this.segment,
   }) : qualifiedSymbol = null,
-       interval = '60';
+       interval = '60',
+       useInstrumentTheme = false;
 
   const TradingViewChartScreen.qualified({
     super.key,
     required this.qualifiedSymbol,
     required this.interval,
+    this.useInstrumentTheme = false,
   }) : symbol = '',
        segment = '';
 
@@ -25,6 +27,7 @@ class TradingViewChartScreen extends StatefulWidget {
   final String segment;
   final String? qualifiedSymbol;
   final String interval;
+  final bool useInstrumentTheme;
 
   @override
   State<TradingViewChartScreen> createState() => _TradingViewChartScreenState();
@@ -126,6 +129,7 @@ class _TradingViewChartScreenState extends State<TradingViewChartScreen> {
                 child: TradingViewChartView(
                   qualifiedSymbol: qualifiedSymbol,
                   interval: widget.interval,
+                  useInstrumentTheme: widget.useInstrumentTheme,
                 ),
               ),
             ),

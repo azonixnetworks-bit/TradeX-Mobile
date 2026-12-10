@@ -543,6 +543,58 @@ class _CryptoMarketScreenState extends State<CryptoMarketScreen>
                                   16,
                                   10,
                                   16,
+                                  14,
+                                ),
+                                sliver: SliverList.list(
+                                  children: [
+                                    _SnapshotGrid(summary: market.summary),
+                                    const SizedBox(height: 24),
+                                    _BubbleSectionHeader(
+                                      onOpen: () => Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => BlocProvider.value(
+                                            value: _cubit,
+                                            child: CryptoBubbleMapScreen(
+                                              assets: market.bubbleAssets,
+                                              repository: _cryptoRepository,
+                                              segment: state.segment,
+                                              liveTickerService:
+                                                  _liveTickerSource,
+                                              enableDirectStream: widget
+                                                  .enableDirectBubbleStream,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    _BubblePanel(
+                                      assets: market.bubbleAssets,
+                                      onTap: () => Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => BlocProvider.value(
+                                            value: _cubit,
+                                            child: CryptoBubbleMapScreen(
+                                              assets: market.bubbleAssets,
+                                              repository: _cryptoRepository,
+                                              segment: state.segment,
+                                              liveTickerService:
+                                                  _liveTickerSource,
+                                              enableDirectStream: widget
+                                                  .enableDirectBubbleStream,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              SliverPadding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  10,
+                                  16,
                                   0,
                                 ),
                                 sliver: SliverList.list(
@@ -710,58 +762,8 @@ class _CryptoMarketScreenState extends State<CryptoMarketScreen>
                                       : null,
                                 ),
                               ),
-                              SliverPadding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  0,
-                                  16,
-                                  32,
-                                ),
-                                sliver: SliverList.list(
-                                  children: [
-                                    const SizedBox(height: 24),
-                                    _SnapshotGrid(summary: market.summary),
-                                    const SizedBox(height: 24),
-                                    _BubbleSectionHeader(
-                                      onOpen: () => Navigator.of(context).push(
-                                        MaterialPageRoute<void>(
-                                          builder: (_) => BlocProvider.value(
-                                            value: _cubit,
-                                            child: CryptoBubbleMapScreen(
-                                              assets: market.bubbleAssets,
-                                              repository: _cryptoRepository,
-                                              segment: state.segment,
-                                              liveTickerService:
-                                                  _liveTickerSource,
-                                              enableDirectStream: widget
-                                                  .enableDirectBubbleStream,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    _BubblePanel(
-                                      assets: market.bubbleAssets,
-                                      onTap: () => Navigator.of(context).push(
-                                        MaterialPageRoute<void>(
-                                          builder: (_) => BlocProvider.value(
-                                            value: _cubit,
-                                            child: CryptoBubbleMapScreen(
-                                              assets: market.bubbleAssets,
-                                              repository: _cryptoRepository,
-                                              segment: state.segment,
-                                              liveTickerService:
-                                                  _liveTickerSource,
-                                              enableDirectStream: widget
-                                                  .enableDirectBubbleStream,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                              const SliverToBoxAdapter(
+                                child: SizedBox(height: 22),
                               ),
                             ],
                           ),

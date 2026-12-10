@@ -1,9 +1,10 @@
 part of '../home_dashboard_screen.dart';
 
 class _HomeMarketScreener extends StatefulWidget {
-  const _HomeMarketScreener({required this.apiClient});
+  const _HomeMarketScreener({required this.apiClient, required this.news});
 
   final ApiGateway apiClient;
+  final MarketNewsRepositoryContract news;
 
   @override
   State<_HomeMarketScreener> createState() => _HomeMarketScreenerState();
@@ -35,10 +36,9 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
   ];
 
   String _derivGroup = 'All';
-  String get _catalogSearch =>
-      _search.isNotEmpty || _market != 'DERIV' || _derivGroup == 'All'
-      ? _search
-      : _derivGroup.toUpperCase();
+  String get _catalogSearch => _market == 'DERIV' && _derivGroup != 'All'
+      ? _derivGroup.toUpperCase()
+      : '';
 
   bool _matchesDerivGroup(_HomeScreenerQuote quote) {
     if (_market != 'DERIV' || _derivGroup == 'All') return true;
@@ -56,26 +56,11 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
       (_market, _market == 'STOCKS' ? _stockRegion : '');
   final ScrollController _marketTabsController = ScrollController();
   Timer? _timer;
-  Timer? _searchDebounce;
-  final _searchController = TextEditingController();
-  String _search = '';
+  bool _searching = false;
   double _horizontalDragDistance = 0;
 
-  void _changeSearch(String value) {
-    final search = value.trim().toUpperCase();
-    if (search == _search) return;
-    _searchDebounce?.cancel();
-    setState(() => _search = search);
-    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
-      _searchDebounce = null;
-      unawaited(_loadCatalog());
-    });
-  }
-
-  Future<void> _loadCatalog({bool nextPage = false}) {
-    if (_searchDebounce?.isActive == true) return Future<void>.value();
-    return _cache.loadCatalog(_marketKey, _catalogSearch, nextPage: nextPage);
-  }
+  Future<void> _loadCatalog({bool nextPage = false}) =>
+      _cache.loadCatalog(_marketKey, _catalogSearch, nextPage: nextPage);
 
   @override
   void initState() {
@@ -172,8 +157,6 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
-    _searchDebounce?.cancel();
-    _searchController.dispose();
     unawaited(_cache.close());
     _marketTabsController.dispose();
     super.dispose();
@@ -224,32 +207,16 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
             ],
           ),
           const SizedBox(height: 12),
-          TextField(
-            key: const ValueKey('home-screener-search'),
-            controller: _searchController,
-            maxLength: 30,
-            textInputAction: TextInputAction.search,
-            onChanged: _changeSearch,
-            decoration: InputDecoration(
-              hintText: 'Search symbol or instrument',
-              counterText: '',
-              prefixIcon: const Icon(Icons.search_rounded),
-              suffixIcon: _search.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: 'Clear search',
-                      onPressed: () {
-                        _searchController.clear();
-                        _changeSearch('');
-                      },
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-            ),
+          _HomeInstrumentSearch(
+            api: widget.apiClient,
+            news: widget.news,
+            fieldKey: const ValueKey('home-screener-search'),
+            hintText: 'Search symbol or instrument',
+            onSearchingChanged: (searching) {
+              if (_searching != searching)
+                setState(() => _searching = searching);
+            },
           ),
-          if (_search.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            _marketBody(palette),
-          ],
           const SizedBox(height: 12),
           SizedBox(
             height: 40,
@@ -358,7 +325,7 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
               ),
             ),
           ],
-          if (_search.isEmpty) ...[
+          if (!_searching) ...[
             const SizedBox(height: 12),
             GestureDetector(
               key: const ValueKey('home-screener-swipe-area'),
@@ -404,36 +371,26 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
     final updatedAt = quotePage?.updatedAt;
     final hasMore = catalog?.hasMore ?? true;
     final catalogFailed = catalog?.failed ?? false;
-    if (_search.isEmpty &&
-        (loading || catalog == null) &&
-        quotes.isEmpty &&
-        catalogRows.isEmpty) {
+    if ((loading || catalog == null) && quotes.isEmpty && catalogRows.isEmpty) {
       return const SizedBox(
         height: 150,
         child: Center(child: CircularProgressIndicator()),
       );
     }
-    if (_search.isEmpty &&
-        quotePage?.failed == true &&
-        quotes.isEmpty &&
-        catalogRows.isEmpty) {
+    if (quotePage?.failed == true && quotes.isEmpty && catalogRows.isEmpty) {
       return _HomeScreenerMessage(
         message: '$_market live data is temporarily unavailable.',
         onRetry: () => _loadMarket(force: true),
       );
     }
-    if (_search.isEmpty && quotes.isEmpty && catalogRows.isEmpty) {
+    if (quotes.isEmpty && catalogRows.isEmpty) {
       return const _HomeScreenerMessage(
         message: 'No live instruments are available for this market.',
       );
     }
 
     final liveByIdentity = {for (final quote in quotes) quote.identity: quote};
-    final initialQuotes = quotes.where(
-      (quote) =>
-          _matchesDerivGroup(quote) &&
-          (quote.symbol.contains(_search) || quote.name.contains(_search)),
-    );
+    final initialQuotes = quotes.where(_matchesDerivGroup);
     final byIdentity = {
       for (final quote in initialQuotes.take(10)) quote.identity: quote,
     };
@@ -455,25 +412,21 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
       }
       return _HomeScreenerMessage(
         message: hasMore
-            ? (_search.isEmpty
-                  ? 'Loading instruments...'
-                  : 'Searching instruments...')
+            ? 'Loading instruments...'
             : 'No matching instruments.',
         onRetry: catalog?.hasMore == true
             ? () => _loadCatalog(nextPage: true)
             : null,
       );
     }
-    final visibleRows = math.min(_search.isEmpty ? 8 : 4, rows.length);
+    final visibleRows = math.min(8, rows.length);
     return Column(
       children: [
         Row(
           children: [
             Expanded(
               child: Text(
-                _search.isEmpty
-                    ? 'Showing $visibleRows · ${rows.length} loaded'
-                    : 'Matching instruments',
+                'Showing $visibleRows · ${rows.length} loaded',
                 key: const ValueKey('home-screener-count'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -485,7 +438,7 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
               ),
             ),
             const SizedBox(width: 8),
-            if (_search.isEmpty && updatedAt != null)
+            if (updatedAt != null)
               Text(
                 'Updated ${_screenerTime(updatedAt!)}',
                 style: TextStyle(

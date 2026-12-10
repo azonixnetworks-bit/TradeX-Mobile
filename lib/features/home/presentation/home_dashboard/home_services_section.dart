@@ -62,7 +62,10 @@ class _HomeContent extends StatelessWidget {
                   const SizedBox(height: 18),
                   _SessionClockCard(apiClient: apiClient),
                   const SizedBox(height: 18),
-                  _HomeMarketScreener(apiClient: apiClient),
+                  _HomeMarketScreener(
+                    apiClient: apiClient,
+                    news: marketNewsRepository,
+                  ),
                   const SizedBox(height: 18),
                   _SectionTitle(
                     key: const ValueKey('economic-news-title'),

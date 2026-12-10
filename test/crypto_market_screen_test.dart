@@ -27,6 +27,13 @@ MarketDependencies _dependencies(TradeXApiClient api) => MarketDependencies(
   ),
 );
 
+Finder _marketVerticalScroll() => find
+    .byWidgetPredicate(
+      (widget) =>
+          widget is Scrollable && widget.axisDirection == AxisDirection.down,
+    )
+    .first;
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -48,13 +55,15 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       final markets = find.byKey(const ValueKey('market-screener-categories'));
       final crypto = find.byKey(const ValueKey('market-screener-crypto'));
       final indices = find.byKey(const ValueKey('market-screener-indices'));
       expect(tester.getTopLeft(crypto).dy, tester.getTopLeft(indices).dy);
       await tester.drag(markets, const Offset(-250, 0));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       final forex = find.byKey(const ValueKey('market-screener-forex'));
       await tester.ensureVisible(forex);
       await tester.tap(forex);
@@ -116,7 +125,8 @@ void main() {
         home: CryptoMarketScreen(dependencies: _dependencies(api)),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
 
     final search = find.byKey(const ValueKey('market-screener-search'));
     for (final (market, region) in [
@@ -184,6 +194,20 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
 
     expect(find.text('Crypto Market'), findsOneWidget);
+    expect(find.text('24h Volume').hitTestable(), findsOneWidget);
+    expect(find.text('BTCUSDT').hitTestable(), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Top Gainers Bubble Screener'),
+      150,
+      scrollable: _marketVerticalScroll(),
+    );
+    expect(find.text('BTCUSDT').hitTestable(), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('All Crypto Coins'),
+      150,
+      scrollable: _marketVerticalScroll(),
+    );
+
     expect(find.text('All Crypto Coins'), findsOneWidget);
     expect(find.text('Search BTC, ETH, SOL...'), findsOneWidget);
     expect(find.text('Spot'), findsOneWidget);
@@ -199,16 +223,12 @@ void main() {
       ),
       findsOneWidget,
     );
+    tester.state<ScrollableState>(_marketVerticalScroll()).position.jumpTo(0);
+    await tester.pump();
     await tester.scrollUntilVisible(
       find.text('Open map'),
-      250,
-      scrollable: find
-          .byWidgetPredicate(
-            (widget) =>
-                widget is Scrollable &&
-                widget.axisDirection == AxisDirection.down,
-          )
-          .first,
+      200,
+      scrollable: _marketVerticalScroll(),
     );
     await tester.tap(find.text('Open map'));
     await tester.pump();
@@ -251,10 +271,13 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
 
-    expect(
-      find.text('Limited market data · server update required'),
-      findsOneWidget,
+    final limited = find.text('Limited market data · server update required');
+    await tester.scrollUntilVisible(
+      limited,
+      180,
+      scrollable: _marketVerticalScroll(),
     );
+    expect(limited, findsOneWidget);
     expect(
       find.text('Live crypto market is temporarily unavailable.'),
       findsNothing,
@@ -316,7 +339,8 @@ void main() {
         home: CryptoMarketScreen(dependencies: _dependencies(api)),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byKey(const ValueKey('market-screener-stocks')));
     await tester.pumpAndSettle();
     expect(find.text('AAPL'), findsOneWidget);
@@ -339,7 +363,8 @@ void main() {
         home: CryptoMarketScreen(dependencies: _dependencies(api)),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byKey(const ValueKey('market-screener-forex')));
     await tester.pumpAndSettle();
     expect(api.forexCatalogPages, isEmpty);
@@ -380,6 +405,11 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
+    await tester.scrollUntilVisible(
+      find.text('Crypto Trade Ideas'),
+      180,
+      scrollable: _marketVerticalScroll(),
+    );
     expect(find.text('Crypto Trade Ideas'), findsOneWidget);
     expect(find.text('RECENT SIGNAL'), findsOneWidget);
     expect(find.text('1 / 5'), findsOneWidget);
@@ -392,8 +422,10 @@ void main() {
     final carousel = find.byKey(const ValueKey('crypto-trade-ideas-carousel'));
     expect(tester.getSize(carousel).height, 184);
     await tester.ensureVisible(carousel);
+    await tester.pump();
     await tester.fling(carousel, const Offset(-500, 0), 1200);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('PREVIOUS 2 / 5'), findsOneWidget);
     expect(find.text('2 / 5'), findsOneWidget);
     expect(
@@ -567,6 +599,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
 
+    await tester.scrollUntilVisible(
+      find.byType(TextField),
+      180,
+      scrollable: _marketVerticalScroll(),
+    );
     await tester.enterText(find.byType(TextField), 'BTC');
     await tester.pump();
     expect(

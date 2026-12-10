@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
@@ -62,6 +63,7 @@ part 'home_dashboard/market_clock_section.dart';
 part 'home_dashboard/market_screener_section.dart';
 part 'home_dashboard/home_screener_cubit.dart';
 part 'home_dashboard/instrument_search.dart';
+part 'home_dashboard/instrument_search_index.dart';
 part 'home_dashboard/market_news_section.dart';
 part 'home_dashboard/home_learning_section.dart';
 part 'home_dashboard/live_trade_ideas_section.dart';
