@@ -17,7 +17,7 @@ import 'package:tradex_mobile/features/market/presentation/trading_view_chart_sc
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Home search finds a Deriv instrument without spaces', (
+  testWidgets('Home search ranks exact symbols and detects markets', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({
@@ -59,6 +59,48 @@ void main() {
     await tester.tap(find.byTooltip('Clear search'));
     await tester.pumpAndSettle();
     expect(find.text('BOOM 100 INDEX'), findsNothing);
+
+    await tester.enterText(field, 'wti');
+    await tester.pump();
+    final loading = find.bySemanticsLabel('Searching instruments');
+    expect(loading, findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    final dots = find.descendant(of: loading, matching: find.byType(Container));
+    expect(dots, findsNWidgets(5));
+    List<double> dotOpacity() => tester
+        .widgetList<Container>(dots)
+        .map((dot) => (dot.decoration! as BoxDecoration).color!.a)
+        .toList();
+    expect(dotOpacity(), [1, .3, .3, .3, .3]);
+    await tester.pump(const Duration(milliseconds: 190));
+    expect(dotOpacity(), [.3, 1, .3, .3, .3]);
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+    expect(loading, findsNothing);
+    expect(find.text('wti'), findsOneWidget);
+    expect(find.text('WTI'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('WTI')).dy,
+      lessThan(tester.getTopLeft(find.text('WTIUSD')).dy),
+    );
+    expect(
+      api.requestedPaths.any(
+        (path) => Uri.parse(path).queryParameters['search'] == 'wti',
+      ),
+      isTrue,
+    );
+
+    await tester.enterText(field, 'sampath');
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+    expect(find.text('SAMP.N0000'), findsOneWidget);
+    expect(find.text('CSE · SAMPATH BANK PLC'), findsOneWidget);
+
+    await tester.enterText(field, 'CRYPTO0');
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+    expect(find.text('Crypto · SPOT'), findsOneWidget);
+    expect(find.text('Crypto · FUTURES'), findsOneWidget);
   });
 
   for (final theme in [TradeXTheme.light, TradeXTheme.dark]) {
@@ -668,6 +710,16 @@ class _HomeMarketApiClient extends TradeXApiClient {
       final futures = query['segment'] == 'FUTURES';
       final search = query['search'] ?? '';
       final page = int.parse(query['page'] ?? '1');
+      if (query['market'] == 'COMMODITY' && search == 'wti') {
+        return {
+          'data': {
+            'symbols': [
+              {'symbol': 'WTIUSD', 'name': 'WTI Crude Oil Spot'},
+              {'symbol': 'WTI', 'name': 'WTI Crude Oil Futures CFD'},
+            ],
+          },
+        };
+      }
       if (query['market'] == 'FOREX') {
         final total = Uri.parse(path).host == 'api.tradex.lk' ? 63 : 10;
         return {

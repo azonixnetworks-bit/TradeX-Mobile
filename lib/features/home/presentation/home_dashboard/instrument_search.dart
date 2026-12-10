@@ -11,7 +11,8 @@ class _HomeInstrumentSearch extends StatefulWidget {
 
 class _HomeInstrumentSearchState extends State<_HomeInstrumentSearch> {
   static const _markets = <_ScreenerMarketKey, String>{
-    ('CRYPTO', ''): 'Crypto',
+    ('CRYPTO', 'SPOT'): 'Crypto',
+    ('CRYPTO', 'FUTURES'): 'Crypto',
     ('FOREX', ''): 'Forex',
     ('STOCKS', 'SRI_LANKA'): 'CSE',
     ('STOCKS', 'INDIA'): 'India',
@@ -80,14 +81,6 @@ class _HomeInstrumentSearchState extends State<_HomeInstrumentSearch> {
           await _catalog.loadCatalog(key, term, nextPage: nextPage);
           page = _catalog.state.catalogs[(key, term)];
         }
-        if (mounted &&
-            generation == _generation &&
-            !nextPage &&
-            page?.segment == 'FUTURES' &&
-            page?.hasMore == true) {
-          await _catalog.loadCatalog(key, term, nextPage: true);
-          page = _catalog.state.catalogs[(key, term)];
-        }
         return (key, page);
       }),
     );
@@ -98,13 +91,49 @@ class _HomeInstrumentSearchState extends State<_HomeInstrumentSearch> {
         for (final quote in page?.rows.values ?? <_HomeScreenerQuote>[])
           (key, quote),
     ];
+    final reference = switch (normalized) {
+      'SAMPATH' ||
+      'SAMPATHBANK' ||
+      'SAMPATHBANKPLC' ||
+      'SAMP' ||
+      'SAMPN0000' => (
+        ('STOCKS', 'SRI_LANKA'),
+        _referenceInstrument(
+          symbol: 'SAMP.N0000',
+          name: 'Sampath Bank PLC',
+          exchange: 'CSE',
+          currency: 'LKR',
+        ),
+      ),
+      'WTI' => (
+        ('COMMODITY', ''),
+        _referenceInstrument(
+          symbol: 'WTI',
+          name: 'WTI Crude Oil Futures CFD',
+          currency: 'USD',
+        ),
+      ),
+      _ => null,
+    };
+    if (reference != null &&
+        !results.any(
+          (result) =>
+              result.$1 == reference.$1 &&
+              _instrumentKey(result.$2.symbol) ==
+                  _instrumentKey(reference.$2.symbol),
+        )) {
+      results.add(reference);
+    }
     int rank(_HomeScreenerQuote quote) {
       final symbol = _instrumentKey(quote.symbol);
       final name = _instrumentKey(quote.name);
-      if (symbol == normalized || name == normalized) return 0;
+      if (symbol == normalized) return 0;
+      if (name == normalized ||
+          quote.name.toUpperCase().startsWith('${query.toUpperCase()} '))
+        return 1;
       return symbol.startsWith(normalized) || name.startsWith(normalized)
-          ? 1
-          : 2;
+          ? 2
+          : 3;
     }
 
     results.sort((a, b) => rank(a.$2).compareTo(rank(b.$2)));
@@ -131,7 +160,9 @@ class _HomeInstrumentSearchState extends State<_HomeInstrumentSearch> {
           hintText: 'Search any instrument',
           counterText: '',
           prefixIcon: const Icon(Icons.search_rounded),
-          suffixIcon: _input.text.isEmpty
+          suffixIcon: _loading
+              ? const _InstrumentSearchDots()
+              : _input.text.isEmpty
               ? null
               : IconButton(
                   tooltip: 'Clear search',
@@ -143,7 +174,6 @@ class _HomeInstrumentSearchState extends State<_HomeInstrumentSearch> {
                 ),
         ),
       ),
-      if (_loading) const LinearProgressIndicator(),
       if (_input.text.trim().length >= 2 && !_loading)
         Card(
           child: Column(
@@ -215,6 +245,75 @@ class _HomeInstrumentSearchState extends State<_HomeInstrumentSearch> {
 String _instrumentKey(String value) =>
     value.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
 
+_HomeScreenerQuote _referenceInstrument({
+  required String symbol,
+  required String name,
+  required String currency,
+  String exchange = '',
+}) => _HomeScreenerQuote.fromJson({
+  'symbol': symbol,
+  'name': name,
+  'quote_currency': currency,
+  'exchange': exchange,
+});
+
+class _InstrumentSearchDots extends StatefulWidget {
+  const _InstrumentSearchDots();
+
+  @override
+  State<_InstrumentSearchDots> createState() => _InstrumentSearchDotsState();
+}
+
+class _InstrumentSearchDotsState extends State<_InstrumentSearchDots>
+    with SingleTickerProviderStateMixin {
+  late final _animation = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _animation.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.palette.goldText;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return Semantics(
+      label: 'Searching instruments',
+      child: SizedBox(
+        width: 65,
+        child: AnimatedBuilder(
+          animation: _animation,
+          builder: (context, _) => Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var index = 0; index < 5; index++)
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  width: 5,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color.withValues(
+                      alpha:
+                          reduceMotion ||
+                              (_animation.value * 5).floor() == index
+                          ? 1
+                          : .3,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _InstrumentDetails extends StatefulWidget {
   const _InstrumentDetails({
     required this.api,
@@ -263,11 +362,13 @@ class _InstrumentDetailsState extends State<_InstrumentDetails> {
     _loadingQuote = true;
     final (market, region) = widget.market;
     final symbol = Uri.encodeComponent(widget.instrument.symbol);
-    final timeframe = region.isEmpty || region == 'INTERNATIONAL' ? 'H1' : 'D1';
+    final timeframe = market == 'STOCKS' && region != 'INTERNATIONAL'
+        ? 'D1'
+        : 'H1';
     try {
       final response = await widget.api.getJson(
         '/api/v1/screener/symbols/$symbol?market=$market&timeframe=$timeframe'
-        '${region.isEmpty ? '' : '&region=$region'}',
+        '${market != 'STOCKS' || region.isEmpty ? '' : '&region=$region'}',
       );
       final data = _screenerMap(response['data']);
       final row = _screenerMap(data['symbol']);
@@ -318,7 +419,9 @@ class _InstrumentDetailsState extends State<_InstrumentDetails> {
     final instrument = widget.instrument;
     final chart = _chartSymbol();
     final region = widget.market.$2;
-    final timeframe = region.isEmpty || region == 'INTERNATIONAL' ? 'H1' : 'D1';
+    final timeframe = widget.market.$1 == 'STOCKS' && region != 'INTERNATIONAL'
+        ? 'D1'
+        : 'H1';
     return Scaffold(
       appBar: AppBar(title: Text(instrument.symbol)),
       body: ListView(

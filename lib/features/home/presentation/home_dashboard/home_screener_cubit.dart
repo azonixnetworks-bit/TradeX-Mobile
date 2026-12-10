@@ -99,9 +99,11 @@ class _HomeScreenerCubit extends Cubit<_HomeScreenerCache> {
     }
     if (!_loadingCatalogs.add(key)) return;
     final (market, region) = marketKey;
-    final regionQuery = region.isEmpty ? '' : '&region=$region';
+    final regionQuery = region.isEmpty || market == 'CRYPTO'
+        ? ''
+        : '&region=$region';
     var page = cached?.page ?? 1;
-    var segment = cached?.segment ?? 'SPOT';
+    var segment = cached?.segment ?? (region == 'FUTURES' ? 'FUTURES' : 'SPOT');
     final rows = {...?cached?.rows};
 
     try {
@@ -131,7 +133,10 @@ class _HomeScreenerCubit extends Cubit<_HomeScreenerCache> {
         final hasMorePages =
             _screenerMap(data['pagination'])['has_more'] == true;
         final startFutures =
-            !hasMorePages && market == 'CRYPTO' && segment == 'SPOT';
+            !hasMorePages &&
+            market == 'CRYPTO' &&
+            region.isEmpty &&
+            segment == 'SPOT';
         if (hasMorePages) page++;
         if (startFutures) {
           segment = 'FUTURES';
