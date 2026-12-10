@@ -55,6 +55,11 @@ class _HomeContent extends StatelessWidget {
                     source: warningSource,
                     activeOnly: true,
                   ),
+                  _HomeInstrumentSearch(
+                    api: apiClient,
+                    news: marketNewsRepository,
+                  ),
+                  const SizedBox(height: 18),
                   _SessionClockCard(apiClient: apiClient),
                   const SizedBox(height: 18),
                   _HomeMarketScreener(apiClient: apiClient),

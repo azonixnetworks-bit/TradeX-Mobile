@@ -17,6 +17,50 @@ import 'package:tradex_mobile/features/market/presentation/trading_view_chart_sc
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets('Home search finds a Deriv instrument without spaces', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'tradex.dashboard.selected_tab': 0,
+    });
+    await AppPreferences.instance.load();
+    final store = SecureSessionStore();
+    final device = DeviceIdentity(store);
+    final api = _HomeMarketApiClient(store, device);
+    CatalogDependenciesRegistry.configure(CatalogDependencies(api));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.dark,
+        home: HomeDashboardScreen(
+          onLogout: () async {},
+          onForgetDevice: () async {},
+          onLogoutAll: () async {},
+          dependencies: HomeDependencies(
+            api,
+            AuthRepository(api, store, device),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final field = find.widgetWithText(TextField, 'Search any instrument');
+    await tester.enterText(field, 'BOOM100');
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+    expect(find.text('BOOM 100 INDEX'), findsOneWidget);
+    expect(
+      api.requestedPaths.any((path) {
+        final query = Uri.parse(path).queryParameters;
+        return query['market'] == 'DERIV' && query['search'] == 'BOOM 100';
+      }),
+      isTrue,
+    );
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('BOOM 100 INDEX'), findsNothing);
+  });
+
   for (final theme in [TradeXTheme.light, TradeXTheme.dark]) {
     testWidgets(
       'completed ideas shows both chart stages in ${theme.brightness}',

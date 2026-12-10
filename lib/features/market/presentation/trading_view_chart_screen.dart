@@ -141,10 +141,12 @@ class TradingViewChartView extends StatefulWidget {
     super.key,
     required this.qualifiedSymbol,
     required this.interval,
+    this.useInstrumentTheme = false,
   });
 
   final String qualifiedSymbol;
   final String interval;
+  final bool useInstrumentTheme;
 
   @override
   State<TradingViewChartView> createState() => _TradingViewChartViewState();
@@ -155,6 +157,7 @@ class _TradingViewChartViewState extends State<TradingViewChartView>
   late final WebViewController _controller;
   var _loading = true;
   String? _error;
+  Brightness? _brightness;
 
   @override
   bool get wantKeepAlive => true;
@@ -190,6 +193,16 @@ class _TradingViewChartViewState extends State<TradingViewChartView>
           },
         ),
       );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final brightness = widget.useInstrumentTheme
+        ? Theme.of(context).brightness
+        : Brightness.dark;
+    if (_brightness == brightness) return;
+    _brightness = brightness;
     _load();
   }
 
@@ -213,6 +226,7 @@ class _TradingViewChartViewState extends State<TradingViewChartView>
       buildTradingViewChartHtml(
         widget.qualifiedSymbol,
         interval: widget.interval,
+        instrumentBrightness: widget.useInstrumentTheme ? _brightness : null,
       ),
       baseUrl: 'https://www.tradingview.com',
     );
@@ -265,17 +279,30 @@ class _TradingViewChartViewState extends State<TradingViewChartView>
 String buildTradingViewChartHtml(
   String qualifiedSymbol, {
   required String interval,
+  Brightness? instrumentBrightness,
 }) {
+  final light = instrumentBrightness == Brightness.light;
+  final background = light ? '#FFFFFF' : '#050706';
   final configuration = encodeStructuredText({
     'autosize': true,
     'symbol': qualifiedSymbol,
     'interval': interval,
     'timezone': 'Etc/UTC',
-    'theme': 'dark',
+    'theme': light ? 'light' : 'dark',
     'style': '1',
     'locale': 'en',
-    'backgroundColor': '#050706',
-    'gridColor': 'rgba(255, 255, 255, 0.04)',
+    'backgroundColor': background,
+    'gridColor': light ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.04)',
+    if (instrumentBrightness != null)
+      'overrides': {
+        'scalesProperties.textColor': light ? '#000000' : '#FFFFFF',
+        'mainSeriesProperties.candleStyle.upColor': '#2563EB',
+        'mainSeriesProperties.candleStyle.downColor': '#DC2626',
+        'mainSeriesProperties.candleStyle.borderUpColor': '#2563EB',
+        'mainSeriesProperties.candleStyle.borderDownColor': '#DC2626',
+        'mainSeriesProperties.candleStyle.wickUpColor': '#2563EB',
+        'mainSeriesProperties.candleStyle.wickDownColor': '#DC2626',
+      },
     'hide_top_toolbar': false,
     'hide_side_toolbar': false,
     'hide_legend': false,
@@ -287,7 +314,7 @@ String buildTradingViewChartHtml(
   return '''
 <!doctype html><html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<style>html,body,.tradingview-widget-container,.tradingview-widget-container__widget{width:100%;height:100%;margin:0;background:#050706;overflow:hidden}.tradingview-widget-copyright{display:none}</style>
+<style>html,body,.tradingview-widget-container,.tradingview-widget-container__widget{width:100%;height:100%;margin:0;background:$background;overflow:hidden}.tradingview-widget-copyright{display:none}</style>
 </head><body><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
 <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>$configuration</script>
 </div></body></html>''';
