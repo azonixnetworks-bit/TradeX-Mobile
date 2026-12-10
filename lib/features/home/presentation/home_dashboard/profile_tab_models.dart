@@ -163,7 +163,7 @@ class _CustomerProfile {
     final verification = _asMap(accountSecurity['verification']);
     final financial = _asMap(profile['financial']);
     final photo = _asMap(profile['photo']);
-    final language = preferences['language_code']?.toString().toLowerCase();
+    final language = preferences['language_code']?.toString().trim() ?? '';
     return _CustomerProfile(
       name: identity['name']?.toString() ?? 'TradeX Customer',
       email: identity['email']?.toString() ?? 'Email unavailable',
@@ -185,8 +185,8 @@ class _CustomerProfile {
             'ml': 'Malayalam',
             'te': 'Telugu',
             'ur': 'Urdu',
-          }[language] ??
-          'English',
+          }[language.toLowerCase()] ??
+          (language.isEmpty ? 'Not selected' : language),
       totpConfirmed: security['totp_confirmed'] == true,
       financialMethods: [
         _FinancialMethod(

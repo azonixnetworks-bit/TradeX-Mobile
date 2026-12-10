@@ -23,13 +23,11 @@ class LearnRepositoryImpl implements LearnRepository, CourseVideoViewerProfile {
 
   @override
   Future<void> setThemeModeName(String value) =>
-      AppPreferences.instance.setThemeMode(
-        value == 'light'
-            ? ThemeMode.light
-            : value == 'dark'
-            ? ThemeMode.dark
-            : ThemeMode.system,
-      );
+      AppPreferences.instance.setThemeMode(switch (value) {
+        'light' => ThemeMode.light,
+        'system' => ThemeMode.system,
+        _ => AppPreferencesState.defaultThemeMode,
+      });
 
   @override
   Future<JsonMap> courseVideoViewerProfile() async {

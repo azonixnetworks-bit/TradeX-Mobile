@@ -31,7 +31,7 @@ void main() {
     await AppPreferences.instance.setDashboardTab(5);
     final store = SecureSessionStore();
     final device = DeviceIdentity(store);
-    final api = _ProfileMenuApiClient(store, device);
+    final api = _ProfileMenuApiClient(store, device, languageCode: ' TA ');
 
     await tester.pumpWidget(
       MaterialApp(
@@ -77,12 +77,18 @@ void main() {
     expect(find.text('Authenticator protected'), findsNothing);
     expect(find.text('Support centre'), findsNothing);
 
-    await _openAndVerify(tester, const ValueKey('profile-main-account'), const [
-      'profile@example.test',
-      'Mobile Number',
-      'Learning language',
-      'Appearance',
-    ]);
+    await _openAndVerify(
+      tester,
+      const ValueKey('profile-main-account'),
+      const [
+        'profile@example.test',
+        'Mobile Number',
+        'Learning language',
+        'Tamil',
+        'Appearance',
+      ],
+      excludedOptions: const ['English', 'Sinhala', 'Language code'],
+    );
     await _openAndVerify(
       tester,
       const ValueKey('profile-main-withdrawal'),
@@ -227,8 +233,9 @@ void main() {
 Future<void> _openAndVerify(
   WidgetTester tester,
   Key menuKey,
-  List<String> expectedOptions,
-) async {
+  List<String> expectedOptions, {
+  List<String> excludedOptions = const [],
+}) async {
   final menu = find.byKey(menuKey);
   await tester.ensureVisible(menu);
   await tester.tap(menu);
@@ -242,6 +249,9 @@ Future<void> _openAndVerify(
   );
   for (final option in expectedOptions) {
     expect(find.text(option), findsAtLeastNWidgets(1));
+  }
+  for (final option in excludedOptions) {
+    expect(find.text(option), findsNothing);
   }
   await tester.tap(menu);
   await tester.pumpAndSettle();
@@ -277,11 +287,13 @@ class _ProfileMenuApiClient extends TradeXApiClient {
     this.withPhoto = false,
     this.completionPercent = 100,
     this.totpConfirmed = true,
+    this.languageCode = 'en',
   }) : super(testSessionStore, testDeviceIdentity);
 
   final bool withPhoto;
   final int completionPercent;
   final bool totpConfirmed;
+  final String languageCode;
   final SecureSessionStore testSessionStore;
   final DeviceIdentity testDeviceIdentity;
   bool photoRemoved = false;
@@ -341,7 +353,7 @@ class _ProfileMenuApiClient extends TradeXApiClient {
               'whatsapp_verified': true,
               'telegram_username': 'profile_test',
             },
-            'preferences': <String, dynamic>{'language_code': 'en'},
+            'preferences': <String, dynamic>{'language_code': languageCode},
             'photo': <String, dynamic>{
               'available': withPhoto && !photoRemoved,
               'version': withPhoto ? (photoRemoved ? 8 : 7) : 0,

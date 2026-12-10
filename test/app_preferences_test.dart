@@ -50,6 +50,16 @@ void main() {
     expect(AppPreferences.instance.learnLanguageSelected, isTrue);
   });
 
+  test('system theme is restored only when explicitly selected', () async {
+    SharedPreferences.setMockInitialValues({'tradex.theme_mode': 'unknown'});
+    await AppPreferences.instance.load();
+    expect(AppPreferences.instance.themeMode, ThemeMode.dark);
+
+    await AppPreferences.instance.setThemeMode(ThemeMode.system);
+    await AppPreferences.instance.load();
+    expect(AppPreferences.instance.themeMode, ThemeMode.system);
+  });
+
   test('light and dark TradeX themes expose matching brightness', () {
     expect(TradeXTheme.light.brightness, Brightness.light);
     expect(TradeXTheme.dark.brightness, Brightness.dark);

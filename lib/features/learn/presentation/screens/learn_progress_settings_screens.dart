@@ -426,7 +426,7 @@ class LearnSettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeMode = ThemeMode.values.firstWhere(
       (value) => value.name == repository.themeModeName,
-      orElse: () => ThemeMode.system,
+      orElse: () => ThemeMode.dark,
     );
     return _LearnScaffold(
       title: 'Learn Settings',

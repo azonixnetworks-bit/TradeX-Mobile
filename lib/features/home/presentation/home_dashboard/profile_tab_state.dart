@@ -207,7 +207,7 @@ class _ProfileTabState extends State<_ProfileTab> {
       icon: Icons.language_rounded,
       title: 'Learning language',
       subtitle: profile.languageLabel,
-      onTap: () => widget.onActionTap('Learning language'),
+      onTap: null,
     ),
     _MenuRow(
       icon: Icons.brightness_6_rounded,

@@ -6,13 +6,15 @@ import '../domain/dashboard_tab_preferences.dart';
 
 class AppPreferencesState {
   const AppPreferencesState({
-    this.themeMode = ThemeMode.dark,
+    this.themeMode = defaultThemeMode,
     this.courseLanguage = 'en',
     this.learnLanguageSelected = false,
     this.dashboardTab = 0,
     this.lastBackgroundedAt,
     this.quickUnlockBackgroundLockSeconds = 1800,
   });
+
+  static const defaultThemeMode = ThemeMode.dark;
 
   final ThemeMode themeMode;
   final String courseLanguage;
@@ -50,7 +52,7 @@ class AppPreferences extends Cubit<AppPreferencesState>
     final themeMode = switch (preferences.getString(_themeKey)) {
       'light' => ThemeMode.light,
       'system' => ThemeMode.system,
-      _ => ThemeMode.dark,
+      _ => AppPreferencesState.defaultThemeMode,
     };
     final courseLanguage = preferences.getString(_languageKey) ?? 'en';
     final learnLanguageSelected =
