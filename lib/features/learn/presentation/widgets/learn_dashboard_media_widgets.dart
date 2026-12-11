@@ -221,7 +221,7 @@ class _CourseMeta extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(icon, size: 14, color: learnMuted),
+      Icon(icon, size: 14, color: context.palette.secondaryText),
       const SizedBox(width: 4),
       Text(
         label,

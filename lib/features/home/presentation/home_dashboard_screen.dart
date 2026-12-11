@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -56,6 +55,7 @@ import 'bloc/home_navigation_cubit.dart';
 import 'bloc/home_market_news_cubit.dart';
 import 'economic_news_screen.dart';
 import '../../../shared/widgets/no_trade_zone_warning.dart';
+import '../../../shared/widgets/no_trade_zone_sound.dart';
 
 part 'home_dashboard/dashboard_shell.dart';
 part 'home_dashboard/home_services_section.dart';

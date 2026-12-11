@@ -20,6 +20,7 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
   late Future<_LearnDashboardData> _future;
   String? _resumingLessonUuid;
   Offset? _robotPosition;
+  static const _robotDockHeight = 76.0;
 
   @override
   void initState() {
@@ -100,17 +101,9 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
       return RefreshIndicator(
         onRefresh: _refresh,
         color: learnGold,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                context.palette.background,
-                context.palette.surfaceMuted,
-              ],
-            ),
-          ),
+        child: ColoredBox(
+          key: const ValueKey('learn-dashboard-background'),
+          color: context.isDarkMode ? Colors.black : context.palette.background,
           child: Stack(
             children: [
               Positioned(
@@ -126,174 +119,175 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
                   ),
                 ),
               ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: -16,
-                child: IgnorePointer(
-                  child: Opacity(
-                    opacity: context.isDarkMode ? .06 : .52,
-                    child: Image.asset(
-                      'assets/learning_ui/decorations_png/soft_ivory_wave_footer.png',
-                      height: 125,
-                      fit: BoxFit.fill,
+              Positioned.fill(
+                bottom: _robotDockHeight,
+                child: ListView(
+                  key: const ValueKey('learn-dashboard-scroll'),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                  children: [
+                    LearnDashboardHeader(
+                      onNotifications: widget.onNotifications,
                     ),
-                  ),
-                ),
-              ),
-              ListView(
-                key: const ValueKey('learn-dashboard-scroll'),
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 54),
-                children: [
-                  LearnDashboardHeader(onNotifications: widget.onNotifications),
-                  if (!isPremium) ...[
-                    const SizedBox(height: 16),
-                    UnlockPremiumCard(
-                      onTap: () => _open(
-                        PremiumAccessScreen(repository: widget.repository),
+                    if (!isPremium) ...[
+                      const SizedBox(height: 16),
+                      UnlockPremiumCard(
+                        onTap: () => _open(
+                          PremiumAccessScreen(repository: widget.repository),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 22),
+                    LearningSectionHeader(
+                      icon: Icons.play_arrow_rounded,
+                      title: 'Continue Learning',
+                      action: 'My Learning',
+                      onAction: () => _open(
+                        MyLearningScreen(repository: widget.repository),
                       ),
                     ),
-                  ],
-                  const SizedBox(height: 22),
-                  LearningSectionHeader(
-                    icon: Icons.play_arrow_rounded,
-                    title: 'Continue Learning',
-                    action: 'My Learning',
-                    onAction: () =>
-                        _open(MyLearningScreen(repository: widget.repository)),
-                  ),
-                  const SizedBox(height: 10),
-                  if (continueItem.isNotEmpty)
-                    ContinueLearningCard(
-                      item: continueItem,
-                      loading: _resumingLessonUuid == _lessonUuid(continueItem),
-                      onContinue: () => _resumeLearning(continueItem),
+                    const SizedBox(height: 10),
+                    if (continueItem.isNotEmpty)
+                      ContinueLearningCard(
+                        item: continueItem,
+                        loading:
+                            _resumingLessonUuid == _lessonUuid(continueItem),
+                        onContinue: () => _resumeLearning(continueItem),
+                      ),
+                    if (continueItem.isEmpty && starter.isNotEmpty)
+                      ContinueLearningCard(
+                        item: starter,
+                        starting: true,
+                        onContinue: () => _openLessonFromItem(starter),
+                      ),
+                    if (continueItem.isEmpty && starter.isEmpty)
+                      LearningEmptyState(
+                        title: 'Start Your Learning Journey',
+                        message: isPremium
+                            ? 'Published lessons will appear here when available.'
+                            : 'No accessible free lessons are published yet.',
+                        action: 'Browse Courses',
+                        onAction: () => _open(
+                          SubjectsScreen(repository: widget.repository),
+                        ),
+                      ),
+                    const SizedBox(height: 18),
+                    LearningShortcutGrid(items: _shortcuts()),
+                    const SizedBox(height: 23),
+                    LearningSectionHeader(
+                      icon: Icons.menu_book_rounded,
+                      title: 'Free Lessons',
+                      action: 'View all',
+                      onAction: () => _open(
+                        SubjectsScreen(
+                          repository: widget.repository,
+                          initialAccess: 'FREE',
+                        ),
+                      ),
                     ),
-                  if (continueItem.isEmpty && starter.isNotEmpty)
-                    ContinueLearningCard(
-                      item: starter,
-                      starting: true,
-                      onContinue: () => _openLessonFromItem(starter),
-                    ),
-                  if (continueItem.isEmpty && starter.isEmpty)
-                    LearningEmptyState(
-                      title: 'Start Your Learning Journey',
-                      message: isPremium
-                          ? 'Published lessons will appear here when available.'
-                          : 'No accessible free lessons are published yet.',
-                      action: 'Browse Courses',
+                    const SizedBox(height: 10),
+                    if (freeLessons.isEmpty)
+                      const LearningEmptyState(
+                        title: 'No free lessons yet',
+                        message: 'Published free lessons will appear here.',
+                      )
+                    else
+                      SizedBox(
+                        height: 238,
+                        child: ListView.separated(
+                          key: const ValueKey('free-lessons-list'),
+                          scrollDirection: Axis.horizontal,
+                          itemCount: freeLessons.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 10),
+                          itemBuilder: (context, index) {
+                            final item = LearnRepository.map(
+                              freeLessons[index],
+                            );
+                            final uuid = _lessonUuid(item);
+                            final bookmarked =
+                                dashboard.bookmarked.contains(uuid) ||
+                                LearnRepository.flag(item['bookmarked']);
+                            return FreeLessonCard(
+                              item: item,
+                              bookmarked: bookmarked,
+                              onTap: () => _openLessonFromItem(item),
+                              onBookmark: () =>
+                                  _toggleBookmark(dashboard, uuid, bookmarked),
+                            );
+                          },
+                        ),
+                      ),
+                    const SizedBox(height: 23),
+                    LearningSectionHeader(
+                      icon: Icons.school_rounded,
+                      title: 'Featured Courses',
+                      action: 'All courses',
                       onAction: () =>
                           _open(SubjectsScreen(repository: widget.repository)),
                     ),
-                  const SizedBox(height: 18),
-                  LearningShortcutGrid(items: _shortcuts()),
-                  const SizedBox(height: 23),
-                  LearningSectionHeader(
-                    icon: Icons.menu_book_rounded,
-                    title: 'Free Lessons',
-                    action: 'View all',
-                    onAction: () => _open(
-                      SubjectsScreen(
-                        repository: widget.repository,
-                        initialAccess: 'FREE',
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  if (freeLessons.isEmpty)
-                    const LearningEmptyState(
-                      title: 'No free lessons yet',
-                      message: 'Published free lessons will appear here.',
-                    )
-                  else
-                    SizedBox(
-                      height: 238,
-                      child: ListView.separated(
-                        key: const ValueKey('free-lessons-list'),
-                        scrollDirection: Axis.horizontal,
-                        itemCount: freeLessons.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 10),
-                        itemBuilder: (context, index) {
-                          final item = LearnRepository.map(freeLessons[index]);
-                          final uuid = _lessonUuid(item);
-                          final bookmarked =
-                              dashboard.bookmarked.contains(uuid) ||
-                              LearnRepository.flag(item['bookmarked']);
-                          return FreeLessonCard(
-                            item: item,
-                            bookmarked: bookmarked,
-                            onTap: () => _openLessonFromItem(item),
-                            onBookmark: () =>
-                                _toggleBookmark(dashboard, uuid, bookmarked),
+                    const SizedBox(height: 10),
+                    if (featured.isEmpty)
+                      const LearningEmptyState(
+                        title: 'No featured courses',
+                        message: 'Featured published courses will appear here.',
+                      )
+                    else
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final cardWidth = constraints.maxWidth;
+                          return SizedBox(
+                            height: 310,
+                            child: ListView.separated(
+                              key: const ValueKey('featured-courses-list'),
+                              scrollDirection: Axis.horizontal,
+                              itemCount: featured.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(width: 10),
+                              itemBuilder: (context, index) {
+                                final course = LearnRepository.map(
+                                  featured[index],
+                                );
+                                return FeaturedCourseCard(
+                                  course: course,
+                                  width: cardWidth,
+                                  onTap: () => _open(
+                                    SubjectDetailsScreen(
+                                      repository: widget.repository,
+                                      courseUuid: LearnRepository.text(
+                                        course['uuid'],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                           );
                         },
                       ),
+                    const SizedBox(height: 18),
+                    LearningProgressCard(
+                      completed: LearnRepository.number(
+                        learning['completed_lessons'],
+                      ),
+                      total: LearnRepository.number(
+                        learning['accessible_published_lessons'],
+                      ),
+                      percent: LearnRepository.number(
+                        learning['completion_percent'],
+                      ),
+                      onTap: () => _open(
+                        LearningProgressScreen(repository: widget.repository),
+                      ),
                     ),
-                  const SizedBox(height: 23),
-                  LearningSectionHeader(
-                    icon: Icons.school_rounded,
-                    title: 'Featured Courses',
-                    action: 'All courses',
-                    onAction: () =>
-                        _open(SubjectsScreen(repository: widget.repository)),
-                  ),
-                  const SizedBox(height: 10),
-                  if (featured.isEmpty)
-                    const LearningEmptyState(
-                      title: 'No featured courses',
-                      message: 'Featured published courses will appear here.',
-                    )
-                  else
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final cardWidth = constraints.maxWidth;
-                        return SizedBox(
-                          height: 310,
-                          child: ListView.separated(
-                            key: const ValueKey('featured-courses-list'),
-                            scrollDirection: Axis.horizontal,
-                            itemCount: featured.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(width: 10),
-                            itemBuilder: (context, index) {
-                              final course = LearnRepository.map(
-                                featured[index],
-                              );
-                              return FeaturedCourseCard(
-                                course: course,
-                                width: cardWidth,
-                                onTap: () => _open(
-                                  SubjectDetailsScreen(
-                                    repository: widget.repository,
-                                    courseUuid: LearnRepository.text(
-                                      course['uuid'],
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        );
-                      },
-                    ),
-                  const SizedBox(height: 18),
-                  LearningProgressCard(
-                    completed: LearnRepository.number(
-                      learning['completed_lessons'],
-                    ),
-                    total: LearnRepository.number(
-                      learning['accessible_published_lessons'],
-                    ),
-                    percent: LearnRepository.number(
-                      learning['completion_percent'],
-                    ),
-                    onTap: () => _open(
-                      LearningProgressScreen(repository: widget.repository),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              Positioned.fill(child: _buildTradingBrainButton()),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: _robotDockHeight,
+                child: _buildTradingBrainButton(),
+              ),
             ],
           ),
         ),
@@ -302,7 +296,7 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
   );
 
   Widget _buildTradingBrainButton() {
-    const size = 64.0;
+    const size = 56.0;
     const margin = 12.0;
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -320,36 +314,25 @@ class _LearnHomeScreenState extends State<LearnHomeScreen> {
             Positioned(
               left: position.dx,
               top: position.dy,
-              child: GestureDetector(
-                key: const ValueKey('learn-trading-brain-bubble'),
-                onPanUpdate: (event) => setState(() {
-                  _robotPosition = clamp(
-                    (_robotPosition ?? position) + event.delta,
-                  );
-                }),
-                child: Tooltip(
-                  message: 'Ask to Trading BRAIN',
-                  child: Material(
-                    color: context.palette.surfaceRaised,
-                    shape: CircleBorder(
-                      side: BorderSide(color: context.palette.gold),
-                    ),
-                    elevation: TradeXStyle.cardElevation,
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => _open(
-                        AskTradeXAiScreen(repository: widget.repository),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(5),
-                        child: Image.asset(
-                          _tradingBrainRobotAsset,
-                          width: size - 10,
-                          height: size - 10,
-                          fit: BoxFit.contain,
-                          excludeFromSemantics: true,
-                        ),
-                      ),
+              child: Tooltip(
+                message: 'Ask to Trading BRAIN',
+                child: Semantics(
+                  button: true,
+                  child: GestureDetector(
+                    key: const ValueKey('learn-trading-brain-robot'),
+                    onPanUpdate: (event) => setState(() {
+                      _robotPosition = clamp(
+                        (_robotPosition ?? position) + event.delta,
+                      );
+                    }),
+                    onTap: () =>
+                        _open(AskTradeXAiScreen(repository: widget.repository)),
+                    child: Image.asset(
+                      _tradingBrainRobotAsset,
+                      width: size,
+                      height: size,
+                      fit: BoxFit.contain,
+                      excludeFromSemantics: true,
                     ),
                   ),
                 ),

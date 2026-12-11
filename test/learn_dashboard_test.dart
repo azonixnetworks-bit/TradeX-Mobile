@@ -36,8 +36,8 @@ void main() {
                 child: FeaturedCourseCard(
                   course: const {
                     'title': 'Featured course example',
-                    'short_description': 'Course description example',
-                    'lesson_count': 4,
+                    'short_description': 'Course **description** example',
+                    'lesson_count': 1,
                   },
                   width: 320,
                   onTap: () {},
@@ -53,7 +53,7 @@ void main() {
       'Published free lessons will appear here.',
       'Featured course example',
       'Course description example',
-      '4 lessons',
+      '1 lesson',
     ]) {
       expect(tester.widget<Text>(find.text(label)).style?.color, Colors.white);
     }
@@ -205,54 +205,65 @@ void main() {
     expect(find.text('Will be available soon.'), findsOneWidget);
   });
 
-  testWidgets('premium learn dashboard renders authenticated API data', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final api = _LearnApiClient();
+  for (final theme in [TradeXTheme.light, TradeXTheme.dark]) {
+    testWidgets(
+      'premium learn dashboard renders authenticated API data in ${theme.brightness}',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final api = _LearnApiClient();
 
-    await tester.pumpWidget(_subject(api));
-    await tester.pumpAndSettle();
+        await tester.pumpWidget(_subject(api, theme: theme));
+        await tester.pumpAndSettle();
 
-    expect(find.text('Learn.'), findsOneWidget);
-    expect(find.text('Market Structure Mastery'), findsOneWidget);
-    expect(find.text('60%'), findsOneWidget);
-    for (final label in const ['Courses', 'Progress', 'Assignments', 'Saved']) {
-      expect(find.text(label), findsOneWidget);
-    }
-    expect(find.text('Ask to Trading BRAIN'), findsNothing);
-    final robot = find.byKey(const ValueKey('learn-trading-brain-bubble'));
-    final initialPosition = tester.getTopLeft(robot);
-    await tester.drag(robot, const Offset(-75, -100));
-    await tester.pumpAndSettle();
-    expect(tester.getTopLeft(robot).dx, lessThan(initialPosition.dx));
-    expect(tester.getTopLeft(robot).dy, lessThan(initialPosition.dy));
-    expect(find.text('Settings'), findsNothing);
-    expect(find.byType(BottomNavigationBar), findsNothing);
+        expect(find.text('Learn.'), findsOneWidget);
+        expect(find.text('Market Structure Mastery'), findsOneWidget);
+        expect(find.text('60%'), findsOneWidget);
+        for (final label in const [
+          'Courses',
+          'Progress',
+          'Assignments',
+          'Saved',
+        ]) {
+          expect(find.text(label), findsOneWidget);
+        }
+        expect(find.text('Ask to Trading BRAIN'), findsNothing);
+        final robot = find.byKey(const ValueKey('learn-trading-brain-robot'));
+        expect(tester.widget<GestureDetector>(robot).child, isA<Image>());
+        final initialPosition = tester.getTopLeft(robot);
+        await tester.drag(robot, const Offset(-75, -100));
+        await tester.pumpAndSettle();
+        expect(tester.getTopLeft(robot).dx, lessThan(initialPosition.dx));
+        expect(tester.getTopLeft(robot).dy, lessThan(initialPosition.dy));
+        expect(find.text('Settings'), findsNothing);
+        expect(find.byType(BottomNavigationBar), findsNothing);
 
-    final scrollable = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('overall-learning-progress')),
-      450,
-      scrollable: scrollable,
+        final scrollable = find.byType(Scrollable).first;
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('overall-learning-progress')),
+          450,
+          scrollable: scrollable,
+        );
+        expect(find.text('Free Price Action Lesson'), findsOneWidget);
+        expect(find.text('Featured Trading Course'), findsOneWidget);
+        final featuredList = find.byKey(
+          const ValueKey('featured-courses-list'),
+        );
+        final featuredCard = find.byKey(
+          const ValueKey('featured-course-course-featured'),
+        );
+        expect(
+          tester.getSize(featuredCard).width,
+          closeTo(tester.getSize(featuredList).width, .01),
+        );
+        expect(find.text('35%'), findsOneWidget);
+        expect(find.text('7 of 20 lessons completed'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
     );
-    expect(find.text('Free Price Action Lesson'), findsOneWidget);
-    expect(find.text('Featured Trading Course'), findsOneWidget);
-    final featuredList = find.byKey(const ValueKey('featured-courses-list'));
-    final featuredCard = find.byKey(
-      const ValueKey('featured-course-course-featured'),
-    );
-    expect(
-      tester.getSize(featuredCard).width,
-      closeTo(tester.getSize(featuredList).width, .01),
-    );
-    expect(find.text('35%'), findsOneWidget);
-    expect(find.text('7 of 20 lessons completed'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  }
 
   testWidgets('premium access shows one secure customer-facing product card', (
     tester,
@@ -707,8 +718,8 @@ void main() {
   });
 }
 
-Widget _subject(_LearnApiClient api) => MaterialApp(
-  theme: TradeXTheme.dark,
+Widget _subject(_LearnApiClient api, {ThemeData? theme}) => MaterialApp(
+  theme: theme ?? TradeXTheme.dark,
   home: Scaffold(body: LearnHomeScreen(repository: LearnRepository(api))),
 );
 

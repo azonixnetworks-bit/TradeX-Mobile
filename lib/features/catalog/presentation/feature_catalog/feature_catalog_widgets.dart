@@ -259,7 +259,7 @@ class _ObjectPanel extends StatelessWidget {
   }
 }
 
-class _TradingRoutineView extends StatelessWidget {
+class _TradingRoutineView extends StatefulWidget {
   const _TradingRoutineView({
     required this.payload,
     required this.apiClient,
@@ -271,13 +271,25 @@ class _TradingRoutineView extends StatelessWidget {
   final VoidCallback onEnabled;
 
   @override
+  State<_TradingRoutineView> createState() => _TradingRoutineViewState();
+}
+
+class _TradingRoutineViewState extends State<_TradingRoutineView> {
+  bool _editing = false;
+
+  @override
   Widget build(BuildContext context) {
+    final payload = widget.payload;
     final preference = payload['preference'];
-    if (preference is Map && preference['enabled'] != true) {
+    if (_editing || (preference is Map && preference['enabled'] != true)) {
       return _TradingRoutineSetup(
         payload: payload,
-        apiClient: apiClient,
-        onSaved: onEnabled,
+        apiClient: widget.apiClient,
+        onSaved: () {
+          setState(() => _editing = false);
+          widget.onEnabled();
+        },
+        onCancel: _editing ? () => setState(() => _editing = false) : null,
       );
     }
     final sections = _routineSections(payload);
@@ -314,6 +326,14 @@ class _TradingRoutineView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (preference is Map && preference['enabled'] == true) ...[
+          OutlinedButton.icon(
+            onPressed: () => setState(() => _editing = true),
+            icon: const Icon(Icons.edit_outlined),
+            label: const Text('Edit routine'),
+          ),
+          const SizedBox(height: TradeXSpacing.sm),
+        ],
         Text(
           'Follow your saved daily process with discipline and consistency.',
           style: TextStyle(color: context.palette.secondaryText, height: 1.35),
@@ -409,11 +429,13 @@ class _TradingRoutineSetup extends StatefulWidget {
     required this.payload,
     required this.apiClient,
     required this.onSaved,
+    this.onCancel,
   });
 
   final Map<String, dynamic> payload;
   final ApiGateway apiClient;
   final VoidCallback onSaved;
+  final VoidCallback? onCancel;
 
   @override
   State<_TradingRoutineSetup> createState() => _TradingRoutineSetupState();
@@ -488,7 +510,9 @@ class _TradingRoutineSetupState extends State<_TradingRoutineSetup> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Set your risk limits and daily process once. TradeX will generate today’s discipline plan from these settings.',
+          widget.onCancel != null
+              ? 'Customize your saved schedule, risk limits, markets and sessions.'
+              : 'Set your risk limits and daily process once. TradeX will generate today’s discipline plan from these settings.',
           style: TextStyle(color: context.palette.secondaryText, height: 1.4),
         ),
         const SizedBox(height: TradeXSpacing.md),
@@ -609,8 +633,17 @@ class _TradingRoutineSetupState extends State<_TradingRoutineSetup> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.check_circle_outline_rounded),
-          label: const Text('Enable Daily Trading Routine'),
+          label: Text(
+            widget.onCancel == null
+                ? 'Enable Daily Trading Routine'
+                : 'Save changes',
+          ),
         ),
+        if (widget.onCancel != null)
+          TextButton(
+            onPressed: _saving ? null : widget.onCancel,
+            child: const Text('Cancel'),
+          ),
         const SizedBox(height: TradeXSpacing.sm),
         Text(
           'This is a discipline and risk-planning tool. It does not provide trade signals or guarantee results.',
@@ -718,9 +751,9 @@ class _TradingRoutineSetupState extends State<_TradingRoutineSetup> {
         'pre_market_checklist': _strings(_preference['pre_market_checklist']),
         'no_trade_rules': _strings(_preference['no_trade_rules']),
         'focus_statement': _focus.text.trim(),
-        'whatsapp_pdf_enabled': false,
+        'whatsapp_pdf_enabled': _preference['whatsapp_pdf_enabled'] == true,
       });
-      widget.onSaved();
+      if (mounted) widget.onSaved();
     } catch (error) {
       _message(userFacingErrorMessage(error));
     } finally {

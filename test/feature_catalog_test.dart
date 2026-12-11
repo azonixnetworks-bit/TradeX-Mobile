@@ -14,6 +14,38 @@ import 'package:tradex_mobile/features/catalog/presentation/secure_workflow_scre
 import 'package:tradex_mobile/features/market/presentation/crypto_market_screen.dart';
 
 void main() {
+  testWidgets('saved trading routine can be edited using existing routes', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(480, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final api = _RoutineCatalogApiClient();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.dark,
+        home: TradeXFeatureScreen(
+          apiClient: api,
+          spec: featureById('trading-routine'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit routine'));
+    await tester.pumpAndSettle();
+    final balance = find.widgetWithText(TextFormField, 'Planning balance');
+    expect(tester.widget<TextFormField>(balance).controller!.text, '12345');
+    await tester.enterText(balance, '15000');
+    final save = find.text('Save changes');
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(api.saved?['planning_balance'], 15000);
+    expect(api.saved?['markets'], ['CRYPTO']);
+    expect(api.saved?['whatsapp_pdf_enabled'], true);
+    expect(find.text('Edit routine'), findsOneWidget);
+  });
+
   test('technical API errors are hidden but actionable messages are kept', () {
     const messages = [
       r'No query results for model [App\Models\User].',
@@ -604,5 +636,43 @@ class _LegacyManualCatalogApiClient extends _CatalogApiClient {
       };
     }
     return super.getJson(path);
+  }
+}
+
+class _RoutineCatalogApiClient extends _CatalogApiClient {
+  Map<String, dynamic>? saved;
+
+  @override
+  Future<Map<String, dynamic>> getJson(String path) async {
+    if (path == '/api/v1/trading-routine/today') {
+      return {
+        'data': {'plan_date': '2026-12-11'},
+      };
+    }
+    expect(path, '/api/v1/trading-routine');
+    return {
+      'data': {
+        'preference':
+            saved ??
+            {
+              'enabled': true,
+              'planning_balance': 12345,
+              'markets': ['CRYPTO'],
+              'sessions': ['LONDON'],
+              'focus_statement': 'Follow the plan',
+              'whatsapp_pdf_enabled': true,
+            },
+      },
+    };
+  }
+
+  @override
+  Future<Map<String, dynamic>> putJson(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    expect(path, '/api/v1/trading-routine/preferences');
+    saved = body;
+    return {};
   }
 }

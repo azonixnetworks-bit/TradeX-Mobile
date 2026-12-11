@@ -210,6 +210,40 @@ class _ProfileTabState extends State<_ProfileTab> {
       onTap: null,
     ),
     _MenuRow(
+      icon: Icons.volume_up_outlined,
+      title: 'No Trade Zone Sound',
+      subtitle: 'Sonar alert and preview',
+      onTap: () async {
+        final enabled = await NoTradeZoneSound.isEnabled();
+        if (!mounted) return;
+        final selection = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('No Trade Zone Sound'),
+            content: Text(
+              enabled ? 'Current sound: Sonar' : 'Current sound: Off',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () =>
+                    NoTradeZoneSound.play(ended: false, preview: true),
+                child: const Text('Preview sonar'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('Off'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('Sonar'),
+              ),
+            ],
+          ),
+        );
+        if (selection != null) await NoTradeZoneSound.setEnabled(selection);
+      },
+    ),
+    _MenuRow(
       icon: Icons.brightness_6_rounded,
       title: 'Appearance',
       subtitle: 'System, Light or Dark theme',

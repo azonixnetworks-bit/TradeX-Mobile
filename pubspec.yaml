@@ -54,6 +54,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/alert_sounds/
     - assets/branding/
     - assets/auth_ui/shared/
     - assets/auth_ui/splash/

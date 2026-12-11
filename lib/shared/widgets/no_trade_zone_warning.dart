@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'no_trade_zone_sound.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/tradex_colors.dart';
@@ -13,11 +15,13 @@ class NoTradeZoneWarningBanner extends StatefulWidget {
     required this.source,
     this.applicableSymbolsOrCurrencies = const <String>[],
     this.activeOnly = false,
+    this.playSound = false,
   });
 
   final NoTradeWarningSource source;
   final Iterable<String> applicableSymbolsOrCurrencies;
   final bool activeOnly;
+  final bool playSound;
 
   @override
   State<NoTradeZoneWarningBanner> createState() =>
@@ -33,6 +37,7 @@ class _NoTradeZoneWarningBannerState extends State<NoTradeZoneWarningBanner>
   Timer? _refreshTimer;
   DateTime _now = DateTime.now();
   bool _loading = false;
+  DateTime? _audibleWindowEnd;
 
   @override
   void initState() {
@@ -97,6 +102,23 @@ class _NoTradeZoneWarningBannerState extends State<NoTradeZoneWarningBanner>
       _now,
       applicableSymbolsOrCurrencies: widget.applicableSymbolsOrCurrencies,
     );
+    if (widget.playSound &&
+        TickerMode.valuesOf(context).enabled &&
+        (ModalRoute.of(context)?.isCurrent ?? true) &&
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      final active = evaluation.phase == NoTradeWarningPhase.active;
+      final previousEnd = _audibleWindowEnd;
+      if (active) {
+        _audibleWindowEnd = evaluation.windowEndsAtUtc;
+        if (previousEnd == null) unawaited(NoTradeZoneSound.play(ended: false));
+      } else if (previousEnd != null && !_now.isBefore(previousEnd)) {
+        _audibleWindowEnd = null;
+        if (evaluation.phase == NoTradeWarningPhase.ended &&
+            evaluation.windowEndsAtUtc == previousEnd) {
+          unawaited(NoTradeZoneSound.play(ended: true));
+        }
+      }
+    }
     final visible =
         evaluation.isVisible &&
         (!widget.activeOnly || evaluation.phase == NoTradeWarningPhase.active);

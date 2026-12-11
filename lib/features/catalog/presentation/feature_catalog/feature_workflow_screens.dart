@@ -59,7 +59,13 @@ class _TradeXFeatureScreenState extends State<TradeXFeatureScreen>
     final data = _dataMap(preferences);
     final preference = data['preference'];
     if (preference is Map && preference['enabled'] == true) {
-      return widget.apiClient.getJson('/api/v1/trading-routine/today');
+      final today = await widget.apiClient.getJson(
+        '/api/v1/trading-routine/today',
+      );
+      return {
+        ...today,
+        'data': {..._dataMap(today), 'preference': preference},
+      };
     }
     return preferences;
   }

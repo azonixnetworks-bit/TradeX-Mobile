@@ -235,7 +235,7 @@ class LessonProgressIndicator extends StatelessWidget {
               value: safe / 100,
               minHeight: 8,
               color: learnGold,
-              backgroundColor: learnBorder.withValues(alpha: .48),
+              backgroundColor: context.palette.borderStrong,
             ),
           ),
         ),
@@ -691,8 +691,8 @@ class FeaturedCourseCard extends StatelessWidget {
             ),
             if (description.isNotEmpty) ...[
               const SizedBox(height: 5),
-              Text(
-                description,
+              Text.rich(
+                _featuredDescription(description),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -712,7 +712,9 @@ class FeaturedCourseCard extends StatelessWidget {
                 if (lessonCount > 0)
                   _CourseMeta(
                     icon: Icons.play_circle_outline_rounded,
-                    label: '$lessonCount lessons',
+                    label: lessonCount == 1
+                        ? '1 lesson'
+                        : '$lessonCount lessons',
                   ),
                 if (duration > 0)
                   _CourseMeta(
@@ -733,6 +735,24 @@ class FeaturedCourseCard extends StatelessWidget {
       ),
     );
   }
+}
+
+TextSpan _featuredDescription(String description) {
+  final emphasis = RegExp(r'\*\*([^*]+)\*\*|__([^_]+)__');
+  final spans = <TextSpan>[];
+  var offset = 0;
+  for (final match in emphasis.allMatches(description)) {
+    spans.add(TextSpan(text: description.substring(offset, match.start)));
+    spans.add(
+      TextSpan(
+        text: match[1] ?? match[2],
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
+    );
+    offset = match.end;
+  }
+  spans.add(TextSpan(text: description.substring(offset)));
+  return TextSpan(children: spans);
 }
 
 class LearningProgressCard extends StatelessWidget {
@@ -784,11 +804,11 @@ class LearningProgressCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Overall Learning Progress',
                         style: TextStyle(
-                          color: learnText,
+                          color: context.palette.primaryText,
                           fontSize: TradeXTypography.titleMedium,
                           fontWeight: TradeXTypography.black,
                         ),
@@ -811,9 +831,9 @@ class LearningProgressCard extends StatelessWidget {
                 Text(
                   safeTotal == 0
                       ? 'No accessible lessons are available yet.'
-                      : '$safeCompleted of $safeTotal lessons completed',
-                  style: const TextStyle(
-                    color: learnMuted,
+                      : '$safeCompleted of $safeTotal ${safeTotal == 1 ? 'lesson' : 'lessons'} completed',
+                  style: TextStyle(
+                    color: context.palette.secondaryText,
                     fontSize: 11.5 * TradeXTypography.scale,
                   ),
                 ),

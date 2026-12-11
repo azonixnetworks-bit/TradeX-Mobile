@@ -54,6 +54,7 @@ class _HomeContent extends StatelessWidget {
                   NoTradeZoneWarningBanner(
                     source: warningSource,
                     activeOnly: true,
+                    playSound: true,
                   ),
                   _HomeInstrumentSearch(
                     api: apiClient,

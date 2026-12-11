@@ -1,3 +1,4 @@
+import AVFoundation
 import Flutter
 import LocalAuthentication
 import Security
@@ -6,6 +7,8 @@ import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private var sonarPlayer: AVAudioPlayer?
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -24,6 +27,30 @@ import UserNotifications
     )
     channel.setMethodCallHandler { [weak self] call, result in
       self?.handleDeviceCredential(call: call, result: result)
+    }
+    let sonarChannel = FlutterMethodChannel(
+      name: "com.azonixnetworks.tradex_mobile/no_trade_sound",
+      binaryMessenger: registrar.messenger()
+    )
+    sonarChannel.setMethodCallHandler { [weak self] call, result in
+      guard call.method == "play", let cue = call.arguments as? String,
+            cue == "start" || cue == "end" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      let key = registrar.lookupKey(forAsset: "assets/alert_sounds/sonar_\(cue).wav")
+      do {
+        guard let url = Bundle.main.url(forResource: key, withExtension: nil) else {
+          result(FlutterError(code: "SONAR_ASSET", message: nil, details: nil))
+          return
+        }
+        self?.sonarPlayer?.stop()
+        self?.sonarPlayer = try AVAudioPlayer(contentsOf: url)
+        self?.sonarPlayer?.play()
+        result(nil)
+      } catch {
+        result(FlutterError(code: "SONAR_PLAYBACK", message: nil, details: nil))
+      }
     }
     let notificationChannel = FlutterMethodChannel(
       name: "com.azonixnetworks.tradex_mobile/notifications",

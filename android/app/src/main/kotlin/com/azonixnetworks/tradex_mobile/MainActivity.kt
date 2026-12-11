@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.media.MediaPlayer
 import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -17,6 +18,7 @@ import java.security.Signature
 import java.security.spec.ECGenParameterSpec
 
 class MainActivity : FlutterFragmentActivity() {
+    private var sonarPlayer: MediaPlayer? = null
     private val channelName = "com.azonixnetworks.tradex_mobile/device_credential"
     private val lifecycleChannelName = "com.azonixnetworks.tradex_mobile/app_lifecycle"
     private val notificationsChannelName = "com.azonixnetworks.tradex_mobile/notifications"
@@ -25,6 +27,12 @@ class MainActivity : FlutterFragmentActivity() {
     private val aliasPrefix = "tradex.quick.login."
     private var notificationPermissionResult: MethodChannel.Result? = null
 
+    override fun onDestroy() {
+        sonarPlayer?.release()
+        sonarPlayer = null
+        super.onDestroy()
+    }
+
     override fun provideFlutterEngine(context: Context): FlutterEngine =
         TradeXApplication.getOrCreateFlutterEngine(context)
 
@@ -32,6 +40,41 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.azonixnetworks.tradex_mobile/no_trade_sound"
+        ).setMethodCallHandler { call, result ->
+            val cue = call.arguments as? String
+            if (call.method != "play" || (cue != "start" && cue != "end")) {
+                result.notImplemented()
+            } else {
+                sonarPlayer?.release()
+                sonarPlayer = null
+                val player = MediaPlayer()
+                try {
+                    assets.openFd("flutter_assets/assets/alert_sounds/sonar_$cue.wav").use { fd ->
+                        player.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
+                    }
+                    sonarPlayer = player
+                    player.setOnCompletionListener {
+                        if (sonarPlayer === it) sonarPlayer = null
+                        it.release()
+                    }
+                    player.setOnPreparedListener { it.start() }
+                    player.setOnErrorListener { failed, _, _ ->
+                        if (sonarPlayer === failed) sonarPlayer = null
+                        failed.release()
+                        true
+                    }
+                    player.prepareAsync()
+                    result.success(null)
+                } catch (error: Exception) {
+                    sonarPlayer = null
+                    player.release()
+                    result.error("SONAR_PLAYBACK", error.message, null)
+                }
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 try {
