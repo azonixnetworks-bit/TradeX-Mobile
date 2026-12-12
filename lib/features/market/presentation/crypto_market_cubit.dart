@@ -117,6 +117,8 @@ class CryptoMarketCubit extends Cubit<CryptoMarketState> {
             summary: primaryUpdate?.summary,
             assets: refreshedAssets,
             bubbleAssets: primaryUpdate?.assets,
+            moverAssets: primaryUpdate?.marketAssets,
+            moverSegment: primaryUpdate == null ? null : state.segment,
             topAssets: refreshedTopAssets,
             generatedAt: primaryUpdate?.generatedAt,
             stale: primaryUpdate?.stale,
@@ -288,6 +290,8 @@ class CryptoMarketCubit extends Cubit<CryptoMarketState> {
       stale: next.stale,
       pagination: next.pagination,
       partialData: next.partialData,
+      moverAssets: next.moverAssets,
+      moverSegment: next.moverSegment,
     );
   }
 }

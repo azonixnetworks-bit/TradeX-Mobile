@@ -7,11 +7,6 @@ import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.dart.DartExecutor
 
 class TradeXApplication : Application() {
-    override fun onCreate() {
-        super.onCreate()
-        getOrCreateFlutterEngine(this)
-    }
-
     companion object {
         private const val engineId = "tradex_primary_engine"
 

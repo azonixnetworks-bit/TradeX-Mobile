@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/network/tradex_api_client.dart';
 import '../../domain/entities/notification_entities.dart';
 import '../../domain/repositories/notification_repository.dart';
+import '../datasources/android_push_alert_registration.dart';
 
 class NotificationRepositoryImpl implements NotificationDataSource {
   NotificationRepositoryImpl(this._apiClient);
@@ -82,6 +83,11 @@ class NotificationRepositoryImpl implements NotificationDataSource {
       store.setBool(_key('learning'), value.learning),
       store.setBool(_key('affiliate'), value.affiliate),
       store.setBool(_key('support'), value.support),
+      AndroidPushAlertRegistration.saveAlertPreferences({
+        'trade_ideas': value.tradeIdeas,
+        'economic_news': value.economicNews,
+        'affiliate': value.affiliate,
+      }),
     ]);
   }
 

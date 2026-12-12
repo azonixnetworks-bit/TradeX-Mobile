@@ -37,6 +37,59 @@ Finder _marketVerticalScroll() => find
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets('summary cards open the matching paginated mover instruments', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(425, 850));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    SharedPreferences.setMockInitialValues({});
+    final store = SecureSessionStore();
+    final api = _CryptoApiClient(
+      store,
+      DeviceIdentity(store),
+      moverPages: [
+        [_CryptoApiClient.asset(symbol: 'UPUSDT', changePercent: 4)],
+        [
+          _CryptoApiClient.asset(symbol: 'DOWNUSDT', changePercent: -3),
+          _CryptoApiClient.asset(symbol: 'FLATUSDT', changePercent: 0),
+        ],
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TradeXTheme.light,
+        home: CryptoMarketScreen(
+          dependencies: _dependencies(api),
+          enableDirectBubbleStream: false,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    await tester.tap(find.byKey(const ValueKey('crypto-market-gainers')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('24h Gainers'), findsOneWidget);
+    expect(find.text('UPUSDT'), findsOneWidget);
+    expect(find.text('DOWNUSDT'), findsNothing);
+    expect(find.text('FLATUSDT'), findsNothing);
+    expect(api.lastBubbleRequestPath, contains('page=2'));
+    await tester.pageBack();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const ValueKey('crypto-market-losers')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('24h Losers'), findsOneWidget);
+    expect(find.text('DOWNUSDT'), findsOneWidget);
+    expect(find.text('UPUSDT'), findsNothing);
+    expect(find.text('FLATUSDT'), findsNothing);
+    expect(api.lastBubbleRequestPath, contains('bubble_mode=LOSERS'));
+  });
+
   for (final theme in [TradeXTheme.light, TradeXTheme.dark]) {
     testWidgets('market tabs and Deriv groups work in ${theme.brightness}', (
       tester,
@@ -765,12 +818,14 @@ class _CryptoApiClient extends TradeXApiClient {
     this.failBubbles = false,
     this.bubbleAssets,
     this.loserBubbleAssets,
+    this.moverPages,
     this.pagedCatalog = false,
   });
 
   final bool failBubbles;
   final List<Map<String, dynamic>>? bubbleAssets;
   final List<Map<String, dynamic>>? loserBubbleAssets;
+  final List<List<Map<String, dynamic>>>? moverPages;
   final forexCatalogPages = <int>[];
   bool failStockQuotes = false;
   int stockQuoteAttempts = 0;
@@ -854,6 +909,21 @@ class _CryptoApiClient extends TradeXApiClient {
       bubbleRequestCount++;
       lastBubbleRequestPath = path;
       if (failBubbles) throw StateError('Route not deployed');
+      final page = int.tryParse(Uri.parse(path).queryParameters['page'] ?? '');
+      final pages = moverPages;
+      if (page != null && pages != null) {
+        return {
+          'data': {
+            'summary': {'gainers': 1, 'losers': 1},
+            'assets': pages[page - 1],
+            'pagination': {
+              'current_page': page,
+              'last_page': pages.length,
+              'has_more': page < pages.length,
+            },
+          },
+        };
+      }
       final selectedBubbles = path.contains('bubble_mode=LOSERS')
           ? loserBubbleAssets ??
                 [

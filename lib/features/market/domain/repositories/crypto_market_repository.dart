@@ -17,6 +17,10 @@ abstract interface class CryptoMarketRepositoryContract {
     required String segment,
     CryptoBubbleMode mode = CryptoBubbleMode.gainers,
   });
+  Future<List<CryptoAsset>> loadMoverInstruments({
+    required String segment,
+    required CryptoBubbleMode mode,
+  });
   Future<List<CryptoAsset>> loadWatchlist({
     required String segment,
     required List<String> symbols,

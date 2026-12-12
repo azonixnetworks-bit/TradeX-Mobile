@@ -1,5 +1,3 @@
-import '../../trade_ideas/presentation/trade_idea_details_screen.dart';
-
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -12,6 +10,7 @@ import '../../../core/market_assets/screener_instrument_avatar.dart';
 import '../../../core/theme/tradex_colors.dart';
 import '../../../core/theme/tradex_design_system.dart';
 import '../../home/domain/trade_ideas_repository.dart';
+import '../../trade_ideas/trade_ideas.dart';
 import '../domain/entities/crypto_market_entities.dart';
 import '../domain/entities/market_screener_entities.dart';
 import '../domain/repositories/crypto_market_repository.dart';
@@ -26,5 +25,6 @@ part 'crypto_market/crypto_market_state.dart';
 part 'crypto_market/crypto_market_summary_widgets.dart';
 part 'crypto_market/crypto_trade_ideas_widgets.dart';
 part 'crypto_market/crypto_coin_list_widgets.dart';
+part 'crypto_market/crypto_movers_screen.dart';
 part 'crypto_market/crypto_market_shared_widgets.dart';
 part 'crypto_market/multi_market_screener_widgets.dart';

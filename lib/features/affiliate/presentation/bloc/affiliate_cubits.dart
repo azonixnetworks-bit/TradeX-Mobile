@@ -29,23 +29,34 @@ class AffiliateLoadState {
 }
 
 class AffiliateLoadCubit extends Cubit<AffiliateLoadState> {
-  AffiliateLoadCubit(this._loader) : super(const AffiliateLoadState());
+  AffiliateLoadCubit(this._loader, {Stream<JsonMap>? updates})
+    : super(const AffiliateLoadState()) {
+    _updates = updates?.listen((data) {
+      _version++;
+      if (!isClosed) emit(_loaded(data));
+    });
+  }
 
   final Future<JsonMap> Function() _loader;
+  StreamSubscription<JsonMap>? _updates;
+  int _version = 0;
+
+  static AffiliateLoadState _loaded(JsonMap data) => AffiliateLoadState(
+    status: data.isEmpty
+        ? AffiliateLoadStatus.empty
+        : AffiliateLoadStatus.ready,
+    data: data,
+  );
 
   Future<void> load() async {
+    if (isClosed) return;
+    final version = ++_version;
     emit(state.copyWith(status: AffiliateLoadStatus.loading));
     try {
       final data = await _loader();
-      emit(
-        AffiliateLoadState(
-          status: data.isEmpty
-              ? AffiliateLoadStatus.empty
-              : AffiliateLoadStatus.ready,
-          data: data,
-        ),
-      );
+      if (!isClosed && version == _version) emit(_loaded(data));
     } on AffiliateException catch (error) {
+      if (isClosed || version != _version) return;
       emit(
         AffiliateLoadState(
           status:
@@ -57,6 +68,7 @@ class AffiliateLoadCubit extends Cubit<AffiliateLoadState> {
         ),
       );
     } catch (_) {
+      if (isClosed || version != _version) return;
       emit(
         const AffiliateLoadState(
           status: AffiliateLoadStatus.failure,
@@ -64,6 +76,12 @@ class AffiliateLoadCubit extends Cubit<AffiliateLoadState> {
         ),
       );
     }
+  }
+
+  @override
+  Future<void> close() async {
+    await _updates?.cancel();
+    await super.close();
   }
 }
 

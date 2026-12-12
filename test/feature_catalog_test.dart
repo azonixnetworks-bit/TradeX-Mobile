@@ -30,6 +30,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byType(AppBar)).dy, greaterThanOrEqualTo(24));
     await tester.tap(find.text('Edit routine'));
     await tester.pumpAndSettle();
     final balance = find.widgetWithText(TextFormField, 'Planning balance');
@@ -170,9 +171,14 @@ void main() {
     );
 
     await tester.tap(find.text('Open screener'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.byType(CryptoMarketScreen), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('market-screener-categories')).hitTestable(),
+      findsOneWidget,
+    );
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

@@ -87,35 +87,22 @@ bool _matchesInstrumentTypo(String query, String term, int limit) {
       .any((distance) => distance <= limit);
 }
 
-Future<List<_InstrumentSearchEntry>> _loadEquitySearchEntries() async {
-  final payload = await rootBundle.load(
-    'assets/market_assets/equity_listings.json',
-  );
-  final listings =
-      (jsonDecode(
-            utf8.decode(
-              payload.buffer.asUint8List(
-                payload.offsetInBytes,
-                payload.lengthInBytes,
-              ),
-            ),
-          ) as Map<String, dynamic>)['listings']
-          as List;
-  return [
-    for (final row in listings.cast<List>())
-      _InstrumentSearchEntry((
-        ('STOCKS', row[0] == 'CSE' ? 'SRI_LANKA' : 'INDIA'),
-        _referenceInstrument(
-          exchange: row[0] as String,
-          symbol: row[1] as String,
-          name: row[1] == 'PKME.N0000'
-              ? 'PickMe (${row[2]})'
-              : row[2] as String,
-          currency: row[0] == 'CSE' ? 'LKR' : 'INR',
-        ),
-      ), (row[3] as List).cast<String>()),
-  ];
-}
+List<_InstrumentSearchEntry> _equitySearchEntries(
+  List<EquityListing> listings,
+) => [
+  for (final listing in listings)
+    _InstrumentSearchEntry((
+      ('STOCKS', listing.exchange == 'CSE' ? 'SRI_LANKA' : 'INDIA'),
+      _referenceInstrument(
+        exchange: listing.exchange,
+        symbol: listing.symbol,
+        name: listing.symbol == 'PKME.N0000'
+            ? 'PickMe (${listing.name})'
+            : listing.name,
+        currency: listing.exchange == 'CSE' ? 'LKR' : 'INR',
+      ),
+    ), listing.aliases),
+];
 
 String _instrumentResultKey(_InstrumentResult result) {
   final (market, quote) = result;

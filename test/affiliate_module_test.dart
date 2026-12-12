@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,32 @@ import 'package:tradex_mobile/features/affiliate/presentation/bloc/affiliate_cub
 import 'package:tradex_mobile/features/affiliate/presentation/services/affiliate_share_card_service.dart';
 
 void main() {
+  test(
+    'referral sync replaces an older in-flight Affiliate dashboard load',
+    () async {
+      final request = Completer<JsonMap>();
+      final updates = StreamController<JsonMap>(sync: true);
+      final cubit = AffiliateLoadCubit(
+        () => request.future,
+        updates: updates.stream,
+      );
+      final loading = cubit.load();
+      final latest = <String, dynamic>{
+        'referral': {'direct_referrals_count': 2},
+      };
+      updates.add(latest);
+      request.complete({
+        'referral': {'direct_referrals_count': 1},
+      });
+      await loading;
+
+      expect(cubit.state.status, AffiliateLoadStatus.ready);
+      expect(cubit.state.data, latest);
+      await cubit.close();
+      await updates.close();
+    },
+  );
+
   Widget host(Widget child, {Size size = const Size(390, 844)}) {
     return MediaQuery(
       data: MediaQueryData(size: size),

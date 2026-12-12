@@ -24,6 +24,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
   late final List<Widget?> _tabPages;
   double _horizontalDragDistance = 0;
   Timer? _notificationRefreshTimer;
+  Timer? _affiliateDailyRefreshTimer;
+  StreamSubscription<void>? _referralAlertSubscription;
   bool _hasUnreadNotifications = false;
   bool _notificationCenterOpen = false;
   bool _notificationRefreshInFlight = false;
@@ -41,20 +43,22 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     _startNotificationRefresh();
     unawaited(_primeDailyEconomicNews());
     unawaited(widget.dependencies.homeWidgetPublisher.refresh());
+    unawaited(widget.dependencies.pushAlerts.registerIfAvailable());
+    _referralAlertSubscription = widget.dependencies.pushAlerts.referralAlerts.listen((_) {
+      unawaited(widget.dependencies.homeWidgetPublisher.refreshAffiliateEarnings());
+    });
+    _scheduleDailyAffiliateRefresh();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _restorePendingFinancialForm(),
     );
-  }
-
-  Future<void> _logout() async {
-    await widget.dependencies.homeWidgetPublisher.clear();
-    await widget.onLogout();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _notificationRefreshTimer?.cancel();
+    _affiliateDailyRefreshTimer?.cancel();
+    unawaited(_referralAlertSubscription?.cancel());
     _navigationCubit.close();
     super.dispose();
   }
@@ -63,8 +67,12 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _startNotificationRefresh();
+      unawaited(widget.dependencies.homeWidgetPublisher.refresh());
+      unawaited(widget.dependencies.pushAlerts.registerIfAvailable());
+      _scheduleDailyAffiliateRefresh();
     } else {
       _notificationRefreshTimer?.cancel();
+      _affiliateDailyRefreshTimer?.cancel();
     }
   }
 
@@ -73,7 +81,24 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     unawaited(_refreshNotificationBadge());
     _notificationRefreshTimer = Timer.periodic(
       const Duration(minutes: 10),
-      (_) => _refreshNotificationBadge(),
+      (_) {
+        unawaited(_refreshNotificationBadge());
+        unawaited(widget.dependencies.homeWidgetPublisher.refreshAffiliateEarnings());
+      },
+    );
+  }
+
+  void _scheduleDailyAffiliateRefresh() {
+    _affiliateDailyRefreshTimer?.cancel();
+    if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return;
+    }
+    _affiliateDailyRefreshTimer = Timer(
+      untilNextAffiliateWidgetCutoff(DateTime.now()),
+      () {
+        unawaited(widget.dependencies.homeWidgetPublisher.refreshAffiliateEarnings());
+        _scheduleDailyAffiliateRefresh();
+      },
     );
   }
 
@@ -117,6 +142,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     } finally {
       _notificationCenterOpen = false;
       await _refreshNotificationBadge(force: true);
+      if (mounted) {
+        unawaited(widget.dependencies.homeWidgetPublisher.refreshAffiliateEarnings());
+      }
     }
   }
 
@@ -224,7 +252,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     0 => _HomeContent(
       key: const PageStorageKey('home-tab'),
       onActionTap: _openAction,
-      onLogout: _logout,
+      onLogout: widget.onLogout,
       apiClient: widget.dependencies.apiGateway,
       marketNewsRepository: widget.dependencies.marketNewsRepository,
       warningSource: widget.dependencies.marketNewsWarningSource,
@@ -232,6 +260,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
       learningRepository: widget.dependencies.dashboardLearningRepository,
       courseRepository: widget.dependencies.learnRepository,
       marketCategorySeenStore: widget.dependencies.marketCategorySeenStore,
+      loadEquityListings: widget.dependencies.loadEquityListings,
     ),
     1 => _LearnTab(
       key: const PageStorageKey('learn-tab'),
@@ -251,6 +280,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
       onActionTap: _openAction,
       apiClient: widget.dependencies.apiGateway,
       repository: widget.dependencies.affiliateRepository,
+      widgetPublisher: widget.dependencies.homeWidgetPublisher,
       referralQrCache: widget.dependencies.referralQrCache,
       learnRepository: widget.dependencies.learnRepository,
       withdrawalDraftStore: widget.dependencies.withdrawalDraftStore,
@@ -268,7 +298,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen>
     _ => _ProfileTab(
       key: const PageStorageKey('profile-tab'),
       onActionTap: _openAction,
-      onLogout: _logout,
+      onLogout: widget.onLogout,
       onForgetDevice: widget.onForgetDevice,
       onLogoutAll: widget.onLogoutAll,
       apiClient: widget.dependencies.apiGateway,

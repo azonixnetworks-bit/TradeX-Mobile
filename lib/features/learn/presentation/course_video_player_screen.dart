@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
-import '../../../core/auth/secure_session_store.dart';
 import '../../../core/theme/tradex_colors.dart';
 import '../../../core/theme/tradex_design_system.dart';
 import '../../../core/theme/tradex_palette.dart';
@@ -151,50 +150,11 @@ class _TradeXVideoPlayerState extends State<TradeXVideoPlayer>
 
   late final Future<String> _viewerIdentity = _loadViewerIdentity();
 
-  Future<String> _loadViewerIdentity() async {
-    final session = await SecureSessionStore().readSession();
-    if (session == null) return '';
-    final user = session.user;
-    final identity = _nameOrMobile(user);
-    if (identity.isNotEmpty) return identity;
-
+  Future<String> _loadViewerIdentity() {
     final repository = widget.repository;
-    if (repository is CourseVideoViewerProfile) {
-      try {
-        final profile = await (repository as CourseVideoViewerProfile)
-            .courseVideoViewerProfile();
-        final profileIdentity = _nameOrMobile(profile);
-        if (profileIdentity.isNotEmpty) return profileIdentity;
-        final email = LearnRepository.text(profile['email']).trim();
-        if (email.isNotEmpty) return email;
-      } catch (_) {
-        // The saved account email is available when the profile request fails.
-      }
-    }
-    return LearnRepository.text(user['email']).trim();
-  }
-
-  String _nameOrMobile(JsonMap user) {
-    for (final key in ['username', 'name', 'full_name']) {
-      final name = LearnRepository.text(user[key]).trim();
-      if (name.isNotEmpty &&
-          !RegExp(
-            r'^TradeX Member(?: \d{4})?$',
-            caseSensitive: false,
-          ).hasMatch(name)) {
-        return name;
-      }
-    }
-    for (final key in [
-      'mobile_number',
-      'phone_number',
-      'phone',
-      'whatsapp_number',
-    ]) {
-      final mobile = LearnRepository.text(user[key]).trim();
-      if (mobile.isNotEmpty) return mobile;
-    }
-    return '';
+    return repository is CourseVideoViewerIdentity
+        ? (repository as CourseVideoViewerIdentity).courseVideoViewerIdentity()
+        : Future.value('');
   }
 
   @override

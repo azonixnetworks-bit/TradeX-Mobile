@@ -7,6 +7,7 @@ import '../../affiliate/domain/repositories/referral_qr_cache.dart';
 import '../../auth/domain/repositories/auth_repositories.dart';
 import '../../learn/domain/repositories/learn_repository.dart';
 import '../../market/domain/repositories/crypto_market_repository.dart';
+import '../../notifications/domain/repositories/notification_repository.dart';
 import '../../trade_ideas/domain/repositories/trade_idea_repository.dart';
 import 'market_news_repository.dart';
 import 'market_category_seen_store.dart';
@@ -14,6 +15,14 @@ import 'no_trade_zone_warning.dart';
 import 'trade_ideas_repository.dart';
 import 'learning_repository.dart';
 import 'home_widget_publisher.dart';
+
+typedef EquityListing = ({
+  String exchange,
+  String symbol,
+  String name,
+  List<String> aliases,
+});
+typedef EquityListingsLoader = Future<List<EquityListing>> Function();
 
 abstract interface class HomeFeatureDependencies {
   ApiGateway get apiGateway;
@@ -31,5 +40,7 @@ abstract interface class HomeFeatureDependencies {
   DashboardTradeIdeasRepository get dashboardTradeIdeasRepository;
   DashboardLearningRepository get dashboardLearningRepository;
   HomeWidgetPublisher get homeWidgetPublisher;
+  PushAlertRegistration get pushAlerts;
   MarketCategorySeenStore get marketCategorySeenStore;
+  EquityListingsLoader get loadEquityListings;
 }

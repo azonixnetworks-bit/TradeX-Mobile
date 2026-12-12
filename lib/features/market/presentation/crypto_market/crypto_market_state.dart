@@ -365,6 +365,26 @@ class _CryptoMarketScreenState extends State<CryptoMarketScreen>
     );
   }
 
+  void _openMovers(
+    CryptoBubbleMode mode,
+    CryptoMarketSnapshot market,
+    String segment,
+  ) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider.value(
+          value: _cubit,
+          child: _CryptoMoversScreen(
+            mode: mode,
+            segment: market.moverSegment ?? segment,
+            repository: _cryptoRepository,
+            snapshotAssets: market.moverAssets,
+          ),
+        ),
+      ),
+    );
+  }
+
   void _searchCoins(String value) {
     final query = value.trim();
     setState(() => _typedQuery = query);
@@ -547,7 +567,11 @@ class _CryptoMarketScreenState extends State<CryptoMarketScreen>
                                 ),
                                 sliver: SliverList.list(
                                   children: [
-                                    _SnapshotGrid(summary: market.summary),
+                                    _SnapshotGrid(
+                                      summary: market.summary,
+                                      onOpenMovers: (mode) =>
+                                          _openMovers(mode, market, state.segment),
+                                    ),
                                     const SizedBox(height: 24),
                                     _BubbleSectionHeader(
                                       onOpen: () => Navigator.of(context).push(

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui';
 
@@ -23,6 +22,8 @@ import '../../../core/theme/tradex_palette.dart';
 import '../domain/trade_ideas_repository.dart';
 import '../domain/learning_repository.dart';
 import '../domain/home_feature_dependencies.dart';
+import '../domain/home_widget_publisher.dart';
+import '../domain/affiliate_widget_schedule.dart';
 import '../domain/market_news_repository.dart';
 import '../domain/market_category_seen_store.dart';
 import '../../profile/presentation/trusted_devices_screen.dart';

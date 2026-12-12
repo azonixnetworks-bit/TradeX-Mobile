@@ -3,12 +3,16 @@ package com.azonixnetworks.tradex_mobile
 import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.os.Build
+import android.os.Bundle
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import com.google.firebase.FirebaseApp
+import com.google.firebase.messaging.FirebaseMessaging
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.plugin.common.MethodChannel
@@ -26,8 +30,40 @@ class MainActivity : FlutterFragmentActivity() {
     private val notificationPermissionRequestCode = 2401
     private val aliasPrefix = "tradex.quick.login."
     private var notificationPermissionResult: MethodChannel.Result? = null
+    private var referralPushListener: (() -> Unit)? = null
+    private var widgetActions: MethodChannel? = null
+    private var widgetTradePlanPending = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        captureWidgetAction(intent)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        captureWidgetAction(intent)
+        super.onNewIntent(intent)
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        if (widgetTradePlanPending) {
+            widgetTradePlanPending = false
+            widgetActions?.invokeMethod("createTradePlan", null)
+        }
+    }
+
+    private fun captureWidgetAction(intent: Intent) {
+        if (intent.action == TradeXHomeWidgetProvider.ACTION_CREATE_TRADE_PLAN) {
+            widgetTradePlanPending = true
+            intent.action = Intent.ACTION_MAIN
+        }
+    }
 
     override fun onDestroy() {
+        if (TradeXAlertMessagingService.onReferralAlert === referralPushListener) {
+            TradeXAlertMessagingService.onReferralAlert = null
+        }
+        referralPushListener = null
         sonarPlayer?.release()
         sonarPlayer = null
         super.onDestroy()
@@ -40,6 +76,10 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        widgetActions = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.azonixnetworks.tradex_mobile/home_widget_actions"
+        )
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "com.azonixnetworks.tradex_mobile/no_trade_sound"
@@ -126,24 +166,78 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
 
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, notificationsChannelName)
-            .setMethodCallHandler { call, result ->
+        val notificationsChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            notificationsChannelName
+        )
+        referralPushListener = { notificationsChannel.invokeMethod("referralJoined", null) }
+        TradeXAlertMessagingService.onReferralAlert = referralPushListener
+
+        notificationsChannel.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "status" -> result.success(notificationPermissionStatus())
                     "request" -> requestNotificationPermission(result)
+                    "preparePushRegistration" -> {
+                        val account = call.arguments as? String
+                        if (account == null || !TradeXAlertMessagingService.canNotify(this) ||
+                            FirebaseApp.getApps(this).isEmpty()
+                        ) {
+                            result.success(null)
+                        } else {
+                            FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+                                val token = if (task.isSuccessful) task.result else null
+                                result.success(token?.let {
+                                    mapOf(
+                                        "token" to it,
+                                        "alreadyRegistered" to TradeXAlertMessagingService.isRegistered(
+                                            this, account, it
+                                        )
+                                    )
+                                })
+                            }
+                        }
+                    }
+                    "authorizePushRegistration" -> {
+                        val account = call.argument<String>("account")
+                        val token = call.argument<String>("token")
+                        if (account != null && token != null) {
+                            TradeXAlertMessagingService.authorize(this, account, token)
+                        }
+                        result.success(null)
+                    }
+                    "pushPreferences" -> {
+                        val values = call.arguments<Map<String, Boolean>>() ?: emptyMap()
+                        TradeXAlertMessagingService.savePreferences(this, values)
+                        result.success(null)
+                    }
+                    "clearPushRegistration" -> {
+                        TradeXAlertMessagingService.clearRegistration(this)
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, homeWidgetChannelName)
             .setMethodCallHandler { call, result ->
-                val preferences = getSharedPreferences("tradex_home_widget", Context.MODE_PRIVATE)
+                val preferences = TradeXHomeWidgetProvider.preferences(this)
                 when (call.method) {
+                    "isEnabled" -> result.success(TradeXHomeWidgetProvider.isEnabled(this))
+                    "affiliateSyncState" -> result.success(
+                        mapOf(
+                            "last_synced_at" to preferences.getLong("affiliate_synced_at", 0L),
+                            "referral_receipts" to preferences.getString("affiliate_referral_receipts", "")
+                        )
+                    )
                     "update" -> {
                         val editor = preferences.edit()
                         call.arguments<Map<String, Any?>>()?.forEach { (key, value) ->
                             when (value) {
-                                is String -> editor.putString(key, value.take(500))
+                                is String -> editor.putString(key, when (key) {
+                                    "clock_sessions" -> value
+                                    "affiliate_referral_receipts" -> value.take(2048)
+                                    else -> value.take(500)
+                                })
                                 is Int -> editor.putLong(key, value.toLong())
                                 is Long -> editor.putLong(key, value)
                             }

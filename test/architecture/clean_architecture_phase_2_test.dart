@@ -104,8 +104,9 @@ void main() {
             if (target.isEmpty) continue;
             final allowed =
                 normalized.contains('/domain/') ||
-                normalized.endsWith("/$feature.dart';") ||
-                normalized.contains('/market/market.dart');
+                target.any(
+                  (candidate) => normalized.endsWith("/$candidate.dart';"),
+                );
             if (!allowed) violations.add('${file.path}: $line');
           }
         }

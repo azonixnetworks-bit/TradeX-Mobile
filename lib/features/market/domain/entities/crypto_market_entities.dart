@@ -25,6 +25,8 @@ class CryptoMarketSnapshot {
     required this.stale,
     required this.pagination,
     required this.partialData,
+    this.moverAssets,
+    this.moverSegment,
   });
   final CryptoMarketSummary summary;
   final List<CryptoAsset> assets;
@@ -34,6 +36,8 @@ class CryptoMarketSnapshot {
   final bool stale;
   final CryptoPagination pagination;
   final bool partialData;
+  final List<CryptoAsset>? moverAssets;
+  final String? moverSegment;
   CryptoMarketSnapshot copyWith({
     CryptoMarketSummary? summary,
     List<CryptoAsset>? assets,
@@ -41,6 +45,8 @@ class CryptoMarketSnapshot {
     List<CryptoAsset>? topAssets,
     DateTime? generatedAt,
     bool? stale,
+    List<CryptoAsset>? moverAssets,
+    String? moverSegment,
   }) => CryptoMarketSnapshot(
     summary: summary ?? this.summary,
     assets: assets ?? this.assets,
@@ -50,6 +56,8 @@ class CryptoMarketSnapshot {
     stale: stale ?? this.stale,
     pagination: pagination,
     partialData: partialData,
+    moverAssets: moverAssets ?? this.moverAssets,
+    moverSegment: moverSegment ?? this.moverSegment,
   );
 }
 

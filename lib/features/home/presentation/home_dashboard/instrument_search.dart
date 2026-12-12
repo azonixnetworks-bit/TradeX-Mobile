@@ -4,12 +4,14 @@ class _HomeInstrumentSearch extends StatefulWidget {
   const _HomeInstrumentSearch({
     required this.api,
     required this.news,
+    required this.loadEquityListings,
     this.fieldKey,
     this.hintText = 'Search any instrument',
     this.onSearchingChanged,
   });
   final ApiGateway api;
   final MarketNewsRepositoryContract news;
+  final EquityListingsLoader loadEquityListings;
   final Key? fieldKey;
   final String hintText;
   final ValueChanged<bool>? onSearchingChanged;
@@ -145,7 +147,7 @@ class _HomeInstrumentSearchState extends State<_HomeInstrumentSearch> {
 
   Future<List<_InstrumentSearchEntry>> _loadSearchIndex() async {
     final groups = await Future.wait([
-      _loadEquitySearchEntries(),
+      widget.loadEquityListings().then(_equitySearchEntries),
       for (final market in _markets.keys)
         if (market != ('STOCKS', 'SRI_LANKA')) _loadProviderEntries(market),
     ]);

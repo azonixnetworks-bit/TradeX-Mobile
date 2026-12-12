@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +17,7 @@ import 'package:tradex_mobile/features/auth/presentation/staged_login_screen.dar
 import 'package:tradex_mobile/features/auth/presentation/quick_unlock_screen.dart';
 import 'package:tradex_mobile/features/auth/presentation/session_gate.dart';
 import 'package:tradex_mobile/features/auth/data/pending_registration_store.dart';
+import 'package:tradex_mobile/features/home/data/android_home_widget_actions.dart';
 import 'package:tradex_mobile/features/home/data/learning_repository.dart';
 import 'package:tradex_mobile/features/home/data/trade_ideas_repository.dart';
 import 'package:tradex_mobile/features/home/presentation/home_dashboard_screen.dart';
@@ -88,7 +90,7 @@ void main() {
   );
 
   testWidgets(
-    'process recreation after lock threshold skips splash and requires unlock',
+    'process recreation after lock threshold keeps the dashboard locked',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       FlutterSecureStorage.setMockInitialValues({});
@@ -136,8 +138,11 @@ void main() {
       await _pumpUntilFound(tester, find.byType(StagedLoginScreen));
 
       expect(auth.restoreCount, 0);
-      expect(find.text('The OS for Every Trader'), findsNothing);
-      expect(find.text('Use Quick Unlock'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('authenticated-dashboard')),
+        findsNothing,
+      );
+      expect(find.widgetWithText(TextButton, 'Enter passcode'), findsOneWidget);
     },
   );
 
@@ -195,6 +200,9 @@ void main() {
             pendingRegistrationRepository:
                 const SecurePendingRegistrationRepository(),
             now: () => clock,
+            widgetTradePlanRequests: AndroidHomeWidgetActions.tradePlanRequests,
+            buildWidgetTradePlan: (_) =>
+                const Scaffold(body: Text('Widget trade plan')),
           ),
         ),
       );
@@ -231,8 +239,7 @@ void main() {
         find.byType(HomeDashboardScreen),
       );
 
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await _sendLifecycleState(tester, AppLifecycleState.paused);
       await tester.pump();
       expect(
         find.byKey(const ValueKey('session-privacy-shield')),
@@ -240,7 +247,7 @@ void main() {
       );
 
       clock = now.add(const Duration(seconds: 10));
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _sendLifecycleState(tester, AppLifecycleState.resumed);
       await tester.pump();
       expect(find.byType(QuickUnlockScreen), findsNothing);
       expect(
@@ -249,10 +256,10 @@ void main() {
       );
       expect(find.byKey(const PageStorageKey('affiliate-tab')), findsOneWidget);
 
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await _sendLifecycleState(tester, AppLifecycleState.paused);
       await tester.pump();
       clock = now.add(const Duration(minutes: 30, seconds: 10));
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _sendLifecycleState(tester, AppLifecycleState.resumed);
       await tester.pump();
       expect(find.byType(QuickUnlockScreen), findsOneWidget);
       final originalUnlockState = tester.state(find.byType(QuickUnlockScreen));
@@ -262,7 +269,7 @@ void main() {
       );
       expect(find.byKey(const PageStorageKey('affiliate-tab')), findsOneWidget);
 
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await _sendLifecycleState(tester, AppLifecycleState.inactive);
       await tester.pump();
       expect(
         find.byKey(const ValueKey('session-privacy-shield')),
@@ -273,7 +280,7 @@ void main() {
         same(originalUnlockState),
       );
       clock = now.add(const Duration(minutes: 30, seconds: 11));
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _sendLifecycleState(tester, AppLifecycleState.resumed);
       await tester.pump();
       expect(
         tester.state(find.byType(QuickUnlockScreen)),
@@ -298,18 +305,33 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Nested course lesson'), findsOneWidget);
 
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await _sendLifecycleState(tester, AppLifecycleState.paused);
       await tester.pump();
       clock = now.add(const Duration(minutes: 60, seconds: 12));
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _sendLifecycleState(tester, AppLifecycleState.resumed);
       await tester.pump();
       expect(find.byType(QuickUnlockScreen), findsOneWidget);
       expect(find.text('Nested course lesson'), findsOneWidget);
       expect(find.text('Nested course lesson').hitTestable(), findsNothing);
 
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        'com.azonixnetworks.tradex_mobile/home_widget_actions',
+        const StandardMethodCodec().encodeMethodCall(
+          const MethodCall('createTradePlan'),
+        ),
+        null,
+      );
+      await tester.pump();
+      expect(find.text('Widget trade plan'), findsNothing);
+
       await _unlock(tester);
       expect(find.byType(QuickUnlockScreen), findsNothing);
+      await _pumpUntilFound(tester, find.text('Widget trade plan'));
+      await tester.pump(const Duration(milliseconds: 400));
+      Navigator.of(tester.element(find.text('Widget trade plan'))).pop();
+      await tester.pumpAndSettle();
       expect(find.text('Nested course lesson'), findsOneWidget);
+      expect(find.text('Widget trade plan'), findsNothing);
       expect(auth.resumeUnlockCount, 2);
       expect(
         tester.state(find.byType(HomeDashboardScreen, skipOffstage: false)),
@@ -326,6 +348,17 @@ const _quickUnlockConfig = QuickUnlockConfig(
   pinSalt: 'test-salt',
   pinHash: 'test-hash',
 );
+
+Future<void> _sendLifecycleState(
+  WidgetTester tester,
+  AppLifecycleState state,
+) async {
+  await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+    SystemChannels.lifecycle.name,
+    SystemChannels.lifecycle.codec.encodeMessage(state.toString()),
+    null,
+  );
+}
 
 AuthSession _session(DateTime now, String uuid) => AuthSession(
   accessToken: 'access',

@@ -8,6 +8,7 @@ class AffiliateDashboardScreen extends StatelessWidget {
     required this.onUpgrade,
     required this.onConfigurePayoutMethod,
     this.onNotifications,
+    this.overviewUpdates,
   });
 
   final AffiliateRepository repository;
@@ -15,11 +16,14 @@ class AffiliateDashboardScreen extends StatelessWidget {
   final VoidCallback onUpgrade;
   final ValueChanged<String> onConfigurePayoutMethod;
   final VoidCallback? onNotifications;
+  final Stream<JsonMap>? overviewUpdates;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => AffiliateLoadCubit(repository.overview)..load(),
+      create: (_) =>
+          AffiliateLoadCubit(repository.overview, updates: overviewUpdates)
+            ..load(),
       child: _DashboardBody(
         repository: repository,
         referralQrCache: referralQrCache,

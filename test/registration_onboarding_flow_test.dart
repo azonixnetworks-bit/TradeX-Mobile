@@ -109,12 +109,17 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).at(1), '771234567');
       for (var index = 0; index < 3; index++) {
-        final checkbox = find.byType(CheckboxListTile).at(index);
+        final checkbox = find.descendant(
+          of: find.byType(CheckboxListTile).at(index),
+          matching: find.byType(Checkbox),
+        );
         await tester.ensureVisible(checkbox);
+        await tester.pump();
         await tester.tap(checkbox);
         await tester.pump();
       }
       await tester.ensureVisible(find.text('Continue'));
+      await tester.pump();
       await tester.tap(find.text('Continue'));
       await tester.pump();
 
