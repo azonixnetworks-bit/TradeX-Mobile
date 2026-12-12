@@ -12,6 +12,7 @@ class _HomeContent extends StatelessWidget {
     required this.marketNewsRepository,
     required this.warningSource,
     required this.marketCategorySeenStore,
+    required this.loadEquityListings,
   });
 
   final ValueChanged<String> onActionTap;
@@ -23,6 +24,7 @@ class _HomeContent extends StatelessWidget {
   final MarketNewsRepositoryContract marketNewsRepository;
   final NoTradeWarningSource warningSource;
   final MarketCategorySeenStore marketCategorySeenStore;
+  final EquityListingsLoader loadEquityListings;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +61,7 @@ class _HomeContent extends StatelessWidget {
                   _HomeInstrumentSearch(
                     api: apiClient,
                     news: marketNewsRepository,
+                    loadEquityListings: loadEquityListings,
                   ),
                   const SizedBox(height: 18),
                   _SessionClockCard(apiClient: apiClient),
@@ -66,6 +69,7 @@ class _HomeContent extends StatelessWidget {
                   _HomeMarketScreener(
                     apiClient: apiClient,
                     news: marketNewsRepository,
+                    loadEquityListings: loadEquityListings,
                   ),
                   const SizedBox(height: 18),
                   _SectionTitle(

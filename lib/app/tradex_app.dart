@@ -21,6 +21,9 @@ import '../features/home/data/market_news_repository.dart';
 import '../core/preferences/app_preferences.dart';
 import '../features/learn/learn_dependencies.dart';
 import '../features/home/domain/home_feature_dependencies.dart';
+import '../features/home/data/android_home_widget_actions.dart';
+import '../features/journal/journal_dependencies.dart';
+import '../features/journal/presentation/trade_journal_trade_screens.dart';
 
 class TradeXApp extends StatelessWidget {
   const TradeXApp({
@@ -104,6 +107,11 @@ class TradeXApp extends StatelessWidget {
               homeDependencies: homeDependencies,
               pendingRegistrationRepository: pendingRegistrationRepository,
               googleIdentityService: googleIdentityService,
+              widgetTradePlanRequests:
+                  AndroidHomeWidgetActions.tradePlanRequests,
+              buildWidgetTradePlan: (_) => TradeJournalPlanScreen(
+                repository: JournalDependencies(apiClient).repository,
+              ),
             ),
           ),
         ),

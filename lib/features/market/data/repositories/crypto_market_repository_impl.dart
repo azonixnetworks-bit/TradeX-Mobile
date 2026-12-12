@@ -62,7 +62,11 @@ class CryptoMarketRepository implements CryptoMarketRepositoryContract {
         }),
       ),
     );
-    return _parse(requests, fallbackSegment: primarySegment);
+    return _parse(
+      requests,
+      fallbackSegment: primarySegment,
+      moverSegment: segment,
+    );
   }
 
   @override
@@ -89,7 +93,7 @@ class CryptoMarketRepository implements CryptoMarketRepositoryContract {
           .map(Map<String, dynamic>.from)
           .toList(growable: false);
       if (responses.length != 3) return null;
-      return _parse(responses, fallbackSegment: segment);
+      return _parse(responses, fallbackSegment: segment, moverSegment: segment);
     } catch (_) {
       return null;
     }
@@ -128,6 +132,36 @@ class CryptoMarketRepository implements CryptoMarketRepositoryContract {
   }
 
   @override
+  Future<List<CryptoAsset>> loadMoverInstruments({
+    required String segment,
+    required CryptoBubbleMode mode,
+  }) async {
+    Future<Map<String, dynamic>> loadPage(int page) async {
+      final data = _data(
+        await _apiClient.getJson(
+          '/api/v1/screener/bubbles?limit=100&page=$page&per_page=$bubbleAssetLimit'
+          '&segment=$segment&bubble_mode=${mode.apiValue}',
+        ),
+      );
+      if (data['assets'] is! List) {
+        throw StateError('Market movers are unavailable.');
+      }
+      return data;
+    }
+
+    final first = await loadPage(1);
+    final pagination = CryptoPagination.fromJson(_map(first['pagination']));
+    final pages = await Future.wait([
+      for (var page = 2; page <= pagination.lastPage; page++) loadPage(page),
+    ]);
+    return [
+      for (final result in [first, ...pages])
+        for (final row in _maps(result['assets']))
+          CryptoAsset.fromJson(row).withSegment(segment),
+    ];
+  }
+
+  @override
   Future<List<CryptoAsset>> loadWatchlist({
     required Iterable<String> symbols,
     required String segment,
@@ -163,6 +197,7 @@ class CryptoMarketRepository implements CryptoMarketRepositoryContract {
   CryptoMarketSnapshot _parse(
     List<Map<String, dynamic>> requests, {
     required String fallbackSegment,
+    required String moverSegment,
   }) {
     final bubbles = _data(requests[0]);
     final primaryCatalog = _data(requests[1]);
@@ -229,6 +264,14 @@ class CryptoMarketRepository implements CryptoMarketRepositoryContract {
     );
     return CryptoMarketSnapshot(
       summary: CryptoMarketSummary.fromJson(_map(bubbles['summary'])),
+      moverSegment: moverSegment,
+      moverAssets:
+          bubbles['assets'] is List &&
+              !CryptoPagination.fromJson(_map(bubbles['pagination'])).hasMore
+          ? pagedBubbleAssets
+                .map((asset) => asset.withSegment(moverSegment))
+                .toList(growable: false)
+          : null,
       assets: assets,
       bubbleAssets: rankedBubbleAssets,
       topAssets: assets.take(10).toList(growable: false),

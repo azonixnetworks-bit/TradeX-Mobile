@@ -8,28 +8,101 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:gravity="center_vertical"
         android:orientation="horizontal">
-        <TextView
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="5"
+            android:layout_marginEnd="6dp">
+
+            <ImageView
+                android:id="@+id/widget_clock_dial"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/widget_analog_clock"
+                android:scaleType="fitCenter" />
+
+            <!-- The launcher animates this hand independently of market dial refreshes. -->
+            <AnalogClock
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:dial="@drawable/tradex_widget_seconds_dial"
+                android:hand_hour="@android:color/transparent"
+                android:hand_minute="@android:color/transparent"
+                android:hand_second="@drawable/tradex_widget_seconds_hand"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
+
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="TRADE X"
-            android:textColor="#FFD66B"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-        <TextClock
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:format12Hour="HH:mm:ss"
-            android:format24Hour="HH:mm:ss"
-            android:textColor="#FFFFFF"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:layout_weight="5"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_title"
+                android:textColor="#FFD66B"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextClock
+                android:id="@+id/widget_digital_clock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:format12Hour="HH:mm:ss"
+                android:format24Hour="HH:mm:ss"
+                android:maxLines="1"
+                android:textColor="#B9C2BE"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/widget_affiliate_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/widget_affiliate_earnings"
+                android:textColor="#B9C2BE"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/widget_affiliate_earnings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autoSizeMaxTextSize="18sp"
+                android:autoSizeMinTextSize="10sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="—"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/widget_add_trade_plan"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/tradex_widget_add_background"
+            android:contentDescription="@string/widget_create_trade_plan"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/tradex_widget_add" />
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/widget_sessions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="9dp"

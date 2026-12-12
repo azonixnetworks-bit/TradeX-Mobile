@@ -1,3 +1,4 @@
+import '../../../../core/auth/secure_session_store.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/tradex_api_client.dart';
 import '../../../../core/preferences/app_preferences.dart';
@@ -5,7 +6,8 @@ import '../../domain/repositories/learn_repository.dart';
 
 import 'package:flutter/material.dart';
 
-class LearnRepositoryImpl implements LearnRepository, CourseVideoViewerProfile {
+class LearnRepositoryImpl
+    implements LearnRepository, CourseVideoViewerIdentity {
   const LearnRepositoryImpl(this._api);
 
   final TradeXApiClient _api;
@@ -30,10 +32,48 @@ class LearnRepositoryImpl implements LearnRepository, CourseVideoViewerProfile {
       });
 
   @override
-  Future<JsonMap> courseVideoViewerProfile() async {
-    final data = await _data('/api/v1/profile/settings');
-    final profile = map(data['profile']);
-    return {...map(profile['identity']), ...map(profile['contact'])};
+  Future<String> courseVideoViewerIdentity() async {
+    final session = await SecureSessionStore().readSession();
+    if (session == null) return '';
+    final user = session.user;
+    final identity = _nameOrMobile(user);
+    if (identity.isNotEmpty) return identity;
+
+    try {
+      final data = await _data('/api/v1/profile/settings');
+      final profile = map(data['profile']);
+      final details = {...map(profile['identity']), ...map(profile['contact'])};
+      final profileIdentity = _nameOrMobile(details);
+      if (profileIdentity.isNotEmpty) return profileIdentity;
+      final email = text(details['email']).trim();
+      if (email.isNotEmpty) return email;
+    } catch (_) {
+      // The saved account email is available when the profile request fails.
+    }
+    return text(user['email']).trim();
+  }
+
+  String _nameOrMobile(JsonMap user) {
+    for (final key in ['username', 'name', 'full_name']) {
+      final name = text(user[key]).trim();
+      if (name.isNotEmpty &&
+          !RegExp(
+            r'^TradeX Member(?: \d{4})?$',
+            caseSensitive: false,
+          ).hasMatch(name)) {
+        return name;
+      }
+    }
+    for (final key in [
+      'mobile_number',
+      'phone_number',
+      'phone',
+      'whatsapp_number',
+    ]) {
+      final mobile = text(user[key]).trim();
+      if (mobile.isNotEmpty) return mobile;
+    }
+    return '';
   }
 
   @override

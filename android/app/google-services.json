@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "898393742457",
+    "project_id": "tradex-mobile-6521b",
+    "storage_bucket": "tradex-mobile-6521b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:898393742457:android:9064f34e541cdafd12c8a8",
+        "android_client_info": {
+          "package_name": "com.azonixnetworks.tradex_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA-0a2YE7wVL01QfirBW3dhqN8Qa8C0JHM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

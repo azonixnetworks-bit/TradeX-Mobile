@@ -293,7 +293,9 @@ class _CoinRow extends StatelessWidget {
   Widget build(BuildContext context) => _topCryptoCard(context);
 
   Widget _topCryptoCard(BuildContext context) {
-    final changeColor = _changeColor(asset.changePercent);
+    final changeColor = asset.changePercent >= 0
+        ? context.palette.success
+        : context.palette.error;
     return Semantics(
       button: true,
       label: 'Open ${asset.symbol} ${_segmentLabel(segment)} chart',

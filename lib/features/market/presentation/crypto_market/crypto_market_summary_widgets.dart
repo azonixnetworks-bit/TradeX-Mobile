@@ -55,8 +55,9 @@ class _LiveHeader extends StatelessWidget {
 }
 
 class _SnapshotGrid extends StatelessWidget {
-  const _SnapshotGrid({required this.summary});
+  const _SnapshotGrid({required this.summary, required this.onOpenMovers});
   final CryptoMarketSummary summary;
+  final ValueChanged<CryptoBubbleMode> onOpenMovers;
 
   @override
   Widget build(BuildContext context) {
@@ -100,23 +101,27 @@ class _SnapshotGrid extends StatelessWidget {
           trendUp: averageIsPositive,
         ),
         _MarketMetricCard(
+          key: const ValueKey('crypto-market-gainers'),
           label: 'Gainers',
           value: summary.gainers.toString(),
           supportingText: '${gainersShare.toStringAsFixed(1)}% of movers',
           iconAsset: 'assets/crypto_market/cards/gainers.svg',
           chartAsset: 'assets/crypto_market/cards/gainers_bars.svg',
-          accent: TradeXColorTones.teal550Variant1,
+          accent: context.palette.success,
           gradient: const [TradeXColors.surfaceRaised, TradeXColors.surface],
+          onTap: () => onOpenMovers(CryptoBubbleMode.gainers),
         ),
         _MarketMetricCard(
+          key: const ValueKey('crypto-market-losers'),
           label: 'Losers',
           value: summary.losers.toString(),
           supportingText: '${losersShare.toStringAsFixed(1)}% of movers',
           iconAsset: 'assets/crypto_market/cards/losers.svg',
           chartAsset: 'assets/crypto_market/cards/losers_bars.svg',
-          accent: TradeXColorTones.red360,
+          accent: context.palette.error,
           gradient: const [TradeXColors.surfaceRaised, TradeXColors.surface],
           trendUp: false,
+          onTap: () => onOpenMovers(CryptoBubbleMode.losers),
         ),
       ],
     );
@@ -125,6 +130,7 @@ class _SnapshotGrid extends StatelessWidget {
 
 class _MarketMetricCard extends StatelessWidget {
   const _MarketMetricCard({
+    super.key,
     required this.label,
     required this.value,
     required this.supportingText,
@@ -133,6 +139,7 @@ class _MarketMetricCard extends StatelessWidget {
     required this.accent,
     required this.gradient,
     this.trendUp = true,
+    this.onTap,
   });
 
   final String label;
@@ -143,108 +150,119 @@ class _MarketMetricCard extends StatelessWidget {
   final Color accent;
   final List<Color> gradient;
   final bool trendUp;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,
+    button: onTap != null,
     label: '$label, $value, $supportingText',
     child: Container(
       clipBehavior: Clip.antiAlias,
       decoration: context.cardDecoration(),
-      child: Stack(
-        children: [
-          Positioned(
-            right: 7,
-            bottom: 10,
-            child: IgnorePointer(
-              child: Opacity(
-                opacity: .88,
-                child: SvgPicture.asset(
-                  chartAsset,
-                  width: 72,
-                  height: 43,
-                  fit: BoxFit.contain,
-                  excludeFromSemantics: true,
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(11, 10, 10, 9),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    SvgPicture.asset(
-                      iconAsset,
-                      width: 30,
-                      height: 30,
-                      semanticsLabel: '$label icon',
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: TradeXColorTones.blue90Variant2,
-                          fontSize: TradeXTypography.caption,
-                          fontWeight: TradeXTypography.bold,
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      color: accent.withValues(alpha: .9),
-                      size: 18,
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    value,
-                    style: TextStyle(
-                      color: label == '24h Volume' ? Colors.white : accent,
-                      fontSize: 23 * TradeXTypography.scale,
-                      fontWeight: TradeXTypography.black,
-                      height: 1,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          child: Stack(
+            children: [
+              Positioned(
+                right: 7,
+                bottom: 10,
+                child: IgnorePointer(
+                  child: Opacity(
+                    opacity: .88,
+                    child: SvgPicture.asset(
+                      chartAsset,
+                      width: 72,
+                      height: 43,
+                      fit: BoxFit.contain,
+                      excludeFromSemantics: true,
                     ),
                   ),
                 ),
-                const SizedBox(height: 6),
-                Row(
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(11, 10, 10, 9),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      trendUp
-                          ? Icons.arrow_upward_rounded
-                          : Icons.arrow_downward_rounded,
-                      color: accent,
-                      size: 14,
+                    Row(
+                      children: [
+                        SvgPicture.asset(
+                          iconAsset,
+                          width: 30,
+                          height: 30,
+                          semanticsLabel: '$label icon',
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: context.palette.primaryText,
+                              fontSize: TradeXTypography.caption,
+                              fontWeight: TradeXTypography.bold,
+                            ),
+                          ),
+                        ),
+                        if (onTap != null)
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: accent.withValues(alpha: .9),
+                            size: 18,
+                          ),
+                      ],
                     ),
-                    const SizedBox(width: 2),
-                    Expanded(
+                    const Spacer(),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
                       child: Text(
-                        supportingText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        value,
                         style: TextStyle(
-                          color: accent,
-                          fontSize: 9.5 * TradeXTypography.scale,
-                          fontWeight: TradeXTypography.extraBold,
+                          color: label == '24h Volume'
+                              ? context.palette.primaryText
+                              : accent,
+                          fontSize: 23 * TradeXTypography.scale,
+                          fontWeight: TradeXTypography.black,
+                          height: 1,
                         ),
                       ),
                     ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Icon(
+                          trendUp
+                              ? Icons.arrow_upward_rounded
+                              : Icons.arrow_downward_rounded,
+                          color: accent,
+                          size: 14,
+                        ),
+                        const SizedBox(width: 2),
+                        Expanded(
+                          child: Text(
+                            supportingText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: accent,
+                              fontSize: 9.5 * TradeXTypography.scale,
+                              fontWeight: TradeXTypography.extraBold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     ),
   );

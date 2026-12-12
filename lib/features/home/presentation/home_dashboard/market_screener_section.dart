@@ -1,10 +1,15 @@
 part of '../home_dashboard_screen.dart';
 
 class _HomeMarketScreener extends StatefulWidget {
-  const _HomeMarketScreener({required this.apiClient, required this.news});
+  const _HomeMarketScreener({
+    required this.apiClient,
+    required this.news,
+    required this.loadEquityListings,
+  });
 
   final ApiGateway apiClient;
   final MarketNewsRepositoryContract news;
+  final EquityListingsLoader loadEquityListings;
 
   @override
   State<_HomeMarketScreener> createState() => _HomeMarketScreenerState();
@@ -210,6 +215,7 @@ class _HomeMarketScreenerState extends State<_HomeMarketScreener>
           _HomeInstrumentSearch(
             api: widget.apiClient,
             news: widget.news,
+            loadEquityListings: widget.loadEquityListings,
             fieldKey: const ValueKey('home-screener-search'),
             hintText: 'Search symbol or instrument',
             onSearchingChanged: (searching) {

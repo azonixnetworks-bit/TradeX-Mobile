@@ -35,6 +35,8 @@ class SessionGate extends StatefulWidget {
     required this.homeDependencies,
     required this.pendingRegistrationRepository,
     this.googleIdentityService,
+    this.widgetTradePlanRequests,
+    this.buildWidgetTradePlan,
   });
 
   final AuthRepositoryContract authRepository;
@@ -49,6 +51,8 @@ class SessionGate extends StatefulWidget {
   final HomeFeatureDependencies homeDependencies;
   final PendingRegistrationRepository pendingRegistrationRepository;
   final GoogleIdentityService? googleIdentityService;
+  final Stream<void>? widgetTradePlanRequests;
+  final WidgetBuilder? buildWidgetTradePlan;
   final DateTime Function()? now;
 
   @override
@@ -66,6 +70,11 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
   DateTime? _backgroundedAt;
   Duration _backgroundLockDuration = _defaultBackgroundLockDuration;
   OverlayEntry? _securityOverlay;
+  StreamSubscription<void>? _widgetTradePlanSubscription;
+  bool _widgetTradePlanPending = false;
+  bool _widgetTradePlanScheduled = false;
+  bool _widgetTradePlanOpen = false;
+  bool _offeringQuickUnlockSetup = false;
 
   String? _error;
 
@@ -78,6 +87,11 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
     _backgroundLockDuration = Duration(
       seconds: widget.securityState.backgroundLockSeconds,
     );
+    _widgetTradePlanSubscription = widget.widgetTradePlanRequests?.listen((_) {
+      if (_widgetTradePlanOpen) return;
+      _widgetTradePlanPending = true;
+      _scheduleWidgetTradePlan();
+    });
 
     _initialize();
   }
@@ -85,6 +99,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _widgetTradePlanSubscription?.cancel();
     _removeSecurityOverlay();
     super.dispose();
   }
@@ -127,7 +142,46 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
     } else {
       _removeSecurityOverlay();
       unawaited(widget.securityState.clearBackgroundedAt());
+      _scheduleWidgetTradePlan();
     }
+  }
+
+  bool get _canOpenWidgetTradePlan =>
+      mounted &&
+      _authenticated &&
+      !_loading &&
+      !_quickUnlockLocked &&
+      !_privacyShielded &&
+      !_offeringQuickUnlockSetup &&
+      (WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed) ==
+          AppLifecycleState.resumed;
+
+  void _scheduleWidgetTradePlan() {
+    final builder = widget.buildWidgetTradePlan;
+    if (builder == null ||
+        !_widgetTradePlanPending ||
+        _widgetTradePlanScheduled ||
+        !_canOpenWidgetTradePlan) {
+      return;
+    }
+    _widgetTradePlanScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      _widgetTradePlanScheduled = false;
+      if (!_canOpenWidgetTradePlan || !_widgetTradePlanPending) return;
+      _widgetTradePlanPending = false;
+      _widgetTradePlanOpen = true;
+      try {
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: builder,
+            settings: const RouteSettings(name: '/trade-plan'),
+          ),
+        );
+      } finally {
+        _widgetTradePlanOpen = false;
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void _ensureSecurityOverlay() {
@@ -283,6 +337,8 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
       });
       if (session != null) {
         unawaited(widget.activityTracker?.activate() ?? Future<void>.value());
+      } else {
+        _clearSessionDisplayData();
       }
     } on UserFacingException catch (error) {
       if (!mounted) {
@@ -322,6 +378,8 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
       if (session != null) {
         unawaited(widget.activityTracker?.activate() ?? Future<void>.value());
         unawaited(_refreshQuickUnlockPolicy());
+      } else {
+        _clearSessionDisplayData();
       }
     } on UserFacingException catch (error) {
       final enrollmentInvalid = <String>{
@@ -336,6 +394,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
       }
       if (!mounted) return;
       if (!enrollmentInvalid) rethrow;
+      _clearSessionDisplayData();
       _quickUnlockLocked = false;
       _privacyShielded = false;
       _removeSecurityOverlay();
@@ -350,6 +409,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
 
   void _onAuthenticated() {
     unawaited(widget.securityState.clearBackgroundedAt());
+    _offeringQuickUnlockSetup = true;
     setState(() {
       _authenticated = true;
       _quickUnlockLocked = false;
@@ -357,9 +417,14 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
       _error = null;
     });
     unawaited(widget.activityTracker?.activate() ?? Future<void>.value());
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _offerQuickUnlockSetup(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        await _offerQuickUnlockSetup();
+      } finally {
+        _offeringQuickUnlockSetup = false;
+        if (mounted) _scheduleWidgetTradePlan();
+      }
+    });
   }
 
   Future<void> _completeQuickLogin() async {
@@ -456,6 +521,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
         _quickUnlockLocked = false;
         _privacyShielded = false;
       });
+      _clearWidgetSession();
       return;
     }
 
@@ -480,6 +546,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
       _quickUnlockLocked = false;
       _privacyShielded = false;
     });
+    _clearWidgetSession();
   }
 
   Future<void> _signOutAndForgetDevice() async {
@@ -496,6 +563,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
       _quickUnlockLocked = false;
       _privacyShielded = false;
     });
+    _clearWidgetSession();
   }
 
   Future<void> _signOutAllDevices() async {
@@ -512,6 +580,17 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
       _quickUnlockLocked = false;
       _privacyShielded = false;
     });
+    _clearWidgetSession();
+  }
+
+  void _clearWidgetSession() {
+    _widgetTradePlanPending = false;
+    _clearSessionDisplayData();
+  }
+
+  void _clearSessionDisplayData() {
+    unawaited(widget.homeDependencies.homeWidgetPublisher.clear());
+    unawaited(widget.homeDependencies.pushAlerts.clearLocalRegistration());
   }
 
   Future<void> _clearPendingFinancialDraft() async {
@@ -533,6 +612,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
     }
 
     if (_authenticated) {
+      _scheduleWidgetTradePlan();
       return KeyedSubtree(
         key: const ValueKey('authenticated-dashboard'),
         child: HomeDashboardScreen(

@@ -25,3 +25,9 @@ abstract interface class NotificationPermissionRepository {
   Future<DeviceNotificationPermission> status();
   Future<DeviceNotificationPermission> request();
 }
+
+abstract interface class PushAlertRegistration {
+  Stream<void> get referralAlerts;
+  Future<void> registerIfAvailable();
+  Future<void> clearLocalRegistration();
+}

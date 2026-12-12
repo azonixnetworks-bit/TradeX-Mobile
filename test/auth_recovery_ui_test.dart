@@ -42,7 +42,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('email verification keeps the real eight-digit code', (
+  testWidgets('grouped email verification keeps all eight digits', (
     tester,
   ) async {
     useNarrowPhone(tester);
@@ -54,6 +54,7 @@ void main() {
           title: 'Verify Your Email',
           subtitle: 'We sent a code to the registered email.',
           codeLength: 8,
+          singleInputBox: false,
           initialCooldownSeconds: 0,
           onVerify: (value) async => verifiedCode = value,
           onResend: () async {},

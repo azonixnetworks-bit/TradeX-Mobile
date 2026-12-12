@@ -15,8 +15,11 @@ import '../learn/domain/repositories/learn_repository.dart';
 import '../learn/learn_dependencies.dart';
 import '../market/domain/repositories/crypto_market_repository.dart';
 import '../market/market_dependencies.dart';
+import '../notifications/notifications_dependencies.dart';
+import '../notifications/domain/repositories/notification_repository.dart';
 import '../trade_ideas/domain/repositories/trade_idea_repository.dart';
 import '../trade_ideas/trade_ideas_dependencies.dart';
+import 'data/bundled_equity_listings.dart';
 import 'data/market_news_repository.dart';
 import 'data/trade_ideas_repository.dart';
 import 'data/learning_repository.dart';
@@ -91,11 +94,17 @@ final class HomeDependencies implements HomeFeatureDependencies {
         apiGateway: apiGateway,
         newsRepository: marketNewsRepository,
         tradeIdeasRepository: dashboardTradeIdeasRepository,
+        affiliateRepository: affiliateRepository,
       );
+  @override
+  late final PushAlertRegistration pushAlerts =
+      NotificationDependencies(apiGateway as dynamic).pushAlerts;
   @override
   final MarketCategorySeenStore marketCategorySeenStore =
       const SharedPreferencesMarketCategorySeenStore();
   @override
   late final WithdrawalDraftStore withdrawalDraftStore =
       _withdrawalDraftStore ?? WithdrawalDraftStoreImpl();
+  @override
+  EquityListingsLoader get loadEquityListings => loadBundledEquityListings;
 }

@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tradex_widget_description">TradeX clock, market sessions, news and signals</string>
+    <string name="tradex_widget_description">TradeX market clock, affiliate earnings, and a shortcut to create a trade plan</string>
+    <string name="widget_title">TRADE X</string>
+    <string name="widget_analog_clock">24-hour market clock</string>
+    <string name="widget_affiliate_earnings">Affiliate earnings</string>
+    <string name="widget_affiliate_short">Affiliate</string>
+    <string name="widget_create_trade_plan">Create trade plan</string>
 </resources>

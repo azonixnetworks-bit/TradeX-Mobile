@@ -18,38 +18,51 @@ class _FeatureScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    return Scaffold(
-      backgroundColor: palette.background,
-      appBar: AppBar(
-        backgroundColor: palette.background,
-        surfaceTintColor: Colors.transparent,
-        titleSpacing: 4,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 18 * TradeXTypography.scale,
-                fontWeight: TradeXTypography.extraBold,
-              ),
+    final android = Theme.of(context).platform == TargetPlatform.android;
+    final viewTop = MediaQueryData.fromView(View.of(context)).viewPadding.top;
+    // Keep the toolbar clear of Android's transient status bar in immersive mode.
+    final topInset = android && viewTop < 24 ? 24.0 : viewTop;
+    return ColoredBox(
+      color: palette.background,
+      child: SafeArea(
+        bottom: false,
+        left: false,
+        right: false,
+        minimum: EdgeInsets.only(top: topInset),
+        child: Scaffold(
+          backgroundColor: palette.background,
+          appBar: AppBar(
+            backgroundColor: palette.background,
+            surfaceTintColor: Colors.transparent,
+            titleSpacing: 4,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 18 * TradeXTypography.scale,
+                    fontWeight: TradeXTypography.extraBold,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: palette.secondaryText,
+                    fontSize: TradeXTypography.caption,
+                    fontWeight: TradeXTypography.regular,
+                  ),
+                ),
+              ],
             ),
-            Text(
-              subtitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: palette.secondaryText,
-                fontSize: TradeXTypography.caption,
-                fontWeight: TradeXTypography.regular,
-              ),
-            ),
-          ],
+            actions: actions,
+          ),
+          body: SafeArea(child: child),
+          floatingActionButton: floatingActionButton,
         ),
-        actions: actions,
       ),
-      body: SafeArea(child: child),
-      floatingActionButton: floatingActionButton,
     );
   }
 }

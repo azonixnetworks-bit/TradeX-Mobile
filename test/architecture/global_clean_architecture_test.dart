@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -103,8 +104,10 @@ void main() {
       const maximumBytes = 40 * 1024;
       final oversized = <String>[];
       for (final file in _dart(Directory('lib'))) {
-        if (file.lengthSync() > maximumBytes) {
-          oversized.add('${file.path} (${file.lengthSync()} bytes)');
+        final source = file.readAsStringSync().replaceAll('\r\n', '\n');
+        final bytes = utf8.encode(source).length;
+        if (bytes > maximumBytes) {
+          oversized.add('${file.path} ($bytes bytes)');
         }
       }
       expect(oversized, isEmpty, reason: oversized.join('\n'));
@@ -112,16 +115,17 @@ void main() {
 
     test('repository implementations declare a contract', () {
       final offenders = <String>[];
+      final repositoryDeclaration = RegExp(
+        r'\bclass\s+(\w+(?:RepositoryImpl|Repository))\b([^{}]*)\{',
+      );
+      final contractClause = RegExp(r'\s(?:implements|extends)\s');
       for (final feature in features) {
         for (final file in _dart(Directory('${feature.path}/data'))) {
           final source = file.readAsStringSync();
-          final implementations = RegExp(
-            r'class\s+\w+(RepositoryImpl|Repository)\s+',
-          ).allMatches(source);
-          if (implementations.isNotEmpty &&
-              !source.contains(' implements ') &&
-              !source.contains(' extends ')) {
-            offenders.add(file.path);
+          for (final declaration in repositoryDeclaration.allMatches(source)) {
+            if (!contractClause.hasMatch(declaration[2]!)) {
+              offenders.add('${file.path}: ${declaration[1]}');
+            }
           }
         }
       }

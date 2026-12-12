@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 
 import '../../domain/repositories/notification_repository.dart';
 
 class NotificationPermissionService
     implements NotificationPermissionRepository {
-  const NotificationPermissionService();
+  const NotificationPermissionService({this.onGranted});
+
+  final Future<void> Function()? onGranted;
 
   static const MethodChannel _channel = MethodChannel(
     'com.azonixnetworks.tradex_mobile/notifications',
@@ -24,7 +28,13 @@ class NotificationPermissionService
   @override
   Future<DeviceNotificationPermission> request() async {
     try {
-      return _decode(await _channel.invokeMethod<String>('request'));
+      final permission = _decode(
+        await _channel.invokeMethod<String>('request'),
+      );
+      if (permission == DeviceNotificationPermission.granted) {
+        unawaited(onGranted?.call());
+      }
+      return permission;
     } on MissingPluginException {
       return DeviceNotificationPermission.unsupported;
     } on PlatformException {

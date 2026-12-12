@@ -56,6 +56,7 @@ class _AffiliateTab extends StatelessWidget {
     required this.referralQrCache,
     required this.learnRepository,
     required this.withdrawalDraftStore,
+    required this.widgetPublisher,
   });
 
   final ValueChanged<String> onActionTap;
@@ -64,11 +65,13 @@ class _AffiliateTab extends StatelessWidget {
   final ReferralQrCache referralQrCache;
   final LearnRepository learnRepository;
   final WithdrawalDraftStore withdrawalDraftStore;
+  final HomeWidgetPublisher widgetPublisher;
 
   @override
   Widget build(BuildContext context) {
     return AffiliateDashboardScreen(
       repository: repository,
+      overviewUpdates: widgetPublisher.affiliateOverviewUpdates,
       referralQrCache: referralQrCache,
       onUpgrade: () => Navigator.of(context).push<void>(
         MaterialPageRoute<void>(

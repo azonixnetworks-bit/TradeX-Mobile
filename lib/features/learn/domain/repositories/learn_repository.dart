@@ -43,6 +43,6 @@ abstract interface class LearnRepository {
   static bool flag(Object? value) => value == true;
 }
 
-abstract interface class CourseVideoViewerProfile {
-  Future<JsonMap> courseVideoViewerProfile();
+abstract interface class CourseVideoViewerIdentity {
+  Future<String> courseVideoViewerIdentity();
 }
